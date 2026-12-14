@@ -70,7 +70,7 @@ main{width:min(1380px,92%);margin:auto;padding:34px 0 70px}.breadcrumb{font:10px
 </div>
 
 <div class="lower-grid">
-<section class="panel"><div class="panel-head"><span class="panel-title">Observation table</span><span class="panel-meta" id="readingCount">0 READINGS</span></div><div class="table-wrap"><table><thead><tr><th>Trial</th><th>Bias</th><th>Material</th><th>Vᴅ (V)</th><th>Iᴅ (mA)</th><th>T (K)</th><th>Rₛ (Ω)</th></tr></thead><tbody id="dataRows"><tr class="empty-row"><td colspan="7">No observations recorded yet.</td></tr></tbody></table></div><div class="table-actions"><button class="btn btn-secondary" id="downloadBtn" type="button" disabled>↓ Export CSV</button><button class="btn btn-secondary" id="clearBtn" type="button" disabled>Clear data</button></div></section>
+<section class="panel"><div class="panel-head"><span class="panel-title">Observation table</span><span class="panel-meta" id="readingCount">0 READINGS</span></div><div class="table-wrap"><table><thead><tr><th>Trial</th><th>Bias</th><th>Material</th><th>Vᴅ (V)</th><th>Iᴅ (A)</th><th>T (K)</th><th>Rₛ (Ω)</th></tr></thead><tbody id="dataRows"><tr class="empty-row"><td colspan="7">No observations recorded yet.</td></tr></tbody></table></div><div class="table-actions"><button class="btn btn-secondary" id="downloadBtn" type="button" disabled>↓ Export CSV</button><button class="btn btn-secondary" id="clearBtn" type="button" disabled>Clear data</button></div></section>
 <section class="panel"><div class="panel-head"><span class="panel-title">Diode V–I characteristic</span><span class="panel-meta">CURRENT AGAINST DIODE VOLTAGE</span></div><div class="chart-wrap"><canvas id="viChart" aria-label="Diode current against diode voltage characteristic for saved observations"></canvas><div class="chart-legend"><span class="legend-key"><i class="legend-dot"></i> Model characteristic</span><span class="legend-key"><i class="legend-dot" style="background:#e99a19"></i> Saved readings</span></div><div class="chart-note" id="chartNote">Switch on the circuit and save observations to plot measured operating points on the model characteristic.</div></div></section>
 </div>
 
@@ -96,7 +96,7 @@ const k=1.380649e-23,q=1.602176634e-19;
 const devices={Si:{is300:1e-12,n:1.8,label:"Silicon"},Ge:{is300:2e-6,n:1.6,label:"Germanium"}};
 let bias="forward",material="Si",supply=.8,resistance=1000,temperature=300,powered=false,observations=[];
 const fmt=(v,n=3)=>Number(v).toFixed(n);
-function formatCurrent(i){const mA=i*1000;return Math.abs(mA)<0.01?(i*1e6).toFixed(3)+" µA":mA.toFixed(3)+" mA";}
+function formatCurrent(i){const a=Math.abs(i),s=i<0?"−":"";if(a>=1e-3)return s+(a*1e3).toFixed(3)+" mA";if(a>=1e-6)return s+(a*1e6).toFixed(3)+" µA";if(a>=1e-9)return s+(a*1e9).toFixed(3)+" nA";return s+(a*1e12).toFixed(3)+" pA";}
 function thermalVoltage(T){return k*T/q;}
 function saturationCurrent(key,T){const d=devices[key];const Eg=key==="Si"?1.12:.66;const exponent=-(Eg*q/(2*k))*(1/T-1/300);return d.is300*Math.pow(T/300,3)*Math.exp(exponent);}
 function diodeCurrent(vd,key,T){const d=devices[key],vt=thermalVoltage(T),is=saturationCurrent(key,T),x=Math.max(-80,Math.min(80,vd/(d.n*vt)));return is*Math.expm1(x);}
@@ -132,7 +132,7 @@ function record(){if(!powered)return;const p=solveOperatingPoint();observations.
 function renderTable(){
  $("readingCount").textContent=observations.length+" READING"+(observations.length===1?"":"S");
  $("clearBtn").disabled=!observations.length;$("downloadBtn").disabled=!observations.length;
- $("dataRows").innerHTML=observations.length?observations.map((d,i)=>"<tr><td>"+(i+1)+"</td><td>"+(d.bias==="forward"?"Forward":"Reverse")+"</td><td>"+d.material+"</td><td>"+fmt(d.vd,4)+"</td><td>"+fmt(d.current*1000,5)+"</td><td>"+d.T+"</td><td>"+fmt(d.R,0)+"</td></tr>").join(""):'<tr class="empty-row"><td colspan="7">No observations recorded yet.</td></tr>';
+ $("dataRows").innerHTML=observations.length?observations.map((d,i)=>"<tr><td>"+(i+1)+"</td><td>"+(d.bias==="forward"?"Forward":"Reverse")+"</td><td>"+d.material+"</td><td>"+fmt(d.vd,4)+"</td><td>"+d.current.toExponential(4)+"</td><td>"+d.T+"</td><td>"+fmt(d.R,0)+"</td></tr>").join(""):'<tr class="empty-row"><td colspan="7">No observations recorded yet.</td></tr>';
 }
 function drawChart(){
  const canvas=$("viChart"),ctx=canvas.getContext("2d"),rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(300,rect.width),h=280;
