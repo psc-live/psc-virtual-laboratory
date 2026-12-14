@@ -103,6 +103,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .experiment-card p{font-size:12px;line-height:1.65;color:#687d8e;margin:0 0 15px;min-height:40px}
 .coming{display:inline-flex;align-items:center;gap:7px;color:#718493;font-size:10px;font-weight:700}
 .coming::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--orange)}
+.open-experiment{display:inline-flex;align-items:center;color:#007f8c;text-decoration:none;font-size:11px;font-weight:700;padding-top:2px}
+.open-experiment:hover{color:#005b69;text-decoration:underline}
 .pathway-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
 .pathway{border-radius:9px;padding:25px 23px;background:var(--navy);color:#fff;position:relative;overflow:hidden;min-height:155px}
 .pathway::after{content:attr(data-index);position:absolute;right:14px;bottom:-20px;font-family:"IBM Plex Mono",monospace;font-size:78px;font-weight:600;color:rgba(114,220,227,.09)}
@@ -266,7 +268,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
       <div class="experiment-grid" id="experimentGrid">
         <article class="experiment-card" data-search="simple pendulum mechanics oscillation time period length gravity">
           <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M60 7v7M60 14L83 65"/><path d="M46 14h28"/><circle cx="83" cy="65" r="9"/><path d="M35 76h62M60 14A51 51 0 0 1 95 51" stroke-dasharray="3 5" opacity=".6"/></svg></div>
-          <div class="experiment-body"><div class="experiment-domain">CLASSICAL MECHANICS</div><h3>Simple Pendulum</h3><p>Investigate oscillations and the relationship between length and time period.</p><span class="coming">In development</span></div>
+          <div class="experiment-body"><div class="experiment-domain">CLASSICAL MECHANICS</div><h3>Simple Pendulum</h3><p>Investigate oscillations and the relationship between length and time period.</p><a class="open-experiment" href="experiments/simple-pendulum/">Open simulation ↗</a></div>
         </article>
         <article class="experiment-card" data-search="projectile motion mechanics trajectory velocity range angle">
           <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M12 74h98M18 74V12"/><path d="M18 74Q55 -1 105 74" stroke-dasharray="4 4"/><path d="M18 74Q57 12 105 74"/><circle cx="18" cy="74" r="3"/><circle cx="105" cy="74" r="3"/></svg></div>
