@@ -35,29 +35,18 @@ main{width:min(1380px,92%);margin:auto;padding:34px 0 70px}.breadcrumb{font:10px
 <section class="panel">
 <div class="panel-head"><span class="panel-title">Virtual diode characteristic circuit</span><span class="panel-meta" id="circuitModeLabel">FORWARD BIAS · SERIES CURRENT LIMITING</span></div>
 <div class="circuit-stage" id="circuitStage">
-<svg id="circuitSvg" viewBox="0 0 780 410" role="img" aria-label="Adjustable DC source, ammeter and current limiting resistor connected in series with a PN junction diode; voltmeter is across the diode.">
+<svg id="circuitSvg" viewBox="0 0 820 470" role="img" aria-label="Continuous series circuit with DC supply, ammeter, current limiting resistor and PN diode, with voltmeter in parallel across the diode.">
 <defs><pattern id="circuitGrid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#d9e6ec" stroke-width=".7"/></pattern></defs>
-<rect width="780" height="410" rx="8" fill="url(#circuitGrid)"/>
-<!-- Closed series loop: battery -> ammeter -> resistor -> diode -> return. Voltmeter branch spans diode only. -->
-<path class="wire" d="M92 115H145 M215 115H270 M380 115H465 M565 115H680V320H92V115"/>
-<path class="wire" d="M270 115l9 -12 12 24 12 -24 12 24 12 -24 12 24 12 -24 9 12"/>
-<path class="wire" d="M465 115H485 M545 115H565"/>
-<!-- Diode symbol (triangle-free PN junction): anode wire -> triangle-like wedge is replaced by standard bar/triangle? -->
-<path d="M485 90L485 140L526 115Z" fill="#fff" stroke="#25475d" stroke-width="2.5"/>
-<path d="M531 88V142" stroke="#25475d" stroke-width="4" stroke-linecap="round"/>
-<path class="wire" d="M526 115H531 M531 115H545"/>
-<path d="M92 115V165 M92 225V320" class="wire"/>
-<path d="M77 165H107 M67 225H117" stroke="#25475d" stroke-width="5" stroke-linecap="round"/>
-<circle cx="180" cy="115" r="35" class="component"/><text x="180" y="121" text-anchor="middle" class="component-label">A</text><text x="180" y="170" text-anchor="middle" class="circuit-note">AMMETER</text>
-<circle cx="515" cy="235" r="28" class="component"/><text x="515" y="241" text-anchor="middle" class="component-label">V</text><text x="515" y="278" text-anchor="middle" class="circuit-note">VOLTMETER</text>
-<path class="wire" d="M485 115V205 M545 115V205 M485 205H487 M543 205H545"/>
-<text x="325" y="72" text-anchor="middle" class="component-label">CURRENT-LIMITING RESISTOR</text><text id="resistorSvgValue" x="325" y="165" text-anchor="middle" class="meter-value">Rₛ = 1.0 kΩ</text>
-<text x="92" y="145" text-anchor="middle" class="circuit-note">DC SUPPLY</text><text id="supplySvgValue" x="92" y="265" text-anchor="middle" class="meter-value">0.80 V</text>
-<text id="diodeSvgValue" x="515" y="175" text-anchor="middle" class="meter-value">Vᴅ = 0.65 V</text>
-<text x="680" y="225" text-anchor="middle" class="circuit-note" transform="rotate(90 680 225)">RETURN PATH</text>
-<path class="wire-live" d="M92 115H145 M215 115H270 M380 115H465 H485 M545 115H565V320H92V115"/>
-<text x="18" y="26" class="circuit-note">PSC // ELECTRONICS LAB</text><text x="550" y="385" class="circuit-note">SCHEMATIC · CURRENT-LIMITED DC MODEL</text>
-</svg>
+<rect width="820" height="470" rx="8" fill="url(#circuitGrid)"/><text x="24" y="28" class="circuit-note">PSC // ELECTRONICS LAB</text>
+<rect x="24" y="48" width="772" height="54" rx="8" fill="#e7f4f7" stroke="#c5e3e9"/><text x="42" y="70" class="circuit-note">BIAS CONFIGURATION</text><text id="biasSvgTitle" x="42" y="90" class="component-label">FORWARD BIAS</text><rect x="580" y="59" width="196" height="32" rx="6" fill="#fff" stroke="#b9d7df"/><text id="polaritySvgValue" x="678" y="80" text-anchor="middle" class="meter-value">+ SUPPLY → ANODE</text>
+<path class="wire" d="M160 190H218 M282 190H330 M430 190H485 M555 190H690V370H95V280 M95 190V155 M95 280V370"/>
+<rect x="35" y="155" width="125" height="125" rx="9" class="component"/><text x="97" y="177" text-anchor="middle" class="component-label">DC SUPPLY</text><rect x="51" y="190" width="93" height="37" rx="5" fill="#edf7fa" stroke="#c6dce5"/><text id="supplySvgValue" x="97" y="214" text-anchor="middle" class="meter-value">+0.80 V</text><text id="sourcePolarityLeft" x="60" y="250" class="component-label">+</text><text id="sourcePolarityRight" x="125" y="250" class="component-label">−</text><text x="97" y="267" text-anchor="middle" class="circuit-note">POLARITY SELECTED</text>
+<rect x="218" y="151" width="64" height="78" rx="8" class="component"/><text x="250" y="170" text-anchor="middle" class="circuit-note">AMMETER</text><text x="250" y="197" text-anchor="middle" class="component-label">A</text><rect x="225" y="202" width="50" height="20" rx="3" fill="#e8f8f9" stroke="#a7dfe3"/><text id="ammeterSvgValue" x="250" y="216" text-anchor="middle" class="meter-value" style="font-size:10px">0.000 mA</text>
+<rect x="330" y="145" width="100" height="90" rx="8" fill="#fff" stroke="#c9d9e2" stroke-dasharray="4 3"/><path class="wire" d="M330 190l10 -13 12 26 12 -26 12 26 12 -26 12 26 12 -26 8 13"/><text x="380" y="162" text-anchor="middle" class="circuit-note">RESISTOR</text><text id="resistorSvgValue" x="380" y="251" text-anchor="middle" class="meter-value">Rₛ = 1.0 kΩ</text>
+<rect x="475" y="145" width="90" height="90" rx="8" fill="#fff" stroke="#c9d9e2" stroke-dasharray="4 3"/><path d="M485 190H495 M495 166L495 214L535 190Z" fill="#dff7f8" stroke="#25475d" stroke-width="2.8" stroke-linejoin="round"/><path d="M541 164V216" stroke="#25475d" stroke-width="4" stroke-linecap="round"/><path d="M541 190H555" class="wire"/><text x="495" y="151" class="circuit-note">A</text><text x="543" y="151" text-anchor="end" class="circuit-note">K</text><text x="520" y="251" text-anchor="middle" class="component-label">PN DIODE</text>
+<path class="wire" d="M495 190V300H520 M541 190V300H565"/><rect x="462" y="300" width="136" height="72" rx="8" class="component"/><text x="530" y="318" text-anchor="middle" class="circuit-note">VOLTMETER</text><text x="480" y="346" class="component-label">V</text><rect x="496" y="327" width="88" height="28" rx="4" fill="#e8f8f9" stroke="#a7dfe3"/><text id="voltmeterSvgValue" x="540" y="346" text-anchor="middle" class="meter-value">0.000 V</text><text x="530" y="390" text-anchor="middle" class="circuit-note">CONNECTED ACROSS DIODE</text>
+<rect x="615" y="145" width="165" height="100" rx="8" fill="#fff" stroke="#c9d9e2"/><text x="630" y="166" class="circuit-note">DIODE TERMINALS</text><text x="630" y="190" class="component-label">ANODE (P)</text><text x="630" y="215" class="component-label">CATHODE (N)</text><text x="630" y="234" id="diodeBiasSvg" class="meter-value">Forward conducting</text>
+<text x="24" y="430" class="circuit-note">SOLID LINE = CONTINUOUS SERIES PATH · VOLTMETER BRANCH IS IN PARALLEL WITH DIODE</text><text x="796" y="452" text-anchor="end" class="circuit-note">SCHEMATIC · NOT TO SCALE</text><path class="wire-live" d="M160 190H218 M282 190H330 M430 190H485 M555 190H690V370H95V280"/></svg>
 </div>
 <div class="sim-footer"><div class="status"><span class="status-dot" id="powerDot"></span><span id="powerStatus">Supply OFF · no current flowing</span></div><div class="controls-inline"><button class="btn btn-primary" id="powerBtn" type="button">Switch ON</button><button class="btn btn-secondary" id="recordBtn" type="button" disabled>＋ Record reading</button></div></div>
 </section>
@@ -123,7 +112,7 @@ function update(){
  $("circuitModeLabel").textContent=(bias==="forward"?"FORWARD":"REVERSE")+" BIAS · SERIES CURRENT LIMITING";
  $("supplyValue").textContent=fmt(supply,2)+" V";$("resistanceValue").textContent=(resistance>=1000?fmt(resistance/1000,1)+" kΩ":fmt(resistance,0)+" Ω");$("temperatureValue").textContent=temperature+" K";
  $("resistorSvgValue").textContent="Rₛ = "+(resistance>=1000?fmt(resistance/1000,1)+" kΩ":resistance+" Ω");
- $("supplySvgValue").textContent=fmt(seriesVoltage,2)+" V";$("diodeSvgValue").textContent="Vᴅ = "+fmt(p.vd,3)+" V";
+ $("supplySvgValue").textContent=(bias==="forward"?"+":"−")+fmt(supply,2)+" V";$("ammeterSvgValue").textContent=(p.current*1000).toFixed(3)+" mA";$("voltmeterSvgValue").textContent=fmt(p.vd,3)+" V";$("biasSvgTitle").textContent=bias==="forward"?"FORWARD BIAS":"REVERSE BIAS";$("polaritySvgValue").textContent=bias==="forward"?"+ SUPPLY → ANODE":"− SUPPLY → ANODE";$("sourcePolarityLeft").textContent=bias==="forward"?"+":"−";$("sourcePolarityRight").textContent=bias==="forward"?"−":"+";$("diodeBiasSvg").textContent=bias==="forward"?"Forward conducting":"Reverse blocking";
  $("liveVoltage").textContent=fmt(p.vd,3)+" V";$("liveCurrent").textContent=(p.current*1000).toFixed(4)+" mA";$("liveSupply").textContent=fmt(seriesVoltage,2)+" V";
  $("diodeVoltage").textContent=fmt(p.vd,3)+" V";$("diodeCurrent").textContent=(p.current*1000).toFixed(4)+" mA";
  const rd=p.current>0?devices[material].n*p.vt/(p.current+p.is):Infinity;
