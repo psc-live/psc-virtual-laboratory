@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1628">
+<meta name="description" content="Explore planetary escape velocity with an interactive physics simulator. Adjust planetary mass, radius and launch speed; investigate gravitational escape and energy conservation.">
+<title>Escape Velocity Simulator | PSC Virtual Laboratory</title>
+<link rel="icon" type="image/png" href="../../psc-logo-transparent.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b1628;--navy2:#142b45;--cyan:#00c2d1;--cyan2:#72dce3;--ink:#14283d;--muted:#63788a;--paper:#f2f6f9;--line:#dce6ed;--white:#fff;--orange:#e99a19;--green:#07866f;--shadow:0 12px 32px rgba(11,22,40,.07)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,Arial,sans-serif;-webkit-font-smoothing:antialiased}button,input,select{font:inherit}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.header{background:var(--navy);color:#fff;border-bottom:1px solid rgba(114,220,227,.2)}.header-inner{width:min(1240px,92%);margin:auto;min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:12px;text-decoration:none}.brand img{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:50%;padding:2px}.brand strong{display:block;font-size:13px;letter-spacing:.06em}.brand small{display:block;color:var(--cyan2);font-size:9px;letter-spacing:.16em;margin-top:5px}.back{color:#d2e4ec;text-decoration:none;font-size:12px;font-weight:600}.back:hover{color:var(--cyan2)}
+main{width:min(1240px,92%);margin:auto}.intro{padding:44px 0 28px}.kicker{font:600 10px "IBM Plex Mono",monospace;letter-spacing:.2em;color:#008e9e;text-transform:uppercase}.intro h1{font-size:clamp(30px,4vw,46px);letter-spacing:-.045em;color:var(--navy);margin:12px 0}.intro p{max-width:780px;color:var(--muted);line-height:1.75;font-size:14px;margin:0}.equation{margin-top:20px;padding:15px 19px;border:1px solid #cde9ec;background:#e9f8f9;border-radius:9px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}.equation strong{font:600 19px "IBM Plex Mono",monospace;color:#075c70}.equation span{font-size:11px;color:#537181}
+.workspace{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}.controls{padding:22px;position:sticky;top:18px}.panel-title{font-size:15px;font-weight:800;color:var(--navy);margin:0 0 18px}.field{margin:0 0 20px}.field label{display:flex;justify-content:space-between;gap:12px;font-size:11px;font-weight:700;color:#40586b;margin-bottom:9px}.field output{font:600 11px "IBM Plex Mono",monospace;color:#007f8c}.field select,.field input[type=number]{width:100%;border:1px solid #cfdae2;border-radius:7px;background:#fff;color:var(--ink);padding:11px 12px;font-size:12px}.field input[type=range]{width:100%;accent-color:#009eaa;cursor:pointer}.range-ends{display:flex;justify-content:space-between;color:#8193a1;font:10px "IBM Plex Mono",monospace;margin-top:4px}.custom-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.custom-grid label{display:block;font-size:10px;color:#607487;font-weight:700}.custom-grid input{margin-top:6px}.custom-note{font-size:10px;color:#7b8d9b;line-height:1.5;margin:-10px 0 18px}.btn-row{display:flex;gap:8px}.btn{border:0;border-radius:7px;padding:12px 14px;font-size:11px;font-weight:800;cursor:pointer}.primary{background:var(--navy);color:#fff;flex:1}.primary:hover{background:#1b3a56}.secondary{background:#e9f5f6;color:#087d8a}.secondary:hover{background:#d7f0f2}
+.right{display:grid;gap:16px}.status{padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px}.status strong{font-size:13px;color:var(--navy)}.status p{font-size:11px;color:var(--muted);margin:5px 0 0;line-height:1.5}.pill{font:700 10px "IBM Plex Mono",monospace;padding:8px 10px;border-radius:30px;white-space:nowrap;background:#e8f7f3;color:#087b65}.pill.bound{background:#fff4e5;color:#a45a00}.pill.marginal{background:#e9f4fb;color:#176b9a}
+.visual-panel{overflow:hidden}.visual-head{padding:17px 20px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}.visual-head h2{font-size:14px;margin:0;color:var(--navy)}.visual-head span{font:10px "IBM Plex Mono",monospace;color:#7b8d9b}.visual-wrap{padding:8px 12px 14px}.canvas{display:block;width:100%;height:330px;background:linear-gradient(180deg,#0b1b30,#102c45);border-radius:9px}.legend{display:flex;gap:17px;flex-wrap:wrap;padding:11px 8px 0;color:#64798a;font-size:10px}.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#5de0e6}.legend .planet i{background:#d9a45d}.legend .track i{background:#f4a340}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.metric{padding:15px 16px}.metric span{display:block;color:#758898;font-size:10px;font-weight:700}.metric strong{display:block;font:700 clamp(15px,2vw,21px) "IBM Plex Mono",monospace;color:var(--navy);margin-top:8px;overflow-wrap:anywhere}.metric small{display:block;color:#8a9aa6;font-size:9px;margin-top:5px}
+.section{margin-top:18px;padding:22px}.section h2{font-size:16px;color:var(--navy);margin:0 0 12px}.section p,.section li{font-size:12px;line-height:1.8;color:#5f7486}.section ul{padding-left:19px;margin:8px 0}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}.formula{background:#f0f7fa;border:1px solid #dceaf0;padding:13px;border-radius:8px;font:12px "IBM Plex Mono",monospace;color:#16465a;overflow-wrap:anywhere}.note{border-left:3px solid var(--orange);padding:10px 13px;background:#fff8ec;color:#75552a;font-size:11px;line-height:1.7;border-radius:0 7px 7px 0;margin-top:12px}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:11px}th,td{text-align:left;padding:10px 9px;border-bottom:1px solid #e7edf1;white-space:nowrap}th{font-size:10px;color:#62798a;background:#f5f8fa}td{color:#3f586b;font-family:"IBM Plex Mono",monospace}
+.quiz{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}.quiz p{margin:0 0 10px}.quiz button{background:#eef6f8;border:1px solid #d6e6eb;color:#24566a;border-radius:7px;padding:9px 12px;font-size:11px;font-weight:700;cursor:pointer}.quiz button:hover{background:#dff2f4}.feedback{font-size:11px;color:#087b65;font-weight:700;margin-top:10px;min-height:16px}
+.footer{padding:30px 0 36px;text-align:center;color:#8394a1;font-size:10px}.footer a{color:#087f8d;text-decoration:none}
+@media(max-width:900px){.workspace{grid-template-columns:1fr}.controls{position:static}.right{grid-row:2}.metrics{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){.header-inner{min-height:68px}.brand img{width:42px;height:42px}.brand strong{font-size:11px}.brand small{font-size:8px}.intro{padding:32px 0 20px}.intro p{font-size:13px}.equation{align-items:flex-start}.equation strong{font-size:16px}.controls,.section{padding:17px}.canvas{height:300px}.metrics{grid-template-columns:1fr 1fr}.metric:last-child{grid-column:span 2}.status{align-items:flex-start;flex-direction:column}.two-col{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="header"><div class="header-inner">
+<a class="brand" href="../../index.html"><img src="../../psc-logo-transparent.png" alt="PSC logo"><span><strong>PSC VIRTUAL LABORATORY</strong><small>PHYSICAL SCIENCES CONSULTORIUM</small></span></a>
+<a class="back" href="../../index.html#laboratories">← All laboratories</a>
+</div></header>
+<main>
+<section class="intro">
+<div class="kicker">SPACE SCIENCE · EXPERIMENT 007</div>
+<h1>Escape Velocity Simulator</h1>
+<p>How fast must an object travel to escape a planet's gravitational field? Change the celestial body's mass and radius, vary the launch speed, and investigate the boundary between gravitationally bound and unbound motion.</p>
+<div class="equation"><strong>vₑ = √(2GM/R) = √(2gR)</strong><span>Ideal two-body model · No atmosphere · No rotation</span></div>
+</section>
+<div class="workspace">
+<aside class="panel controls">
+<h2 class="panel-title">Simulation controls</h2>
+<div class="field"><label for="bodySelect">Celestial body</label><select id="bodySelect">
+<option value="earth">Earth</option><option value="moon">Moon</option><option value="mars">Mars</option><option value="venus">Venus</option><option value="jupiter">Jupiter</option><option value="sun">Sun</option><option value="custom">Custom body</option>
+</select></div>
+<div id="customFields" hidden>
+<div class="custom-grid">
+<label>Mass (kg)<input id="massInput" type="number" min="1e18" max="1e30" step="any" value="5.972e24"></label>
+<label>Radius (km)<input id="radiusInput" type="number" min="100" max="1000000" step="any" value="6371"></label>
+</div><p class="custom-note">Enter a spherical body's mass and mean radius. Values are checked before simulation.</p>
+</div>
+<div class="field"><label for="speedSlider">Launch speed <output id="speedValue">1.00 × vₑ</output></label><input id="speedSlider" type="range" min="0.20" max="2.00" step="0.01" value="1"><div class="range-ends"><span>0.20 × vₑ</span><span>2.00 × vₑ</span></div></div>
+<div class="btn-row"><button class="btn primary" id="launchBtn">Launch object</button><button class="btn secondary" id="resetBtn">Reset</button></div>
+</aside>
+<div class="right">
+<div class="panel status"><div><strong id="resultTitle">Marginal escape</strong><p id="resultText">At escape velocity, the object approaches infinity with zero residual speed in this ideal model.</p></div><span class="pill marginal" id="resultPill">MARGINAL</span></div>
+<div class="panel visual-panel">
+<div class="visual-head"><h2>Radial launch and gravitational motion</h2><span id="bodyLabel">EARTH · IDEAL MODEL</span></div>
+<div class="visual-wrap"><canvas id="simCanvas" class="canvas" aria-label="Animated radial launch visualization and altitude-time graph"></canvas>
+<div class="legend"><span class="planet"><i></i>Celestial body</span><span class="track"><i></i>Trajectory</span><span><i></i>Spacecraft</span><span>Right panel: altitude versus time</span></div></div>
+</div>
+<div class="metrics">
+<div class="panel metric"><span>Escape velocity</span><strong id="escapeMetric">11.19 km/s</strong><small>Required minimum speed</small></div>
+<div class="panel metric"><span>Launch velocity</span><strong id="launchMetric">11.19 km/s</strong><small>Initial radial speed</small></div>
+<div class="panel metric"><span>Specific energy</span><strong id="energyMetric">0.00 MJ/kg</strong><small>Mechanical energy per unit mass</small></div>
+</div>
+</div>
+</div>
+<section class="panel section">
+<h2>Planetary parameters and calculated values</h2>
+<div class="table-wrap"><table><thead><tr><th>Parameter</th><th>Symbol</th><th>Current value</th></tr></thead><tbody>
+<tr><td>Gravitational constant</td><td>G</td><td>6.67430 × 10⁻¹¹ m³ kg⁻¹ s⁻²</td></tr>
+<tr><td>Planetary mass</td><td>M</td><td id="massValue">5.972 × 10²⁴ kg</td></tr>
+<tr><td>Mean radius</td><td>R</td><td id="radiusValue">6,371 km</td></tr>
+<tr><td>Surface gravitational acceleration</td><td>g = GM/R²</td><td id="gravityValue">9.82 m/s²</td></tr>
+<tr><td>Escape velocity</td><td>vₑ = √(2GM/R)</td><td id="tableEscape">11.19 km/s</td></tr>
+<tr><td>Launch speed</td><td>v₀</td><td id="tableLaunch">11.19 km/s</td></tr>
+</tbody></table></div>
+</section>
+<div class="two-col">
+<section class="panel section">
+<h2>Scientific principles</h2>
+<p>Escape velocity is the minimum launch speed required for an object to reach an arbitrarily large distance from a spherical body, arriving with zero speed at infinity. It follows from conservation of mechanical energy.</p>
+<div class="formula">½mvₑ² − GMm/R = 0</div>
+<p>Dividing by the object's mass and solving gives the escape-speed expression. The result is independent of the mass of the escaping object, provided its mass is negligible compared with the celestial body.</p>
+<ul><li>Negative total specific energy: bound motion.</li><li>Zero total specific energy: marginal escape.</li><li>Positive total specific energy: unbound motion.</li></ul>
+</section>
+<section class="panel section">
+<h2>Assumptions and limitations</h2>
+<ul><li>The celestial body is spherical and has a fixed mass.</li><li>The escaping object is treated as a test particle.</li><li>Atmospheric drag, thrust after launch and planetary rotation are neglected.</li><li>The launch is radial, directly away from the body's centre.</li><li>The simulation uses Newtonian gravity and does not model relativistic effects.</li></ul>
+<div class="note">For Earth, the familiar value is approximately 11.2 km/s from the surface. A real launch from Earth is affected by atmosphere, rotation, launch trajectory and propulsion losses.</div>
+</section>
+</div>
+<section class="panel section">
+<h2>Procedure</h2>
+<ol class="procedure">
+<li>Select a celestial body or enter custom mass and radius.</li>
+<li>Set the launch speed as a fraction or multiple of the calculated escape velocity.</li>
+<li>Select <b>Launch object</b> and observe the object's radial motion.</li>
+<li>Compare the specific mechanical energy and the resulting trajectory.</li>
+<li>Repeat below, at and above escape velocity. Record how the outcome changes.</li>
+</ol>
+<div class="btn-row"><button class="btn secondary" id="downloadBtn">Download simulation data (CSV)</button></div>
+</section>
+<section class="panel section">
+<h2>Knowledge check</h2>
+<div class="quiz"><div><p><b>If the radius of a planet doubles while its mass remains constant, how does its escape velocity change?</b></p>
+<button data-answer="wrong">It doubles</button><button data-answer="correct">It decreases by a factor of √2</button><button data-answer="wrong">It remains unchanged</button></div></div>
+<div class="feedback" id="quizFeedback" aria-live="polite"></div>
+</section>
+</main>
+<footer class="footer">An open scientific learning initiative by <a href="https://psc-live.github.io/psc-website/">Physical Sciences Consultorium (PSC)</a>.</footer>
+<script>
+"use strict";
+const G=6.67430e-11;
+const bodies={
+ earth:{name:"Earth",mass:5.9722e24,radius:6.371e6},
+ moon:{name:"Moon",mass:7.342e22,radius:1.7374e6},
+ mars:{name:"Mars",mass:6.4171e23,radius:3.3895e6},
+ venus:{name:"Venus",mass:4.8675e24,radius:6.0518e6},
+ jupiter:{name:"Jupiter",mass:1.8982e27,radius:6.9911e7},
+ sun:{name:"Sun",mass:1.9885e30,radius:6.957e8}
+};
+const $=id=>document.getElementById(id);
+const canvas=$("simCanvas"),ctx=canvas.getContext("2d");
+let current={...bodies.earth},ratio=1,trajectory=[],elapsed=0,running=false,lastFrame=0,simDuration=0;
+let dpr=1;
+function fmt(n,d=2){return Number(n).toLocaleString("en-US",{maximumFractionDigits:d,minimumFractionDigits:d});}
+function sci(n){return n.toExponential(3).replace("e+"," × 10^").replace("e-"," × 10⁻");}
+function values(){
+ const g=G*current.mass/(current.radius**2),ve=Math.sqrt(2*G*current.mass/current.radius),v0=ratio*ve;
+ const energy=.5*v0*v0-G*current.mass/current.radius;
+ return {g,ve,v0,energy,escapeRadius:current.radius};
+}
+function setBody(){
+ const key=$("bodySelect").value;
+ $("customFields").hidden=key!=="custom";
+ if(key!=="custom")current={...bodies[key]};
+ else current={mass:Number($("massInput").value),radius:Number($("radiusInput").value)*1000};
+ update();
+}
+function statusFor(v){
+ const tolerance=1e-8;
+ if(ratio>1+tolerance)return {key:"escape",title:"Unbound trajectory",pill:"ESCAPE",text:"The object has positive specific mechanical energy and escapes with non-zero residual speed at infinity."};
+ if(ratio<1-tolerance)return {key:"bound",title:"Gravitationally bound",pill:"BOUND",text:"The object does not have enough energy to escape. It reaches a finite maximum altitude and returns."};
+ return {key:"marginal",title:"Marginal escape",pill:"MARGINAL",text:"At escape velocity, the object approaches infinity with zero residual speed in this ideal model."};
+}
+function integrate(){
+ const v=values(),u=ratio*Math.SQRT2;
+ // Dimensionless radial equation: x'' = -1/x², x=r/R, and tau=t*sqrt(GM/R³).
+ let x=1,vel=u,t=0,dt=.006;
+ const arr=[{t,x}];
+ const state=(a,b)=>({x:a,v:b});
+ const deriv=(z)=>({x:z.v,v:-1/(z.x*z.x)});
+ const add=(z,k,h)=>state(z.x+k.x*h,z.v+k.v*h);
+ const maxTau=ratio<1?Math.min(180,Math.max(30,12/Math.sqrt(Math.max(1e-4,1-ratio*ratio)))):100;
+ for(let i=0;i<80000&&t<maxTau;i++){
+   const z=state(x,vel),k1=deriv(z),k2=deriv(add(z,k1,dt/2)),k3=deriv(add(z,k2,dt/2)),k4=deriv(add(z,k3,dt));
+   const nx=x+dt*(k1.x+2*k2.x+2*k3.x+k4.x)/6;
+   const nv=vel+dt*(k1.v+2*k2.v+2*k3.v+k4.v)/6;
+   t+=dt;x=nx;vel=nv;
+   if(!Number.isFinite(x)||x<.999999)break;
+   if(i%2===0)arr.push({t,x});
+   if(ratio<1&&vel<=0&&x>1.0001){ // continue to surface to show return
+     let xx=x,vv=vel,tt=t;
+     for(let j=0;j<12000&&xx>1;j++){
+       const zz=state(xx,vv),a=deriv(zz),b=deriv(add(zz,a,dt/2)),c=deriv(add(zz,b,dt/2)),d=deriv(add(zz,c,dt));
+       xx+=dt*(a.x+2*b.x+2*c.x+d.x)/6;vv+=dt*(a.v+2*b.v+2*c.v+d.v)/6;tt+=dt;
+       if(j%2===0)arr.push({t:tt,x:xx});
+     }
+     break;
+   }
+   if(ratio>=1&&x>80)break;
+ }
+ return arr;
+}
+function update(){
+ const v=values(),s=statusFor(v);
+ $("speedValue").textContent=fmt(ratio,2)+" × vₑ";
+ $("resultTitle").textContent=s.title;$("resultText").textContent=s.text;
+ $("resultPill").textContent=s.pill;$("resultPill").className="pill "+s.key;
+ $("escapeMetric").textContent=fmt(v.ve/1000,2)+" km/s";
+ $("launchMetric").textContent=fmt(v.v0/1000,2)+" km/s";
+ $("energyMetric").textContent=(v.energy/1e6).toFixed(2)+" MJ/kg";
+ $("massValue").textContent=sci(current.mass)+" kg";
+ $("radiusValue").textContent=fmt(current.radius/1000,1)+" km";
+ $("gravityValue").textContent=fmt(v.g,3)+" m/s²";
+ $("tableEscape").textContent=fmt(v.ve/1000,3)+" km/s";
+ $("tableLaunch").textContent=fmt(v.v0/1000,3)+" km/s";
+ $("bodyLabel").textContent=($("bodySelect").value==="custom"?"CUSTOM BODY":bodies[$("bodySelect").value].name.toUpperCase())+" · IDEAL MODEL";
+ trajectory=integrate();elapsed=0;running=false;draw(0);
+}
+function resizeCanvas(){
+ const rect=canvas.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,2);
+ canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);
+ ctx.setTransform(dpr,0,0,dpr,0,0);draw(elapsed);
+}
+function draw(progress){
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ if(!w||!h)return;
+ ctx.clearRect(0,0,w,h);
+ const split=w*.53,baseY=h-34,planetR=Math.min(47,w*.12),cx=split*.5;
+ // left: body and radial trajectory
+ const maxX=Math.max(trajectory.reduce((m,p)=>Math.max(m,p.x),1),1.8);
+ const heightScale=(h-105)/Math.max(2,Math.min(maxX,8));
+ ctx.strokeStyle="rgba(133,210,225,.12)";ctx.lineWidth=1;
+ for(let y=40;y<baseY-planetR;y+=35){ctx.beginPath();ctx.moveTo(12,y);ctx.lineTo(split-12,y);ctx.stroke();}
+ const grad=ctx.createRadialGradient(cx,baseY-planetR*.3,3,cx,baseY,planetR*1.7);grad.addColorStop(0,"#f4d39a");grad.addColorStop(.65,"#bd8151");grad.addColorStop(1,"#704b48");
+ ctx.beginPath();ctx.arc(cx,baseY+planetR*.48,planetR,Math.PI,0);ctx.fillStyle=grad;ctx.fill();
+ ctx.strokeStyle="#f4a340";ctx.lineWidth=2;ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(cx,baseY-planetR);ctx.lineTo(cx,24);ctx.stroke();ctx.setLineDash([]);
+ const idx=Math.min(trajectory.length-1,Math.floor(progress*(trajectory.length-1)));
+ const p=trajectory[idx]||{x:1,t:0};
+ const altitude=(p.x-1)*current.radius;
+ const py=Math.max(28,baseY-planetR-altitude/current.radius*heightScale);
+ ctx.strokeStyle="#f4a340";ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(cx,baseY-planetR);
+ for(let i=1;i<=idx;i++){const yy=Math.max(28,baseY-planetR-(trajectory[i].x-1)*heightScale);ctx.lineTo(cx,yy);}
+ ctx.stroke();
+ ctx.beginPath();ctx.arc(cx,py,6,0,Math.PI*2);ctx.fillStyle="#71f0ee";ctx.shadowColor="#71f0ee";ctx.shadowBlur=15;ctx.fill();ctx.shadowBlur=0;
+ ctx.fillStyle="#c8dce7";ctx.font="11px IBM Plex Mono,monospace";ctx.fillText(current===bodies.earth?"EARTH":$("bodySelect").value.toUpperCase(),14,20);
+ ctx.fillStyle="#f6bd69";ctx.fillText("RADIAL LAUNCH",14,38);
+ ctx.fillStyle="#a9c2d1";ctx.font="10px Inter, sans-serif";ctx.fillText("Surface",cx+planetR+8,baseY-5);
+ // right: altitude vs time graph
+ const gx=split+36,gy=43,gw=w-split-54,gh=h-91;
+ ctx.strokeStyle="rgba(188,215,227,.25)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(gx,gy+gh);ctx.lineTo(gx+gw,gy+gh);ctx.stroke();
+ ctx.fillStyle="#d5e5ec";ctx.font="11px IBM Plex Mono,monospace";ctx.fillText("ALTITUDE vs TIME",gx,22);
+ ctx.fillStyle="#9bb4c4";ctx.font="9px Inter, sans-serif";ctx.fillText("Altitude / planetary radius",gx,gy-9);
+ const visible=trajectory.slice(0,Math.max(2,idx+1));
+ const tmax=trajectory[trajectory.length-1]?.t||1,xmax=Math.max(2,...trajectory.map(q=>q.x));
+ ctx.strokeStyle="#5de0e6";ctx.lineWidth=2;ctx.beginPath();
+ visible.forEach((q,i)=>{const xx=gx+(q.t/tmax)*gw,yy=gy+gh-((q.x-1)/(xmax-1||1))*gh;if(i===0)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);});ctx.stroke();
+ const marker=visible[visible.length-1];if(marker){const xx=gx+(marker.t/tmax)*gw,yy=gy+gh-((marker.x-1)/(xmax-1||1))*gh;ctx.beginPath();ctx.arc(xx,yy,4,0,Math.PI*2);ctx.fillStyle="#f4a340";ctx.fill();}
+ ctx.fillStyle="#9bb4c4";ctx.font="9px IBM Plex Mono,monospace";ctx.fillText("0",gx-3,gy+gh+16);ctx.fillText("time →",gx+gw-35,gy+gh+30);
+ ctx.fillText("1 R",gx+3,gy+gh-5);
+}
+function animate(ts){
+ if(!running)return;
+ if(!lastFrame)lastFrame=ts;
+ const dt=(ts-lastFrame)/1000;lastFrame=ts;
+ elapsed=Math.min(1,elapsed+dt/Math.max(2,Math.min(12,trajectory.length*.018)));
+ draw(elapsed);
+ if(elapsed>=1){running=false;$("launchBtn").textContent="Replay launch";return;}
+ requestAnimationFrame(animate);
+}
+function launch(){if(running){running=false;$("launchBtn").textContent="Resume";return;}elapsed=0;running=true;lastFrame=0;$("launchBtn").textContent="Pause";requestAnimationFrame(animate);}
+$("bodySelect").addEventListener("change",setBody);
+$("speedSlider").addEventListener("input",e=>{ratio=Number(e.target.value);$("launchBtn").textContent="Launch object";update();});
+$("launchBtn").addEventListener("click",()=>{if(elapsed>=1){elapsed=0;}launch();});
+$("resetBtn").addEventListener("click",()=>{ratio=1;$("speedSlider").value="1";$("launchBtn").textContent="Launch object";update();});
+["massInput","radiusInput"].forEach(id=>$(id).addEventListener("change",()=>{
+ const m=Number($("massInput").value),r=Number($("radiusInput").value);
+ if(m>0&&r>0&&Number.isFinite(m)&&Number.isFinite(r)){current={mass:m,radius:r*1000};update();}
+}));
+$("downloadBtn").addEventListener("click",()=>{
+ const v=values(),s=statusFor(v),rows=[["Parameter","Value","Unit"],["Body",$("bodySelect").value,""],["Mass",current.mass,"kg"],["Radius",current.radius,"m"],["Surface gravity",v.g,"m/s^2"],["Escape velocity",v.ve,"m/s"],["Launch speed",v.v0,"m/s"],["Speed ratio",ratio,"v_escape"],["Specific mechanical energy",v.energy,"J/kg"],["Outcome",s.title,""],[],["Dimensionless time","Radius / planetary radius"]];
+ trajectory.forEach(p=>rows.push([p.t,p.x]));
+ const csv=rows.map(row=>row.map(x=>'"'+String(x??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="psc-escape-velocity-observations.csv";a.click();URL.revokeObjectURL(url);
+});
+document.querySelectorAll("[data-answer]").forEach(btn=>btn.addEventListener("click",()=>{
+ $("quizFeedback").textContent=btn.dataset.answer==="correct"?"Correct. Since vₑ ∝ 1/√R for fixed mass, doubling R reduces escape speed by √2.":"Not quite. Use vₑ = √(2GM/R) and keep M constant.";
+}));
+window.addEventListener("resize",resizeCanvas);
+setBody();resizeCanvas();
+</script>
+</body>
+</html>
