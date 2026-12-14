@@ -397,7 +397,7 @@ function renderExperiments() {
   experimentHeading.textContent = activeDomain ? domainLabels[activeDomain] + " Experiments" : "Featured Experiments";
   experimentDescription.textContent = activeDomain
     ? "Experiments currently available in " + domainLabels[activeDomain] + ". New experiments will be added as the laboratory collection expands."
-    : "Explore six interactive experiments across mechanics, electricity, electronics, optics and nuclear physics, with adjustable parameters, visual simulations, observations and data analysis.";
+    : "Explore four featured interactive experiments. Select a laboratory above to view all experiments in that domain, or search the complete collection.";
   clearDomainFilter.hidden = !activeDomain;
   noResults.textContent = activeDomain
     ? "No experiments are available in this domain yet. The collection will expand as new simulations are developed."
@@ -428,6 +428,10 @@ searchForm.addEventListener("submit", event => {
 searchInput.addEventListener("input", () => {
   if (!searchInput.value.trim()) renderExperiments();
 });
+
+// Apply the four-card featured view immediately on page load.
+// Domain selection and search then reveal matching cards from the complete collection.
+renderExperiments();
 </script>
 </body>
 </html>
