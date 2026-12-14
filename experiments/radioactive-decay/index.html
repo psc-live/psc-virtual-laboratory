@@ -310,6 +310,7 @@ td{color:#344e62}
   let halfLife = Number(halfLifeControl.value);
   let lambda = Math.LN2 / halfLife;
   let decayTimes = [];
+  let particleDecayTimes = [];
   let particlePositions = [];
   let trajectory = [];
   let modelTime = 0;
@@ -326,13 +327,14 @@ td{color:#344e62}
 
   function buildSample() {
     lambda = Math.LN2 / halfLife;
-    decayTimes = new Array(initialPopulation);
+    particleDecayTimes = new Array(initialPopulation);
     for (let i = 0; i < initialPopulation; i++) {
       // Inverse transform sampling: t = -ln(U)/lambda.
       const u = Math.max(Number.MIN_VALUE, Math.random());
-      decayTimes[i] = -Math.log(u) / lambda;
+      particleDecayTimes[i] = -Math.log(u) / lambda;
     }
-    decayTimes.sort((a,b) => a-b);
+    // Keep an independent sorted copy for efficient population counting.
+    decayTimes = particleDecayTimes.slice().sort((a,b) => a-b);
 
     particlePositions = new Array(initialPopulation);
     const cols = Math.ceil(Math.sqrt(initialPopulation * 1.65));
@@ -429,7 +431,7 @@ td{color:#344e62}
       const pos=particlePositions[i];
       const x=marginX+pos.x*(width-marginX*2);
       const y=marginY+pos.y*(height-marginY*2);
-      const isDecayed=decayTimes[i]<=modelTime;
+      const isDecayed=particleDecayTimes[i]<=modelTime;
       particleCtx.beginPath();
       particleCtx.arc(x,y,radius,0,Math.PI*2);
       particleCtx.fillStyle=isDecayed?"#d69a35":"#00aebd";
