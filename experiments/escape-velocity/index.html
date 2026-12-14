@@ -143,9 +143,9 @@ function setBody(){
  update();
 }
 function statusFor(v){
- const eps=1e-8;
- if(v.energy>eps)return {key:"escape",title:"Unbound trajectory",pill:"ESCAPE",text:"The object has positive specific mechanical energy and escapes with non-zero residual speed at infinity."};
- if(v.energy< -eps)return {key:"bound",title:"Gravitationally bound",pill:"BOUND",text:"The object does not have enough energy to escape. It reaches a finite maximum altitude and returns."};
+ const tolerance=1e-8;
+ if(ratio>1+tolerance)return {key:"escape",title:"Unbound trajectory",pill:"ESCAPE",text:"The object has positive specific mechanical energy and escapes with non-zero residual speed at infinity."};
+ if(ratio<1-tolerance)return {key:"bound",title:"Gravitationally bound",pill:"BOUND",text:"The object does not have enough energy to escape. It reaches a finite maximum altitude and returns."};
  return {key:"marginal",title:"Marginal escape",pill:"MARGINAL",text:"At escape velocity, the object approaches infinity with zero residual speed in this ideal model."};
 }
 function integrate(){
@@ -244,9 +244,9 @@ function animate(ts){
  if(elapsed>=1){running=false;$("launchBtn").textContent="Replay launch";return;}
  requestAnimationFrame(animate);
 }
-function launch(){if(running){running=false;return;}elapsed=0;running=true;lastFrame=0;$("launchBtn").textContent="Pause";requestAnimationFrame(animate);}
+function launch(){if(running){running=false;$("launchBtn").textContent="Resume";return;}elapsed=0;running=true;lastFrame=0;$("launchBtn").textContent="Pause";requestAnimationFrame(animate);}
 $("bodySelect").addEventListener("change",setBody);
-$("speedSlider").addEventListener("input",e=>{ratio=Number(e.target.value);update();});
+$("speedSlider").addEventListener("input",e=>{ratio=Number(e.target.value);$("launchBtn").textContent="Launch object";update();});
 $("launchBtn").addEventListener("click",()=>{if(elapsed>=1){elapsed=0;}launch();});
 $("resetBtn").addEventListener("click",()=>{ratio=1;$("speedSlider").value="1";$("launchBtn").textContent="Launch object";update();});
 ["massInput","radiusInput"].forEach(id=>$(id).addEventListener("change",()=>{
