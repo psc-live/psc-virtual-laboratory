@@ -92,7 +92,7 @@ td{color:#344e62}
 .chart-legend{display:flex;gap:17px;flex-wrap:wrap;padding:0 8px 8px;color:#718493;font-size:10px}
 .legend-key{display:inline-flex;align-items:center;gap:6px}
 .legend-dot{width:8px;height:8px;border-radius:50%;background:#00aebd}
-.legend-line{width:17px;border-top:2px solid #00aebd}
+.legend-line{width:17px;border-top:2px solid #00aebd}.legend-history{width:17px;border-top:2px dashed #9bb4c2}
 .info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}
 .info-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px}
 .info-card h3{margin:0 0 10px;color:var(--navy);font-size:13px}
@@ -256,7 +256,7 @@ td{color:#344e62}
       <div class="panel-head"><span class="panel-title">Trajectory graph</span><span class="panel-meta">HEIGHT y AGAINST DISTANCE x</span></div>
       <div class="chart-wrap">
         <canvas id="trajectoryChart" aria-label="Graph of projectile height against horizontal distance"></canvas>
-        <div class="chart-legend"><span class="legend-key"><span class="legend-line"></span>Current trajectory</span><span class="legend-key"><span class="legend-dot"></span>Recorded landing ranges</span></div>
+        <div class="chart-legend"><span class="legend-key"><span class="legend-line"></span>Current trajectory</span><span class="legend-key"><span class="legend-history"></span>Saved trial trajectories</span></div>
       </div>
     </section>
   </div>
@@ -383,8 +383,9 @@ td{color:#344e62}
 
   function updateStatus() {
     $("runDot").classList.toggle("active", running);
-    $("runStatus").textContent = running ? "Projectile in flight · model time advancing" : modelTime > 0 ? "Simulation paused · trajectory retained" : "Simulation paused · ready to launch";
-    startBtn.disabled = running || modelTime >= calculate().flight;
+    const landed = modelTime >= calculate().flight;
+    $("runStatus").textContent = running ? "Projectile in flight · model time advancing" : landed ? "Projectile landed · trajectory complete" : modelTime > 0 ? "Simulation paused · trajectory retained" : "Simulation paused · ready to launch";
+    startBtn.disabled = running || landed;
     pauseBtn.disabled = !running;
   }
 
@@ -544,17 +545,33 @@ td{color:#344e62}
     }
     ctx.strokeStyle = "#607b8e"; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.moveTo(left, top); ctx.lineTo(left, top + plotH); ctx.lineTo(width - right, top + plotH); ctx.stroke();
-    ctx.strokeStyle = "#00aebd"; ctx.lineWidth = 2.3; ctx.beginPath();
+    // Plot saved trial trajectories for direct comparison with the current settings.
+    trials.forEach(d => {
+      const savedAngle = radians(d.angle);
+      const savedUx = d.u * Math.cos(savedAngle);
+      const savedUy = d.u * Math.sin(savedAngle);
+      const savedFlight = (savedUy + Math.sqrt(savedUy * savedUy + 2 * d.g * d.h)) / d.g;
+      ctx.save();
+      ctx.strokeStyle = "#9bb4c2";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      for (let i = 0; i <= 100; i++) {
+        const t = savedFlight * i / 100;
+        const px = savedUx * t;
+        const py = Math.max(0, d.h + savedUy * t - .5 * d.g * t * t);
+        if (i === 0) ctx.moveTo(X(px), Y(py)); else ctx.lineTo(X(px), Y(py));
+      }
+      ctx.stroke();
+      ctx.restore();
+    });
+    ctx.strokeStyle = "#00aebd"; ctx.lineWidth = 2.6; ctx.beginPath();
     for (let i = 0; i <= 100; i++) {
       const t = q.flight * i / 100;
       const x = q.ux * t, y = Math.max(0, h + q.uy * t - .5 * g * t * t);
       if (i === 0) ctx.moveTo(X(x), Y(y)); else ctx.lineTo(X(x), Y(y));
     }
     ctx.stroke();
-    trials.forEach(d => {
-      ctx.beginPath(); ctx.arc(X(d.range), Y(0), 4.5, 0, Math.PI * 2);
-      ctx.fillStyle = "#e99a19"; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.2; ctx.stroke();
-    });
     ctx.fillStyle = "#536d80"; ctx.font = "10px Inter,Arial,sans-serif";
     ctx.textAlign = "center"; ctx.fillText("Horizontal distance, x (m)", left + plotW / 2, height - 4);
     ctx.save(); ctx.translate(12, top + plotH / 2); ctx.rotate(-Math.PI / 2); ctx.fillText("Height, y (m)", 0, 0); ctx.restore();
