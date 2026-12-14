@@ -1,0 +1,511 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="PSC Virtual Laboratory - Explore physics through interactive scientific experiments and simulations.">
+<title>PSC Virtual Laboratory | Explore. Experiment. Understand.</title>
+
+<style>
+:root {
+  --navy: #0b1628;
+  --blue: #142b45;
+  --cyan: #00c2d1;
+  --light: #72dce3;
+  --white: #ffffff;
+  --grey: #e9eff4;
+  --muted: #9aadc0;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: Inter, Arial, sans-serif;
+  background: #f5f8fb;
+  color: var(--navy);
+}
+
+header {
+  background: var(--navy);
+  color: white;
+  padding: 17px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid #263c53;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 800;
+  letter-spacing: .5px;
+}
+
+.brand-mark {
+  width: 43px;
+  height: 43px;
+  border: 2px solid var(--cyan);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--cyan);
+  font-size: 21px;
+}
+
+.brand small {
+  display: block;
+  font-size: 10px;
+  color: var(--light);
+  letter-spacing: 1.5px;
+  margin-top: 4px;
+}
+
+nav {
+  display: flex;
+  gap: 25px;
+}
+
+nav a {
+  color: #d8e5ef;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+nav a:hover { color: var(--cyan); }
+
+.hero {
+  background:
+    radial-gradient(circle at 80% 40%, #16445b 0%, transparent 35%),
+    linear-gradient(125deg, #0b1628, #142b45);
+  color: white;
+  padding: 100px 8%;
+  min-height: 490px;
+  display: flex;
+  align-items: center;
+}
+
+.hero-content { max-width: 760px; }
+
+.eyebrow {
+  color: var(--cyan);
+  letter-spacing: 3px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.hero h1 {
+  font-size: clamp(38px, 6vw, 65px);
+  line-height: 1.12;
+  margin: 22px 0;
+}
+
+.hero h1 span { color: var(--cyan); }
+
+.hero p {
+  color: #c5d4e2;
+  font-size: 18px;
+  line-height: 1.8;
+  max-width: 620px;
+}
+
+.actions {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 30px;
+}
+
+.btn {
+  display: inline-block;
+  padding: 14px 23px;
+  border-radius: 6px;
+  font-weight: 700;
+  text-decoration: none;
+  background: var(--cyan);
+  color: var(--navy);
+}
+
+.btn.secondary {
+  background: transparent;
+  color: white;
+  border: 1px solid #7791a7;
+}
+
+section {
+  padding: 75px 8%;
+}
+
+.section-heading { margin-bottom: 35px; }
+
+.section-heading h2 {
+  font-size: 32px;
+  margin: 0 0 12px;
+}
+
+.section-heading p {
+  color: #64788c;
+  line-height: 1.7;
+}
+
+.search-box {
+  max-width: 720px;
+  margin: -30px auto 60px;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  background: white;
+  padding: 10px;
+  border-radius: 10px;
+  box-shadow: 0 8px 35px #0b16281a;
+}
+
+.search-box input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px;
+  border: none;
+  outline: none;
+  font-size: 15px;
+}
+
+.search-box button {
+  background: var(--blue);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 0 22px;
+  cursor: pointer;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.lab-card, .experiment-card {
+  background: white;
+  border: 1px solid #e0e8ef;
+  border-radius: 10px;
+  padding: 24px;
+  transition: .2s;
+}
+
+.lab-card:hover, .experiment-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--cyan);
+  box-shadow: 0 12px 25px #0b162815;
+}
+
+.lab-icon {
+  font-size: 30px;
+  margin-bottom: 18px;
+}
+
+.lab-card h3, .experiment-card h3 {
+  margin: 0 0 10px;
+  font-size: 18px;
+}
+
+.lab-card p, .experiment-card p {
+  color: #687d90;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.lab-card a, .experiment-card a {
+  color: #008c9a;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.experiments { background: #eaf1f6; }
+
+.levels {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+
+.level {
+  background: var(--navy);
+  color: white;
+  padding: 25px;
+  border-radius: 9px;
+}
+
+.level h3 { color: var(--light); }
+
+.level p {
+  color: #c4d2df;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+footer {
+  background: var(--navy);
+  color: #d3e0eb;
+  padding: 45px 8%;
+  text-align: center;
+}
+
+footer p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+footer a {
+  color: var(--light);
+  text-decoration: none;
+}
+
+@media(max-width: 900px) {
+  .grid { grid-template-columns: repeat(2, 1fr); }
+  .levels { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media(max-width: 600px) {
+  header { padding: 14px 5%; }
+  nav { gap: 12px; }
+  nav a { font-size: 11px; }
+  .hero { padding: 75px 7%; }
+  section { padding: 55px 6%; }
+  .grid, .levels { grid-template-columns: 1fr; }
+  .search-box { margin-left: 5%; margin-right: 5%; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">P</div>
+    <div>
+      PSC VIRTUAL LABORATORY
+      <small>PHYSICAL SCIENCES CONSULTORIUM</small>
+    </div>
+  </div>
+
+  <nav>
+    <a href="#">Home</a>
+    <a href="#laboratories">Laboratories</a>
+    <a href="#experiments">Experiments</a>
+    <a href="#about">About</a>
+  </nav>
+</header>
+
+<main>
+
+<div class="hero">
+  <div class="hero-content">
+    <div class="eyebrow">AN OPEN DIGITAL SCIENCE INITIATIVE</div>
+
+    <h1>Explore. <span>Experiment.</span><br>Understand.</h1>
+
+    <p>
+      Discover the science behind the world through
+      interactive experiments, scientific simulations
+      and computational exploration.
+    </p>
+
+    <div class="actions">
+      <a href="#laboratories" class="btn">Explore Laboratories →</a>
+      <a href="#experiments" class="btn secondary">Discover Experiments</a>
+    </div>
+  </div>
+</div>
+
+<div class="search-box">
+  <input id="searchInput" type="search"
+    placeholder="Search experiments and scientific concepts...">
+  <button onclick="searchExperiments()">Search</button>
+</div>
+
+<section id="laboratories">
+  <div class="section-heading">
+    <div class="eyebrow">EXPLORE SCIENCE</div>
+    <h2>Our Laboratories</h2>
+    <p>Explore scientific disciplines through interactive
+       learning and experimentation.</p>
+  </div>
+
+  <div class="grid">
+    <div class="lab-card">
+      <div class="lab-icon">⚙</div>
+      <h3>Classical Physics</h3>
+      <p>Mechanics, motion, waves and oscillations.</p>
+      <a href="#experiments">Explore →</a>
+    </div>
+
+    <div class="lab-card">
+      <div class="lab-icon">ϟ</div>
+      <h3>Electricity & Magnetism</h3>
+      <p>Electric circuits, fields and magnetism.</p>
+      <a href="#experiments">Explore →</a>
+    </div>
+
+    <div class="lab-card">
+      <div class="lab-icon">◉</div>
+      <h3>Optics & Photonics</h3>
+      <p>Light, lenses, interference and diffraction.</p>
+      <a href="#experiments">Explore →</a>
+    </div>
+
+    <div class="lab-card">
+      <div class="lab-icon">⌁</div>
+      <h3>Electronics</h3>
+      <p>Analog circuits, digital systems and devices.</p>
+      <a href="#experiments">Explore →</a>
+    </div>
+
+    <div class="lab-card">
+      <div class="lab-icon">⚛</div>
+      <h3>Modern Physics</h3>
+      <p>Atomic, quantum and nuclear phenomena.</p>
+      <a href="#experiments">Explore →</a>
+    </div>
+
+    <div class="lab-card">
+      <div class="lab-icon">◇</div>
+      <h3>Materials Physics</h3>
+      <p>Semiconductors, crystals and material properties.</p>
+      <a href="#experiments">Explore →</a>
+    </div>
+
+    <div class="lab-card">
+      <div class="lab-icon">☢</div>
+      <h3>Radiation Physics</h3>
+      <p>Radioactivity, detection and radiation interaction.</p>
+      <a href="#experiments">Explore →</a>
+    </div>
+
+    <div class="lab-card">
+      <div class="lab-icon">◎</div>
+      <h3>Space Science</h3>
+      <p>Planetary science, stars and astrophysics.</p>
+      <a href="#experiments">Explore →</a>
+    </div>
+  </div>
+</section>
+
+<section class="experiments" id="experiments">
+  <div class="section-heading">
+    <div class="eyebrow">LEARN BY DOING</div>
+    <h2>Featured Experiments</h2>
+    <p>Our initial collection of interactive scientific
+       experiments is under development.</p>
+  </div>
+
+  <div class="grid">
+    <div class="experiment-card">
+      <h3>Simple Pendulum</h3>
+      <p>Investigate oscillations and the relationship
+         between length and time period.</p>
+      <a href="#">Coming soon</a>
+    </div>
+
+    <div class="experiment-card">
+      <h3>Projectile Motion</h3>
+      <p>Explore trajectories, velocity and range.</p>
+      <a href="#">Coming soon</a>
+    </div>
+
+    <div class="experiment-card">
+      <h3>Ohm's Law</h3>
+      <p>Study the relationship between voltage,
+         current and resistance.</p>
+      <a href="#">Coming soon</a>
+    </div>
+
+    <div class="experiment-card">
+      <h3>Convex Lens</h3>
+      <p>Investigate image formation and focal length.</p>
+      <a href="#">Coming soon</a>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="section-heading">
+    <div class="eyebrow">LEARNING PATHWAYS</div>
+    <h2>Science for Everyone</h2>
+    <p>Explore scientific ideas at your own level.</p>
+  </div>
+
+  <div class="levels">
+    <div class="level">
+      <h3>School Science</h3>
+      <p>Discover fundamental scientific concepts.</p>
+    </div>
+
+    <div class="level">
+      <h3>Undergraduate</h3>
+      <p>Perform quantitative experiments and analysis.</p>
+    </div>
+
+    <div class="level">
+      <h3>Postgraduate</h3>
+      <p>Explore advanced scientific models.</p>
+    </div>
+
+    <div class="level">
+      <h3>Research</h3>
+      <p>Investigate computational and theoretical systems.</p>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="section-heading">
+    <div class="eyebrow">ABOUT THE INITIATIVE</div>
+    <h2>Making Science Experiential</h2>
+    <p>
+      PSC Virtual Laboratory is an independent scientific
+      experimentation initiative of Physical Sciences
+      Consultorium. Our objective is to make scientific
+      experimentation more accessible through interactive
+      digital tools and open learning resources.
+    </p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <h3>PSC VIRTUAL LABORATORY</h3>
+  <p>Explore. Experiment. Understand.</p>
+  <p>An initiative of Physical Sciences Consultorium.</p>
+  <p><a href="https://psc-live.github.io/psc-website/">Visit PSC Website</a></p>
+  <p>© 2026 Physical Sciences Consultorium. All rights reserved.</p>
+</footer>
+
+<script>
+function searchExperiments() {
+  const query = document.getElementById("searchInput")
+    .value.toLowerCase().trim();
+
+  const cards = document.querySelectorAll(".experiment-card");
+
+  cards.forEach(card => {
+    card.style.display = card.textContent.toLowerCase()
+      .includes(query) ? "" : "none";
+  });
+
+  document.getElementById("experiments")
+    .scrollIntoView({ behavior: "smooth" });
+}
+</script>
+
+</body>
+</html>
