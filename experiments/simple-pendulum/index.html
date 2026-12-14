@@ -305,6 +305,7 @@ td{color:#344e62}
   let positivePeaks = [0];
   let periods = [];
   let measuredPeriod = null;
+  let lastRecordedCycles = 0;
   let data = [];
 
   const smallAnglePeriod = L => 2 * Math.PI * Math.sqrt(L / G);
@@ -322,7 +323,7 @@ td{color:#344e62}
     $("cycleCount").textContent = String(periods.length);
     $("elapsedTime").textContent = format(modelTime, 2) + " s";
     $("measuredPeriod").textContent = measuredPeriod === null ? "—" : format(measuredPeriod, 3) + " s";
-    $("recordBtn").disabled = measuredPeriod === null || !Number.isFinite(measuredPeriod);
+    $("recordBtn").disabled = measuredPeriod === null || !Number.isFinite(measuredPeriod) || periods.length <= lastRecordedCycles;
   }
 
   function updateStatus() {
@@ -377,7 +378,9 @@ td{color:#344e62}
     rk4(dt);
     modelTime += dt;
     if (previousOmega > 0 && omega <= 0 && theta > 0) {
-      positivePeaks.push(modelTime);
+      const fraction = previousOmega / (previousOmega - omega);
+      const peakTime = modelTime - dt + dt * fraction;
+      positivePeaks.push(peakTime);
       if (positivePeaks.length >= 2) {
         periods.push(positivePeaks[positivePeaks.length - 1] - positivePeaks[positivePeaks.length - 2]);
         measuredPeriod = periods.reduce((sum, value) => sum + value, 0) / periods.length;
@@ -426,6 +429,7 @@ td{color:#344e62}
     positivePeaks = [0];
     periods = [];
     measuredPeriod = null;
+    lastRecordedCycles = 0;
     $("measurementNote").textContent = "Start the simulation. A complete oscillation is measured from one positive turning point to the next. At least one full cycle is required before recording a reading.";
     renderPendulum();
     updateReadouts();
@@ -455,7 +459,7 @@ td{color:#344e62}
     const left = 51, right = 15, top = 17, bottom = 42;
     const plotW = width - left - right, plotH = height - top - bottom;
     const minX = 0, maxX = Math.max(2.1, ...data.map(d => d.length)) * 1.06;
-    const maxY = Math.max(4.5, ...data.map(d => d.period * d.period)) * 1.12;
+    const maxY = Math.max(4.5, ...data.map(d => d.period * d.period), (4 * Math.PI * Math.PI / G) * maxX) * 1.12;
     const x = value => left + (value - minX) / (maxX - minX) * plotW;
     const y = value => top + plotH - (value / maxY) * plotH;
     ctx.font = "10px Inter,Arial,sans-serif";
@@ -495,6 +499,7 @@ td{color:#344e62}
   function recordReading() {
     if (measuredPeriod === null || !Number.isFinite(measuredPeriod)) return;
     data.push({length, angle: initialAngle * 180 / Math.PI, period: measuredPeriod});
+    lastRecordedCycles = periods.length;
     redrawTable();
     drawChart();
     $("measurementNote").textContent = "Reading recorded for L = " + format(length, 2) + " m. Change the length and repeat to build the T² versus L graph.";
