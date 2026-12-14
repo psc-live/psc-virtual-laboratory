@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1628">
+<meta name="description" content="Interactive PSC Projectile Motion experiment. Investigate how launch speed, angle, height and gravity determine a projectile's trajectory.">
+<title>Projectile Motion | PSC Virtual Laboratory</title>
+<link rel="icon" type="image/png" href="../../psc-logo-transparent.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b1628;--navy2:#142b45;--cyan:#00c2d1;--cyan2:#72dce3;--ink:#14283d;--muted:#63788a;--paper:#f2f6f9;--line:#dce6ed;--white:#fff;--orange:#e99a19;--shadow:0 12px 32px rgba(11,22,40,.07)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.topbar{background:var(--navy);color:#fff;border-bottom:1px solid rgba(114,220,227,.18)}
+.topbar-inner{width:min(1380px,92%);margin:auto;min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff}
+.brand img{width:52px;height:52px;object-fit:contain;background:#fff;border-radius:50%;padding:2px}
+.brand strong{display:block;font-size:13px;letter-spacing:.06em}
+.brand small{display:block;color:var(--cyan2);font-size:9px;letter-spacing:.15em;margin-top:4px}
+.back-link{color:#c5d5df;text-decoration:none;font-size:12px;font-weight:600}
+.back-link:hover{color:var(--cyan2)}
+main{width:min(1380px,92%);margin:auto;padding:34px 0 70px}
+.breadcrumb{font:10px "IBM Plex Mono",monospace;color:#718799;letter-spacing:.08em;margin-bottom:20px}
+.breadcrumb a{color:#008b9b;text-decoration:none}
+.page-heading{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:27px}
+.kicker{font:600 10px "IBM Plex Mono",monospace;letter-spacing:.18em;color:#008e9e;text-transform:uppercase}
+h1{margin:9px 0;color:var(--navy);font-size:clamp(30px,4vw,43px);letter-spacing:-.045em}
+.subtitle{margin:0;color:var(--muted);font-size:14px;line-height:1.7;max-width:780px}
+.exp-id{background:#e2f8f9;color:#007f8c;border:1px solid #c9eff1;border-radius:6px;padding:9px 12px;font:600 10px "IBM Plex Mono",monospace;white-space:nowrap}
+.workspace{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(290px,.85fr);gap:18px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:17px 20px;border-bottom:1px solid #e9eff3}
+.panel-title{font-size:13px;font-weight:700;color:var(--navy)}
+.panel-meta{font:10px "IBM Plex Mono",monospace;color:#7c90a0}
+.sim-stage{background:linear-gradient(180deg,#f9fcfd,#edf5f8);padding:12px 15px 4px}
+#trajectorySvg{display:block;width:100%;height:auto;max-height:450px}
+.sim-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 18px 17px;border-top:1px solid #eaf0f3}
+.status{display:flex;align-items:center;gap:8px;color:#718493;font-size:11px}
+.status-dot{width:7px;height:7px;border-radius:50%;background:#97a8b4}
+.status-dot.active{background:#12a889;box-shadow:0 0 0 4px rgba(18,168,137,.12)}
+.controls-inline{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid transparent;border-radius:6px;padding:10px 14px;font-size:11px;font-weight:700;cursor:pointer;transition:.18s}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-primary:hover{background:#1a3a57}
+.btn-secondary{background:#edf4f7;color:#29465c;border-color:#dce7ed}
+.btn-secondary:hover{border-color:#9bcbd1}
+.btn-accent{background:var(--cyan);color:var(--navy)}
+.btn-accent:hover{background:#5ce0e8}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.control-panel{padding:18px 20px}
+.control{margin-bottom:21px}
+.control-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.control label{font-size:12px;font-weight:700;color:#294157}
+.readout{font:600 12px "IBM Plex Mono",monospace;color:#007f8c;background:#e8f8f9;padding:5px 8px;border-radius:5px}
+input[type=range]{width:100%;accent-color:#00aebd;cursor:pointer}
+.range-limits{display:flex;justify-content:space-between;color:#91a1ac;font:9px "IBM Plex Mono",monospace;margin-top:4px}
+.control-help{color:#81919d;font-size:10px;line-height:1.5;margin:7px 0 0}
+.select-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+select{border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:#fff;color:var(--ink);font-size:11px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:17px}
+.metric{background:#f1f7fa;border:1px solid #e2edf2;padding:12px;border-radius:8px}
+.metric small{display:block;font:9px "IBM Plex Mono",monospace;color:#728797;letter-spacing:.08em;text-transform:uppercase}
+.metric strong{display:block;font:600 18px "IBM Plex Mono",monospace;color:var(--navy);margin-top:7px}
+.metric span{font-size:9px;color:#7f919e}
+.control-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}
+.control-actions .btn{padding:12px 8px}
+.live-panel{margin-top:18px}
+.live-content{padding:16px 18px}
+.live-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.live-cell{padding:10px;background:#f4f8fa;border-radius:7px}
+.live-cell span{display:block;font-size:9px;color:#758999;margin-bottom:6px}
+.live-cell strong{font:600 13px "IBM Plex Mono",monospace;color:#18334b}
+.notice{font-size:10px;line-height:1.6;color:#788c9b;background:#f6fafb;border-left:3px solid var(--cyan);padding:10px 12px;margin-top:13px}
+.lower-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.table-wrap{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:11px;white-space:nowrap}
+th,td{text-align:right;padding:11px 12px;border-bottom:1px solid #edf1f4}
+th:first-child,td:first-child{text-align:left}
+th{font:600 9px "IBM Plex Mono",monospace;color:#728797;text-transform:uppercase;letter-spacing:.05em;background:#f8fafb}
+td{color:#344e62}
+.empty-row td{text-align:center!important;color:#8798a5;padding:24px}
+.table-actions{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid #edf1f4}
+.table-actions .btn{font-size:10px;padding:8px 10px}
+.chart-wrap{padding:12px 15px 15px}
+#trajectoryChart{display:block;width:100%;height:255px}
+.chart-legend{display:flex;gap:17px;flex-wrap:wrap;padding:0 8px 8px;color:#718493;font-size:10px}
+.legend-key{display:inline-flex;align-items:center;gap:6px}
+.legend-dot{width:8px;height:8px;border-radius:50%;background:#00aebd}
+.legend-line{width:17px;border-top:2px solid #00aebd}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}
+.info-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px}
+.info-card h3{margin:0 0 10px;color:var(--navy);font-size:13px}
+.info-card p,.info-card li{font-size:11px;line-height:1.75;color:#63798b}
+.info-card ul{padding-left:17px;margin:8px 0 0}
+.equation{font:500 16px "IBM Plex Mono",monospace;color:#087f8d;background:#effafb;padding:12px;border-radius:7px;text-align:center;margin:11px 0}
+.assessment{margin-top:18px}
+.assessment-body{padding:18px 20px}
+.question{font-size:12px;font-weight:600;color:#30495d;margin-bottom:10px}
+.answer-row{display:flex;flex-wrap:wrap;gap:8px}
+.answer-option{border:1px solid var(--line);background:#fff;color:#365166;border-radius:6px;padding:9px 12px;font-size:11px;cursor:pointer}
+.answer-option:hover{border-color:#70cbd3}
+.feedback{font-size:11px;margin-top:10px;min-height:16px;color:#087f70}
+.site-footer{background:var(--navy);color:#c1d1dc;padding:23px 4%;text-align:center;font-size:10px}
+.site-footer a{color:var(--cyan2);text-decoration:none}
+@media(max-width:950px){.workspace{grid-template-columns:1fr}.lower-grid{grid-template-columns:1fr 1fr}.info-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){.topbar-inner{width:92%;min-height:68px}.brand img{width:45px;height:45px}.brand strong{font-size:11px}.brand small{font-size:7px}.back-link{font-size:10px}main{width:92%;padding-top:24px}.page-heading{display:block}.exp-id{display:inline-block;margin-top:13px}.panel-head{padding:14px 15px}.sim-stage{padding:7px}.sim-footer{display:block}.controls-inline{margin-top:12px}.control-panel{padding:16px}.lower-grid,.info-grid{grid-template-columns:1fr}.live-grid{grid-template-columns:1fr 1fr}.info-card{padding:17px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../index.html">
+      <img src="../../psc-logo-transparent.png" alt="PSC logo">
+      <span><strong>PSC VIRTUAL LABORATORY</strong><small>PHYSICAL SCIENCES CONSULTORIUM</small></span>
+    </a>
+    <a class="back-link" href="../../index.html">← Back to laboratory</a>
+  </div>
+</header>
+
+<main>
+  <div class="breadcrumb"><a href="../../index.html">PSC VIRTUAL LABORATORY</a> / CLASSICAL PHYSICS / MECHANICS / EXPERIMENT 002</div>
+  <div class="page-heading">
+    <div>
+      <div class="kicker">Classical mechanics · Two-dimensional kinematics</div>
+      <h1>Projectile Motion</h1>
+      <p class="subtitle">Investigate the curved path of a projectile by varying launch speed, projection angle, initial height and gravitational field. Observe its motion and compare horizontal range, maximum height and time of flight.</p>
+    </div>
+    <div class="exp-id">PHY-MEC-002 · INTERACTIVE MODEL</div>
+  </div>
+
+  <div class="workspace">
+    <div>
+      <section class="panel">
+        <div class="panel-head"><span class="panel-title">Live trajectory simulation</span><span class="panel-meta">NO-AIR-RESISTANCE MODEL</span></div>
+        <div class="sim-stage">
+          <svg id="trajectorySvg" viewBox="0 0 660 410" role="img" aria-label="Projectile trajectory with launch point, parabolic path, apex and landing point">
+            <defs>
+              <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#d9e6ec" stroke-width=".7"/></pattern>
+              <linearGradient id="pathStroke" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#00aebd"/><stop offset="1" stop-color="#187caa"/></linearGradient>
+              <radialGradient id="projectileFill" cx="35%" cy="28%"><stop offset="0" stop-color="#d7ffff"/><stop offset=".4" stop-color="#27cbd8"/><stop offset="1" stop-color="#087c98"/></radialGradient>
+            </defs>
+            <rect x="0" y="0" width="660" height="410" rx="8" fill="url(#grid)"/>
+            <line x1="48" y1="350" x2="630" y2="350" stroke="#6f8998" stroke-width="1.6"/>
+            <line x1="48" y1="28" x2="48" y2="350" stroke="#6f8998" stroke-width="1.6"/>
+            <path id="trajectoryPath" d="" fill="none" stroke="url(#pathStroke)" stroke-width="3" stroke-linecap="round"/>
+            <path id="rangeGuide" d="" fill="none" stroke="#e99a19" stroke-width="1.4" stroke-dasharray="5 5"/>
+            <path id="heightGuide" d="" fill="none" stroke="#178ba0" stroke-width="1.2" stroke-dasharray="4 5"/>
+            <line id="launchVector" x1="48" y1="350" x2="120" y2="300" stroke="#e99a19" stroke-width="2.2" stroke-linecap="round"/>
+            <path id="angleArc" d="" fill="none" stroke="#e99a19" stroke-width="1.8"/>
+            <circle id="launchPoint" cx="48" cy="350" r="4" fill="#0b1628"/>
+            <circle id="apexPoint" cx="48" cy="350" r="5" fill="#e99a19" stroke="#fff" stroke-width="2"/>
+            <circle id="landingPoint" cx="48" cy="350" r="5" fill="#0b1628" stroke="#fff" stroke-width="2"/>
+            <circle id="projectile" cx="48" cy="350" r="9" fill="url(#projectileFill)" stroke="#05677f" stroke-width="1.5"/>
+            <text id="launchLabel" x="55" y="340" fill="#617b8c" font-size="10" font-family="IBM Plex Mono,monospace">LAUNCH</text>
+            <text id="apexLabel" x="60" y="40" fill="#9a6b18" font-size="10" font-family="IBM Plex Mono,monospace">APEX</text>
+            <text id="rangeLabel" x="330" y="390" text-anchor="middle" fill="#087f8d" font-size="11" font-family="IBM Plex Mono,monospace">HORIZONTAL RANGE</text>
+            <text x="18" y="22" fill="#78909f" font-size="10" font-family="IBM Plex Mono,monospace">HEIGHT / y</text>
+            <text x="540" y="22" fill="#78909f" font-size="10" font-family="IBM Plex Mono,monospace">PSC // MECHANICS</text>
+            <text x="570" y="373" fill="#78909f" font-size="10" font-family="IBM Plex Mono,monospace">DISTANCE / x</text>
+          </svg>
+        </div>
+        <div class="sim-footer">
+          <div class="status"><span class="status-dot" id="runDot"></span><span id="runStatus">Simulation paused · ready to launch</span></div>
+          <div class="controls-inline">
+            <button class="btn btn-primary" id="startBtn" type="button">▶ Launch</button>
+            <button class="btn btn-secondary" id="pauseBtn" type="button" disabled>Ⅱ Pause</button>
+            <button class="btn btn-secondary" id="resetBtn" type="button">↺ Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel live-panel">
+        <div class="panel-head"><span class="panel-title">Live projectile state</span><span class="panel-meta">INSTANTANEOUS VALUES</span></div>
+        <div class="live-content">
+          <div class="live-grid">
+            <div class="live-cell"><span>Model time</span><strong id="liveTime">0.00 s</strong></div>
+            <div class="live-cell"><span>Horizontal position</span><strong id="liveX">0.00 m</strong></div>
+            <div class="live-cell"><span>Vertical position</span><strong id="liveY">0.00 m</strong></div>
+            <div class="live-cell"><span>Speed</span><strong id="liveSpeed">0.00 m/s</strong></div>
+          </div>
+          <div class="notice">The animated marker follows the calculated trajectory. Horizontal velocity is constant; vertical velocity changes uniformly under gravity.</div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="panel">
+      <div class="panel-head"><span class="panel-title">Launch parameters</span><span class="panel-meta">INPUT CONTROLS</span></div>
+      <div class="control-panel">
+        <div class="control">
+          <div class="control-top"><label for="speedControl">Initial speed (u)</label><output class="readout" id="speedValue">20.0 m/s</output></div>
+          <input id="speedControl" type="range" min="5" max="40" step="0.5" value="20">
+          <div class="range-limits"><span>5 m/s</span><span>40 m/s</span></div>
+        </div>
+        <div class="control">
+          <div class="control-top"><label for="angleControl">Projection angle (θ)</label><output class="readout" id="angleValue">45°</output></div>
+          <input id="angleControl" type="range" min="5" max="85" step="1" value="45">
+          <div class="range-limits"><span>5°</span><span>85°</span></div>
+        </div>
+        <div class="control">
+          <div class="control-top"><label for="heightControl">Launch height (h)</label><output class="readout" id="heightValue">0.0 m</output></div>
+          <input id="heightControl" type="range" min="0" max="20" step="0.5" value="0">
+          <div class="range-limits"><span>0 m</span><span>20 m</span></div>
+          <p class="control-help">Height of the launch point above the landing level.</p>
+        </div>
+        <div class="control select-row">
+          <label for="gravityControl">Gravitational field</label>
+          <select id="gravityControl" aria-label="Choose gravitational field">
+            <option value="9.81" selected>Earth · 9.81 m/s²</option>
+            <option value="1.62">Moon · 1.62 m/s²</option>
+            <option value="3.71">Mars · 3.71 m/s²</option>
+          </select>
+        </div>
+        <div class="control select-row">
+          <label for="speedFactor">Animation speed</label>
+          <select id="speedFactor" aria-label="Animation speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+        </div>
+
+        <div class="metrics">
+          <div class="metric"><small>Time of flight</small><strong id="flightTime">2.88 s</strong><span>Until landing at y = 0</span></div>
+          <div class="metric"><small>Horizontal range</small><strong id="rangeValue">40.77 m</strong><span>R = u cos θ × t</span></div>
+          <div class="metric"><small>Maximum height</small><strong id="maxHeight">10.19 m</strong><span>Above landing level</span></div>
+          <div class="metric"><small>Apex time</small><strong id="apexTime">1.44 s</strong><span>Vertical velocity = 0</span></div>
+        </div>
+        <div class="control-actions">
+          <button class="btn btn-accent" id="recordBtn" type="button">＋ Record trial</button>
+          <button class="btn btn-secondary" id="newTrialBtn" type="button">Reset animation ↺</button>
+        </div>
+        <p class="control-help">Record the calculated outcome for each parameter combination. Saved trials remain in the table until cleared.</p>
+      </div>
+    </aside>
+  </div>
+
+  <div class="lower-grid">
+    <section class="panel">
+      <div class="panel-head"><span class="panel-title">Trial observation table</span><span class="panel-meta" id="trialCount">0 TRIALS</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Trial</th><th>u (m/s)</th><th>θ (°)</th><th>Range (m)</th><th>H max (m)</th><th>Time (s)</th></tr></thead>
+          <tbody id="trialRows"><tr class="empty-row"><td colspan="6">No trials recorded yet.</td></tr></tbody>
+        </table>
+      </div>
+      <div class="table-actions">
+        <button class="btn btn-secondary" id="downloadBtn" type="button" disabled>↓ Export CSV</button>
+        <button class="btn btn-secondary" id="clearBtn" type="button" disabled>Clear trials</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><span class="panel-title">Trajectory graph</span><span class="panel-meta">HEIGHT y AGAINST DISTANCE x</span></div>
+      <div class="chart-wrap">
+        <canvas id="trajectoryChart" aria-label="Graph of projectile height against horizontal distance"></canvas>
+        <div class="chart-legend"><span class="legend-key"><span class="legend-line"></span>Current trajectory</span><span class="legend-key"><span class="legend-dot"></span>Recorded landing ranges</span></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="info-grid">
+    <section class="info-card">
+      <h3>01 / Aim and apparatus</h3>
+      <p>To investigate two-dimensional projectile motion and examine the effects of launch speed, projection angle, launch height and gravitational acceleration.</p>
+      <h3 style="margin-top:16px">Virtual apparatus</h3>
+      <ul><li>Projectile launcher with adjustable settings</li><li>Horizontal and vertical coordinate axes</li><li>Adjustable gravitational environment</li><li>Trajectory display and digital timer</li></ul>
+    </section>
+    <section class="info-card">
+      <h3>02 / Governing equations</h3>
+      <p>For launch speed u and angle θ, resolve the initial velocity into horizontal and vertical components.</p>
+      <div class="equation">x(t) = u cos θ · t</div>
+      <div class="equation">y(t) = h + u sin θ · t − ½gt²</div>
+      <p>At the apex, vertical velocity is zero. The time of flight is the positive solution of y(t) = 0.</p>
+    </section>
+    <section class="info-card">
+      <h3>03 / Procedure</h3>
+      <ul><li>Select the launch speed and angle.</li><li>Choose the launch height and gravity.</li><li>Launch and observe the trajectory.</li><li>Compare predicted range and maximum height.</li><li>Record trials at different angles.</li><li>Compare the outcomes and graph.</li></ul>
+    </section>
+  </div>
+
+  <div class="info-grid">
+    <section class="info-card">
+      <h3>Useful results</h3>
+      <div class="equation">t<sub>f</sub> = [u sin θ + √((u sin θ)² + 2gh)] / g</div>
+      <div class="equation">R = u cos θ · t<sub>f</sub></div>
+      <div class="equation">H = h + (u sin θ)² / 2g</div>
+    </section>
+    <section class="info-card">
+      <h3>Special case: same launch and landing level</h3>
+      <p>When h = 0, the range is R = u² sin(2θ)/g. For a fixed launch speed in a uniform gravitational field, the range is maximum at 45°.</p>
+      <p>Complementary angles produce the same range in this ideal same-level case, but their flight times and maximum heights differ.</p>
+    </section>
+    <section class="info-card">
+      <h3>Model assumptions</h3>
+      <ul><li>Air resistance is neglected.</li><li>Gravity is uniform and acts vertically downward.</li><li>The projectile is treated as a point particle.</li><li>Earth, Moon and Mars values are idealized constants.</li><li>Wind, spin and changing altitude are excluded.</li></ul>
+    </section>
+  </div>
+
+  <section class="panel assessment">
+    <div class="panel-head"><span class="panel-title">Knowledge check</span><span class="panel-meta">ASSESS YOUR UNDERSTANDING</span></div>
+    <div class="assessment-body">
+      <div class="question">For a projectile launched and landing at the same level, at a fixed speed, which pair of angles gives the same horizontal range?</div>
+      <div class="answer-row">
+        <button class="answer-option" type="button" data-answer="a">30° and 60°</button>
+        <button class="answer-option" type="button" data-answer="b">30° and 45°</button>
+        <button class="answer-option" type="button" data-answer="c">45° and 60°</button>
+      </div>
+      <div class="feedback" id="quizFeedback" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">PSC Virtual Laboratory · An independent scientific initiative of <a href="https://psc-live.github.io/psc-website/">Physical Sciences Consultorium</a> · <a href="../../index.html">Laboratory home</a></footer>
+
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const speedControl = $("speedControl");
+  const angleControl = $("angleControl");
+  const heightControl = $("heightControl");
+  const gravityControl = $("gravityControl");
+  const speedFactor = $("speedFactor");
+  const startBtn = $("startBtn");
+  const pauseBtn = $("pauseBtn");
+  const resetBtn = $("resetBtn");
+  const recordBtn = $("recordBtn");
+  const canvas = $("trajectoryChart");
+  const ctx = canvas.getContext("2d");
+
+  let u = Number(speedControl.value);
+  let angleDeg = Number(angleControl.value);
+  let h = Number(heightControl.value);
+  let g = Number(gravityControl.value);
+  let modelTime = 0;
+  let running = false;
+  let lastFrame = 0;
+  let rafId = null;
+  let trials = [];
+
+  const radians = deg => deg * Math.PI / 180;
+  const fmt = (value, digits = 2) => Number(value).toFixed(digits);
+
+  function calculate() {
+    const angle = radians(angleDeg);
+    const ux = u * Math.cos(angle);
+    const uy = u * Math.sin(angle);
+    const discriminant = uy * uy + 2 * g * h;
+    const flight = (uy + Math.sqrt(discriminant)) / g;
+    const apexT = uy / g;
+    const maxY = h + uy * uy / (2 * g);
+    const range = ux * flight;
+    return {angle, ux, uy, flight, apexT, maxY, range};
+  }
+
+  function updateReadouts() {
+    const q = calculate();
+    $("speedValue").textContent = fmt(u, 1) + " m/s";
+    $("angleValue").textContent = fmt(angleDeg, 0) + "°";
+    $("heightValue").textContent = fmt(h, 1) + " m";
+    $("flightTime").textContent = fmt(q.flight, 3) + " s";
+    $("rangeValue").textContent = fmt(q.range, 3) + " m";
+    $("maxHeight").textContent = fmt(q.maxY, 3) + " m";
+    $("apexTime").textContent = fmt(q.apexT, 3) + " s";
+    updateLiveValues();
+  }
+
+  function updateLiveValues() {
+    const q = calculate();
+    const t = Math.min(modelTime, q.flight);
+    const x = q.ux * t;
+    const y = Math.max(0, h + q.uy * t - .5 * g * t * t);
+    const vx = q.ux;
+    const vy = q.uy - g * t;
+    $("liveTime").textContent = fmt(t, 2) + " s";
+    $("liveX").textContent = fmt(x, 2) + " m";
+    $("liveY").textContent = fmt(y, 2) + " m";
+    $("liveSpeed").textContent = fmt(Math.hypot(vx, vy), 2) + " m/s";
+  }
+
+  function updateStatus() {
+    $("runDot").classList.toggle("active", running);
+    $("runStatus").textContent = running ? "Projectile in flight · model time advancing" : modelTime > 0 ? "Simulation paused · trajectory retained" : "Simulation paused · ready to launch";
+    startBtn.disabled = running || modelTime >= calculate().flight;
+    pauseBtn.disabled = !running;
+  }
+
+  function mapGeometry() {
+    const q = calculate();
+    const maxX = Math.max(q.range * 1.12, 1);
+    const maxY = Math.max(q.maxY * 1.22, 1);
+    const left = 55, right = 625, top = 42, ground = 345;
+    const sx = (right - left) / maxX;
+    const sy = (ground - top) / maxY;
+    return {
+      q, left, right, top, ground, sx, sy,
+      X: value => left + value * sx,
+      Y: value => ground - value * sy
+    };
+  }
+
+  function renderTrajectory() {
+    const m = mapGeometry();
+    const q = m.q;
+    const samples = 100;
+    let path = "";
+    for (let i = 0; i <= samples; i++) {
+      const t = q.flight * i / samples;
+      const x = q.ux * t;
+      const y = Math.max(0, h + q.uy * t - .5 * g * t * t);
+      path += (i === 0 ? "M " : " L ") + m.X(x).toFixed(2) + " " + m.Y(y).toFixed(2);
+    }
+    $("trajectoryPath").setAttribute("d", path);
+
+    const apexX = q.ux * q.apexT;
+    const apexY = q.maxY;
+    $("launchPoint").setAttribute("cx", m.X(0));
+    $("launchPoint").setAttribute("cy", m.Y(h));
+    $("apexPoint").setAttribute("cx", m.X(apexX));
+    $("apexPoint").setAttribute("cy", m.Y(apexY));
+    $("landingPoint").setAttribute("cx", m.X(q.range));
+    $("landingPoint").setAttribute("cy", m.ground);
+    $("rangeGuide").setAttribute("d", "M " + m.X(q.range) + " " + m.ground + " V " + m.Y(0));
+    $("heightGuide").setAttribute("d", "M " + m.left + " " + m.Y(apexY) + " H " + m.X(apexX));
+    $("launchVector").setAttribute("x2", m.X(0) + 66 * Math.cos(q.angle));
+    $("launchVector").setAttribute("y2", m.Y(h) - 66 * Math.sin(q.angle));
+    const vx = 66 * Math.cos(q.angle), vy = -66 * Math.sin(q.angle);
+    const endX = m.X(0) + vx, endY = m.Y(h) + vy;
+    const radius = 22;
+    const startX = m.X(0) + radius, startY = m.Y(h);
+    $("angleArc").setAttribute("d", "M " + startX + " " + startY + " A " + radius + " " + radius + " 0 0 0 " + (m.X(0) + radius * Math.cos(q.angle)) + " " + (m.Y(h) - radius * Math.sin(q.angle)));
+    $("launchLabel").setAttribute("x", m.X(0) + 10);
+    $("launchLabel").setAttribute("y", m.Y(h) - 13);
+    $("apexLabel").setAttribute("x", Math.min(565, m.X(apexX) + 9));
+    $("apexLabel").setAttribute("y", Math.max(30, m.Y(apexY) - 12));
+    $("rangeLabel").textContent = "R = " + fmt(q.range, 2) + " m";
+    $("rangeLabel").setAttribute("x", (m.X(0) + m.X(q.range)) / 2);
+    $("projectile").setAttribute("cx", m.X(q.ux * Math.min(modelTime, q.flight)));
+    const currentY = Math.max(0, h + q.uy * Math.min(modelTime, q.flight) - .5 * g * Math.min(modelTime, q.flight) ** 2);
+    $("projectile").setAttribute("cy", m.Y(currentY));
+    $("projectile").style.display = "block";
+    drawChart();
+  }
+
+  function pause() {
+    running = false;
+    lastFrame = 0;
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    rafId = null;
+    updateStatus();
+  }
+
+  function resetAnimation() {
+    pause();
+    modelTime = 0;
+    renderTrajectory();
+    updateReadouts();
+    updateStatus();
+  }
+
+  function start() {
+    const q = calculate();
+    if (running || modelTime >= q.flight) return;
+    running = true;
+    lastFrame = 0;
+    updateStatus();
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function frame(timestamp) {
+    if (!running) return;
+    if (!lastFrame) lastFrame = timestamp;
+    const wallDt = Math.min((timestamp - lastFrame) / 1000, .05);
+    lastFrame = timestamp;
+    modelTime += wallDt * Number(speedFactor.value);
+    const q = calculate();
+    if (modelTime >= q.flight) {
+      modelTime = q.flight;
+      running = false;
+    }
+    renderProjectileOnly();
+    updateLiveValues();
+    if (running) {
+      rafId = requestAnimationFrame(frame);
+    } else {
+      rafId = null;
+      updateStatus();
+    }
+  }
+
+  function renderProjectileOnly() {
+    const m = mapGeometry();
+    const q = m.q;
+    const t = Math.min(modelTime, q.flight);
+    const x = q.ux * t;
+    const y = Math.max(0, h + q.uy * t - .5 * g * t * t);
+    $("projectile").setAttribute("cx", m.X(x));
+    $("projectile").setAttribute("cy", m.Y(y));
+  }
+
+  function redrawTable() {
+    $("trialCount").textContent = trials.length + " TRIAL" + (trials.length === 1 ? "" : "S");
+    $("clearBtn").disabled = trials.length === 0;
+    $("downloadBtn").disabled = trials.length === 0;
+    if (!trials.length) {
+      $("trialRows").innerHTML = '<tr class="empty-row"><td colspan="6">No trials recorded yet.</td></tr>';
+      return;
+    }
+    $("trialRows").innerHTML = trials.map((d, i) =>
+      "<tr><td>" + (i + 1) + "</td><td>" + fmt(d.u, 1) + "</td><td>" + fmt(d.angle, 0) + "</td><td>" + fmt(d.range, 2) + "</td><td>" + fmt(d.maxY, 2) + "</td><td>" + fmt(d.flight, 2) + "</td></tr>"
+    ).join("");
+  }
+
+  function drawChart() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const width = Math.max(280, rect.width);
+    const height = 255;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    const q = calculate();
+    const maxX = Math.max(q.range * 1.12, ...trials.map(d => d.range * 1.08), 1);
+    const maxY = Math.max(q.maxY * 1.2, ...trials.map(d => d.maxY * 1.15), 1);
+    const left = 45, right = 12, top = 14, bottom = 38;
+    const plotW = width - left - right, plotH = height - top - bottom;
+    const X = v => left + v / maxX * plotW;
+    const Y = v => top + plotH - v / maxY * plotH;
+    ctx.font = "10px Inter,Arial,sans-serif";
+    ctx.strokeStyle = "#e3ebf0"; ctx.fillStyle = "#718696"; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const value = maxY * i / 4, yy = Y(value);
+      ctx.beginPath(); ctx.moveTo(left, yy); ctx.lineTo(width - right, yy); ctx.stroke();
+      ctx.textAlign = "right"; ctx.fillText(value.toFixed(1), left - 7, yy + 3);
+    }
+    for (let i = 0; i <= 4; i++) {
+      const value = maxX * i / 4, xx = X(value);
+      ctx.beginPath(); ctx.moveTo(xx, top); ctx.lineTo(xx, top + plotH); ctx.stroke();
+      ctx.textAlign = "center"; ctx.fillText(value.toFixed(1), xx, top + plotH + 16);
+    }
+    ctx.strokeStyle = "#607b8e"; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(left, top); ctx.lineTo(left, top + plotH); ctx.lineTo(width - right, top + plotH); ctx.stroke();
+    ctx.strokeStyle = "#00aebd"; ctx.lineWidth = 2.3; ctx.beginPath();
+    for (let i = 0; i <= 100; i++) {
+      const t = q.flight * i / 100;
+      const x = q.ux * t, y = Math.max(0, h + q.uy * t - .5 * g * t * t);
+      if (i === 0) ctx.moveTo(X(x), Y(y)); else ctx.lineTo(X(x), Y(y));
+    }
+    ctx.stroke();
+    trials.forEach(d => {
+      ctx.beginPath(); ctx.arc(X(d.range), Y(0), 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#e99a19"; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.2; ctx.stroke();
+    });
+    ctx.fillStyle = "#536d80"; ctx.font = "10px Inter,Arial,sans-serif";
+    ctx.textAlign = "center"; ctx.fillText("Horizontal distance, x (m)", left + plotW / 2, height - 4);
+    ctx.save(); ctx.translate(12, top + plotH / 2); ctx.rotate(-Math.PI / 2); ctx.fillText("Height, y (m)", 0, 0); ctx.restore();
+  }
+
+  function recordTrial() {
+    const q = calculate();
+    trials.push({u, angle:angleDeg, h, g, range:q.range, maxY:q.maxY, flight:q.flight, apexT:q.apexT});
+    redrawTable();
+    drawChart();
+  }
+
+  function exportCSV() {
+    if (!trials.length) return;
+    const lines = ["Trial,Initial_speed_m_s,Angle_deg,Launch_height_m,Gravity_m_s2,Range_m,Maximum_height_m,Time_of_flight_s,Apex_time_s"];
+    trials.forEach((d, i) => lines.push([i + 1,d.u,d.angle,d.h,d.g,d.range,d.maxY,d.flight,d.apexT].map(v => Number(v).toFixed(5)).join(",")));
+    const blob = new Blob([lines.join("\n")], {type:"text/csv;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "PSC-projectile-motion-observations.csv"; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function updateParameters() {
+    u = Number(speedControl.value);
+    angleDeg = Number(angleControl.value);
+    h = Number(heightControl.value);
+    g = Number(gravityControl.value);
+    resetAnimation();
+    updateReadouts();
+    renderTrajectory();
+  }
+
+  [speedControl, angleControl, heightControl, gravityControl].forEach(control => control.addEventListener("input", updateParameters));
+  startBtn.addEventListener("click", start);
+  pauseBtn.addEventListener("click", pause);
+  resetBtn.addEventListener("click", resetAnimation);
+  $("newTrialBtn").addEventListener("click", resetAnimation);
+  recordBtn.addEventListener("click", recordTrial);
+  $("clearBtn").addEventListener("click", () => {trials = []; redrawTable(); drawChart();});
+  $("downloadBtn").addEventListener("click", exportCSV);
+  window.addEventListener("resize", drawChart);
+  document.querySelectorAll(".answer-option").forEach(button => button.addEventListener("click", () => {
+    const correct = button.dataset.answer === "a";
+    $("quizFeedback").textContent = correct
+      ? "Correct. For equal launch and landing levels, R = u² sin(2θ)/g. The angles 30° and 60° are complementary."
+      : "Not quite. Consider the sin(2θ) term in the equal-height range equation.";
+    $("quizFeedback").style.color = correct ? "#087f70" : "#a76812";
+  }));
+
+  updateReadouts();
+  renderTrajectory();
+  redrawTable();
+  updateStatus();
+})();
+</script>
+</body>
+</html>
