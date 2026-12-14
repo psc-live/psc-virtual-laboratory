@@ -279,10 +279,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   <section class="section experiments-section" id="experiments">
     <div class="section-inner">
       <div class="section-head">
-        <div><div class="section-kicker">Learn by doing</div><h2 id="experimentHeading">Featured Experiments</h2><p id="experimentDescription">Explore six interactive experiments across mechanics, electricity, electronics, optics and nuclear physics, with adjustable parameters, visual simulations, observations and data analysis.</p></div><button class="btn btn-outline" id="clearDomainFilter" type="button" hidden>Show all experiments</button>
+        <div><div class="section-kicker">Learn by doing</div><h2 id="experimentHeading">Featured Experiments</h2><p id="experimentDescription">Explore four featured interactive experiments. Use the laboratories above to browse the full collection by scientific domain, or search all available experiments.</p></div><button class="btn btn-outline" id="clearDomainFilter" type="button" hidden>Show all experiments</button>
       </div>
       <div class="experiment-grid" id="experimentGrid">
-        <article class="experiment-card" data-domain="classical-mechanics" data-search="simple pendulum mechanics oscillation time period length gravity">
+        <article class="experiment-card" data-domain="classical-mechanics" data-featured="true" data-search="simple pendulum mechanics oscillation time period length gravity">
           <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M60 7v7M60 14L83 65"/><path d="M46 14h28"/><circle cx="83" cy="65" r="9"/><path d="M35 76h62M60 14A51 51 0 0 1 95 51" stroke-dasharray="3 5" opacity=".6"/></svg></div>
           <div class="experiment-body"><div class="experiment-domain">CLASSICAL MECHANICS</div><h3>Simple Pendulum</h3><p>Investigate oscillations and the relationship between length and time period.</p><a class="open-experiment" href="experiments/simple-pendulum/">Open simulation ↗</a></div>
         </article>
@@ -290,15 +290,15 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
           <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M12 74h98M18 74V12"/><path d="M18 74Q55 -1 105 74" stroke-dasharray="4 4"/><path d="M18 74Q57 12 105 74"/><circle cx="18" cy="74" r="3"/><circle cx="105" cy="74" r="3"/></svg></div>
           <div class="experiment-body"><div class="experiment-domain">CLASSICAL MECHANICS</div><h3>Projectile Motion</h3><p>Explore trajectories, launch angle, velocity and range.</p><a class="open-experiment" href="experiments/projectile-motion/">Open simulation ↗</a></div>
         </article>
-        <article class="experiment-card" data-domain="electricity-magnetism" data-search="ohms law electricity voltage current resistance circuit">
+        <article class="experiment-card" data-domain="electricity-magnetism" data-featured="true" data-search="ohms law electricity voltage current resistance circuit">
           <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M17 45h18l8-14 14 28 14-28 14 28 8-14h10"/><path d="M17 45V17h86v28M17 45v28h86V45"/><circle cx="60" cy="17" r="5"/></svg></div>
           <div class="experiment-body"><div class="experiment-domain">ELECTRICITY</div><h3>Ohm's Law</h3><p>Study the relationship between voltage, current and resistance.</p><a class="open-experiment" href="experiments/ohms-law/">Open simulation ↗</a></div>
         </article>
-        <article class="experiment-card" data-domain="optics" data-search="convex lens optics image formation focal length">
+        <article class="experiment-card" data-domain="optics" data-featured="true" data-search="convex lens optics image formation focal length">
           <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M60 10Q35 45 60 80Q85 45 60 10z"/><path d="M9 25h35M76 25h35M9 45h35M76 45h35M9 65h35M76 65h35" opacity=".75"/><path d="M20 14l12 31-12 31M100 14L88 45l12 31"/></svg></div>
           <div class="experiment-body"><div class="experiment-domain">OPTICS</div><h3>Convex Lens</h3><p>Investigate image formation, object distance and focal length.</p><a class="open-experiment" href="experiments/convex-lens/">Open simulation ↗</a></div>
         </article>
-        <article class="experiment-card" data-domain="electronics" data-search="pn junction diode semiconductor electronics forward reverse bias VI characteristics cut-in voltage">
+        <article class="experiment-card" data-domain="electronics" data-featured="true" data-search="pn junction diode semiconductor electronics forward reverse bias VI characteristics cut-in voltage">
           <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M12 45h34l22-20v40L46 45M68 25v40M68 45h40"/><path d="M20 18v54M100 18v54" opacity=".35" stroke-dasharray="3 4"/><circle cx="22" cy="45" r="3"/><circle cx="99" cy="45" r="3"/></svg></div>
           <div class="experiment-body"><div class="experiment-domain">ELECTRONICS · SEMICONDUCTOR DEVICES</div><h3>PN Junction Diode — V–I Characteristics</h3><p>Investigate forward and reverse bias, cut-in behaviour and temperature dependence.</p><a class="open-experiment" href="experiments/pn-junction-diode/">Open simulation ↗</a></div>
         </article>
@@ -383,7 +383,8 @@ function renderExperiments() {
   experimentCards.forEach(card => {
     const domainMatch = !activeDomain || card.dataset.domain === activeDomain;
     const searchMatch = !term || (card.dataset.search + " " + card.textContent).toLowerCase().includes(term);
-    card.hidden = !(domainMatch && searchMatch);
+    const featuredMatch = Boolean(activeDomain || term || card.dataset.featured === "true");
+    card.hidden = !(domainMatch && searchMatch && featuredMatch);
     if (!card.hidden) visible++;
   });
   labCards.forEach(card => {
