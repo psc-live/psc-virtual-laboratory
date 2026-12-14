@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1628">
+<meta name="description" content="Interactive PSC Simple Pendulum experiment: explore oscillation, measure period and investigate the length-period relationship.">
+<title>Simple Pendulum | PSC Virtual Laboratory</title>
+<link rel="icon" type="image/png" href="../../psc-logo-transparent.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b1628;--navy2:#142b45;--cyan:#00c2d1;--cyan2:#72dce3;--ink:#14283d;--muted:#63788a;--paper:#f2f6f9;--line:#dce6ed;--white:#fff;--orange:#e99a19;--shadow:0 12px 32px rgba(11,22,40,.07)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.topbar{background:var(--navy);color:#fff;border-bottom:1px solid rgba(114,220,227,.18)}
+.topbar-inner{width:min(1380px,92%);margin:auto;min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff}
+.brand img{width:52px;height:52px;object-fit:contain;background:#fff;border-radius:50%;padding:2px}
+.brand strong{display:block;font-size:13px;letter-spacing:.06em}
+.brand small{display:block;color:var(--cyan2);font-size:9px;letter-spacing:.15em;margin-top:4px}
+.back-link{color:#c5d5df;text-decoration:none;font-size:12px;font-weight:600}
+.back-link:hover{color:var(--cyan2)}
+main{width:min(1380px,92%);margin:auto;padding:34px 0 70px}
+.breadcrumb{font-family:"IBM Plex Mono",monospace;color:#718799;font-size:10px;letter-spacing:.08em;margin-bottom:20px}
+.breadcrumb a{color:#008b9b;text-decoration:none}
+.page-heading{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:27px}
+.kicker{font-family:"IBM Plex Mono",monospace;font-size:10px;font-weight:600;letter-spacing:.18em;color:#008e9e;text-transform:uppercase}
+h1{margin:9px 0 9px;color:var(--navy);font-size:clamp(30px,4vw,43px);letter-spacing:-.045em}
+.subtitle{margin:0;color:var(--muted);font-size:14px;line-height:1.7;max-width:760px}
+.exp-id{background:#e2f8f9;color:#007f8c;border:1px solid #c9eff1;border-radius:6px;padding:9px 12px;font:600 10px "IBM Plex Mono",monospace;white-space:nowrap}
+.workspace{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(290px,.85fr);gap:18px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:17px 20px;border-bottom:1px solid #e9eff3}
+.panel-title{font-size:13px;font-weight:700;color:var(--navy)}
+.panel-meta{font:10px "IBM Plex Mono",monospace;color:#7c90a0}
+.sim-stage{background:linear-gradient(180deg,#f9fcfd,#edf5f8);padding:12px 15px 4px}
+#pendulumSvg{display:block;width:100%;height:auto;max-height:430px}
+.sim-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 18px 17px;border-top:1px solid #eaf0f3}
+.status{display:flex;align-items:center;gap:8px;color:#718493;font-size:11px}
+.status-dot{width:7px;height:7px;border-radius:50%;background:#97a8b4}
+.status-dot.active{background:#12a889;box-shadow:0 0 0 4px rgba(18,168,137,.12)}
+.controls-inline{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid transparent;border-radius:6px;padding:10px 14px;font-size:11px;font-weight:700;cursor:pointer;transition:.18s}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-primary:hover{background:#1a3a57}
+.btn-secondary{background:#edf4f7;color:#29465c;border-color:#dce7ed}
+.btn-secondary:hover{border-color:#9bcbd1}
+.btn-accent{background:var(--cyan);color:var(--navy)}
+.btn-accent:hover{background:#5ce0e8}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.control-panel{padding:18px 20px}
+.control{margin-bottom:21px}
+.control-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.control label{font-size:12px;font-weight:700;color:#294157}
+.readout{font:600 12px "IBM Plex Mono",monospace;color:#007f8c;background:#e8f8f9;padding:5px 8px;border-radius:5px}
+input[type=range]{width:100%;accent-color:#00aebd;cursor:pointer}
+.range-limits{display:flex;justify-content:space-between;color:#91a1ac;font:9px "IBM Plex Mono",monospace;margin-top:4px}
+.control-help{color:#81919d;font-size:10px;line-height:1.5;margin:7px 0 0}
+.select-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+select{border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:#fff;color:var(--ink);font-size:11px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:17px}
+.metric{background:#f1f7fa;border:1px solid #e2edf2;padding:12px;border-radius:8px}
+.metric small{display:block;font:9px "IBM Plex Mono",monospace;color:#728797;letter-spacing:.08em;text-transform:uppercase}
+.metric strong{display:block;font:600 19px "IBM Plex Mono",monospace;color:var(--navy);margin-top:7px}
+.metric span{font-size:9px;color:#7f919e}
+.control-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}
+.control-actions .btn{padding:12px 8px}
+.measure-panel{margin-top:18px}
+.measure-content{padding:18px 20px}
+.measure-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.measure-cell{padding:11px;background:#f4f8fa;border-radius:7px}
+.measure-cell span{display:block;font-size:9px;color:#758999;margin-bottom:6px}
+.measure-cell strong{font:600 14px "IBM Plex Mono",monospace;color:#18334b}
+.notice{font-size:10px;line-height:1.6;color:#788c9b;background:#f6fafb;border-left:3px solid var(--cyan);padding:10px 12px;margin-top:14px}
+.lower-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.table-wrap{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:11px;white-space:nowrap}
+th,td{text-align:right;padding:11px 13px;border-bottom:1px solid #edf1f4}
+th:first-child,td:first-child{text-align:left}
+th{font:600 9px "IBM Plex Mono",monospace;color:#728797;text-transform:uppercase;letter-spacing:.05em;background:#f8fafb}
+td{color:#344e62}
+.empty-row td{text-align:center!important;color:#8798a5;padding:24px}
+.table-actions{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid #edf1f4}
+.table-actions .btn{font-size:10px;padding:8px 10px}
+.chart-wrap{padding:12px 15px 15px}
+#periodChart{display:block;width:100%;height:255px}
+.chart-legend{display:flex;gap:17px;flex-wrap:wrap;padding:0 8px 8px;color:#718493;font-size:10px}
+.legend-key{display:inline-flex;align-items:center;gap:6px}
+.legend-dot{width:8px;height:8px;border-radius:50%;background:#00aebd}
+.legend-line{width:17px;border-top:2px dashed #e99a19}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}
+.info-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px}
+.info-card h3{margin:0 0 10px;color:var(--navy);font-size:13px}
+.info-card p,.info-card li{font-size:11px;line-height:1.75;color:#63798b}
+.info-card ul{padding-left:17px;margin:8px 0 0}
+.equation{font:500 17px "IBM Plex Mono",monospace;color:#087f8d;background:#effafb;padding:13px;border-radius:7px;text-align:center;margin:12px 0}
+.assessment{margin-top:18px}
+.assessment-body{padding:18px 20px}
+.question{font-size:12px;font-weight:600;color:#30495d;margin-bottom:10px}
+.answer-row{display:flex;flex-wrap:wrap;gap:8px}
+.answer-option{border:1px solid var(--line);background:#fff;color:#365166;border-radius:6px;padding:9px 12px;font-size:11px;cursor:pointer}
+.answer-option:hover{border-color:#70cbd3}
+.feedback{font-size:11px;margin-top:10px;min-height:16px;color:#087f70}
+.site-footer{background:var(--navy);color:#c1d1dc;padding:23px 4%;text-align:center;font-size:10px}
+.site-footer a{color:var(--cyan2);text-decoration:none}
+@media(max-width:950px){.workspace{grid-template-columns:1fr}.lower-grid{grid-template-columns:1fr 1fr}.info-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){.topbar-inner{width:92%;min-height:68px}.brand img{width:45px;height:45px}.brand strong{font-size:11px}.brand small{font-size:7px}.back-link{font-size:10px}main{width:92%;padding-top:24px}.page-heading{display:block}.exp-id{display:inline-block;margin-top:13px}.panel-head{padding:14px 15px}.sim-stage{padding:7px}.sim-footer{display:block}.controls-inline{margin-top:12px}.control-panel{padding:16px}.lower-grid,.info-grid{grid-template-columns:1fr}.measure-grid{grid-template-columns:1fr 1fr 1fr}.info-card{padding:17px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../index.html">
+      <img src="../../psc-logo-transparent.png" alt="PSC logo">
+      <span><strong>PSC VIRTUAL LABORATORY</strong><small>PHYSICAL SCIENCES CONSULTORIUM</small></span>
+    </a>
+    <a class="back-link" href="../../index.html">← Back to laboratory</a>
+  </div>
+</header>
+
+<main>
+  <div class="breadcrumb"><a href="../../index.html">PSC VIRTUAL LABORATORY</a> / CLASSICAL PHYSICS / MECHANICS / EXPERIMENT 001</div>
+  <div class="page-heading">
+    <div>
+      <div class="kicker">Classical mechanics · Simple harmonic motion</div>
+      <h1>Simple Pendulum</h1>
+      <p class="subtitle">Investigate periodic motion by changing the pendulum length and initial displacement. Observe the motion, measure its period and test the relationship between length and time period.</p>
+    </div>
+    <div class="exp-id">PHY-MEC-001 · INTERACTIVE MODEL</div>
+  </div>
+
+  <div class="workspace">
+    <div>
+      <section class="panel">
+        <div class="panel-head"><span class="panel-title">Live simulation</span><span class="panel-meta">IDEAL PENDULUM MODEL</span></div>
+        <div class="sim-stage">
+          <svg id="pendulumSvg" viewBox="0 0 640 420" role="img" aria-label="Animated pendulum showing a bob suspended from a pivot">
+            <defs>
+              <pattern id="minorGrid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#d9e6ec" stroke-width=".7"/></pattern>
+              <radialGradient id="bobFill" cx="35%" cy="28%"><stop offset="0" stop-color="#bdfcff"/><stop offset=".42" stop-color="#20c7d5"/><stop offset="1" stop-color="#087c98"/></radialGradient>
+            </defs>
+            <rect x="0" y="0" width="640" height="420" rx="8" fill="url(#minorGrid)"/>
+            <line x1="300" y1="25" x2="300" y2="365" stroke="#9cb3c0" stroke-width="1.3" stroke-dasharray="5 6"/>
+            <path id="angleArc" d="" fill="none" stroke="#e99a19" stroke-width="2" stroke-dasharray="4 4"/>
+            <line x1="250" y1="66" x2="350" y2="66" stroke="#25465c" stroke-width="8" stroke-linecap="round"/>
+            <circle cx="300" cy="66" r="7" fill="#0b1628" stroke="#00aebd" stroke-width="3"/>
+            <line id="pendulumString" x1="300" y1="66" x2="300" y2="250" stroke="#26485c" stroke-width="3"/>
+            <circle id="bob" cx="300" cy="250" r="18" fill="url(#bobFill)" stroke="#05677f" stroke-width="2"/>
+            <circle id="bobHighlight" cx="294" cy="244" r="5" fill="#e7ffff" opacity=".85"/>
+            <text x="314" y="47" fill="#617b8c" font-size="10" font-family="IBM Plex Mono,monospace">PIVOT</text>
+            <text id="angleLabel" x="390" y="115" fill="#9a6b18" font-size="12" font-family="IBM Plex Mono,monospace">θ₀ = 10°</text>
+            <text x="315" y="390" fill="#78909f" font-size="10" font-family="IBM Plex Mono,monospace">EQUILIBRIUM POSITION</text>
+            <text x="20" y="28" fill="#78909f" font-size="10" font-family="IBM Plex Mono,monospace">PSC // MECHANICS</text>
+            <text x="20" y="398" fill="#78909f" font-size="10" font-family="IBM Plex Mono,monospace">SCHEMATIC · NOT TO SCALE</text>
+            <text id="lengthLabel" x="318" y="185" fill="#087f8d" font-size="11" font-family="IBM Plex Mono,monospace">L = 1.00 m</text>
+          </svg>
+        </div>
+        <div class="sim-footer">
+          <div class="status"><span class="status-dot" id="runDot"></span><span id="runStatus">Simulation paused · ready to start</span></div>
+          <div class="controls-inline">
+            <button class="btn btn-primary" id="startBtn" type="button">▶ Start</button>
+            <button class="btn btn-secondary" id="pauseBtn" type="button" disabled>Ⅱ Pause</button>
+            <button class="btn btn-secondary" id="resetBtn" type="button">↺ Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel measure-panel">
+        <div class="panel-head"><span class="panel-title">Measurement summary</span><span class="panel-meta">LIVE OUTPUT</span></div>
+        <div class="measure-content">
+          <div class="measure-grid">
+            <div class="measure-cell"><span>Completed oscillations</span><strong id="cycleCount">0</strong></div>
+            <div class="measure-cell"><span>Elapsed model time</span><strong id="elapsedTime">0.00 s</strong></div>
+            <div class="measure-cell"><span>Measured period</span><strong id="measuredPeriod">—</strong></div>
+          </div>
+          <div class="notice" id="measurementNote">Start the simulation. A complete oscillation is measured from one positive turning point to the next. At least one full cycle is required before recording a reading.</div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="panel">
+      <div class="panel-head"><span class="panel-title">Experimental controls</span><span class="panel-meta">INPUT PARAMETERS</span></div>
+      <div class="control-panel">
+        <div class="control">
+          <div class="control-top"><label for="lengthControl">Pendulum length (L)</label><output class="readout" id="lengthValue">1.00 m</output></div>
+          <input id="lengthControl" type="range" min="0.25" max="2.00" step="0.05" value="1.00">
+          <div class="range-limits"><span>0.25 m</span><span>2.00 m</span></div>
+          <p class="control-help">Distance from the point of suspension to the centre of the bob.</p>
+        </div>
+        <div class="control">
+          <div class="control-top"><label for="angleControl">Initial angular displacement (θ₀)</label><output class="readout" id="angleValue">10°</output></div>
+          <input id="angleControl" type="range" min="2" max="30" step="1" value="10">
+          <div class="range-limits"><span>2°</span><span>30°</span></div>
+          <p class="control-help">Small angles are recommended when comparing with the simple harmonic approximation.</p>
+        </div>
+        <div class="control select-row">
+          <label for="speedControl">Animation speed</label>
+          <select id="speedControl" aria-label="Animation speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+        </div>
+
+        <div class="metrics">
+          <div class="metric"><small>Small-angle period</small><strong id="theoryPeriod">2.01 s</strong><span>T₀ = 2π√(L/g)</span></div>
+          <div class="metric"><small>Finite-angle estimate</small><strong id="correctedPeriod">2.02 s</strong><span>Series-corrected T</span></div>
+        </div>
+        <div class="control-actions">
+          <button class="btn btn-accent" id="recordBtn" type="button" disabled>＋ Record reading</button>
+          <button class="btn btn-secondary" id="newTrialBtn" type="button">New trial ↺</button>
+        </div>
+        <p class="control-help">Change a parameter to reset the current trial. Saved observations are retained until you clear the table.</p>
+      </div>
+    </aside>
+  </div>
+
+  <div class="lower-grid">
+    <section class="panel">
+      <div class="panel-head"><span class="panel-title">Observation table</span><span class="panel-meta" id="readingCount">0 READINGS</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Trial</th><th>Length (m)</th><th>Angle (°)</th><th>Period (s)</th><th>T² (s²)</th></tr></thead>
+          <tbody id="dataRows"><tr class="empty-row"><td colspan="5">No observations recorded yet.</td></tr></tbody>
+        </table>
+      </div>
+      <div class="table-actions">
+        <button class="btn btn-secondary" id="downloadBtn" type="button" disabled>↓ Export CSV</button>
+        <button class="btn btn-secondary" id="clearBtn" type="button" disabled>Clear data</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><span class="panel-title">Length vs period²</span><span class="panel-meta">T² AGAINST L</span></div>
+      <div class="chart-wrap">
+        <canvas id="periodChart" aria-label="Graph of period squared versus pendulum length"></canvas>
+        <div class="chart-legend"><span class="legend-key"><span class="legend-dot"></span>Recorded observations</span><span class="legend-key"><span class="legend-line"></span>Small-angle theory</span></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="info-grid">
+    <section class="info-card">
+      <h3>01 / Aim</h3>
+      <p>To investigate how the time period of a simple pendulum depends on its length, and to estimate the acceleration due to gravity from experimental data.</p>
+      <h3 style="margin-top:17px">Apparatus (virtual)</h3>
+      <ul><li>Rigid support and light, inextensible string</li><li>Compact bob treated as a point mass</li><li>Length scale and time measurement</li><li>Digital observation table and graph</li></ul>
+    </section>
+    <section class="info-card">
+      <h3>02 / Theory</h3>
+      <p>For small angular displacement, the pendulum behaves approximately as a simple harmonic oscillator. Its period is independent of the bob's mass.</p>
+      <div class="equation">T₀ = 2π √(L / g)</div>
+      <p>Squaring gives <strong>T₀² = (4π²/g)L</strong>. Thus, a graph of T² against L is approximately a straight line through the origin, with slope 4π²/g.</p>
+    </section>
+    <section class="info-card">
+      <h3>03 / Procedure</h3>
+      <ul><li>Choose a pendulum length and initial angle.</li><li>Start the simulation and observe the motion.</li><li>Allow at least one complete cycle.</li><li>Record the measured period.</li><li>Repeat for several lengths.</li><li>Study the T² versus L graph.</li></ul>
+    </section>
+  </div>
+
+  <section class="panel assessment">
+    <div class="panel-head"><span class="panel-title">Knowledge check</span><span class="panel-meta">ASSESS YOUR UNDERSTANDING</span></div>
+    <div class="assessment-body">
+      <div class="question">For small oscillations, if the pendulum length is increased to four times its original value, what happens to its period?</div>
+      <div class="answer-row">
+        <button class="answer-option" type="button" data-answer="a">It doubles</button>
+        <button class="answer-option" type="button" data-answer="b">It becomes four times</button>
+        <button class="answer-option" type="button" data-answer="c">It remains unchanged</button>
+      </div>
+      <div class="feedback" id="quizFeedback" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">PSC Virtual Laboratory · An independent scientific initiative of <a href="https://psc-live.github.io/psc-website/">Physical Sciences Consultorium</a> · <a href="../../index.html">Laboratory home</a></footer>
+
+<script>
+(() => {
+  "use strict";
+  const G = 9.81;
+  const STEP = 1 / 240;
+  const $ = id => document.getElementById(id);
+  const lengthControl = $("lengthControl");
+  const angleControl = $("angleControl");
+  const speedControl = $("speedControl");
+  const startBtn = $("startBtn");
+  const pauseBtn = $("pauseBtn");
+  const resetBtn = $("resetBtn");
+  const recordBtn = $("recordBtn");
+  const rows = $("dataRows");
+  const chart = $("periodChart");
+  const ctx = chart.getContext("2d");
+
+  let length = Number(lengthControl.value);
+  let initialAngle = Number(angleControl.value) * Math.PI / 180;
+  let theta = initialAngle;
+  let omega = 0;
+  let modelTime = 0;
+  let accumulator = 0;
+  let running = false;
+  let lastFrame = 0;
+  let rafId = null;
+  let positivePeaks = [0];
+  let periods = [];
+  let measuredPeriod = null;
+  let data = [];
+
+  const smallAnglePeriod = L => 2 * Math.PI * Math.sqrt(L / G);
+  const correctedPeriod = (L, angle) => {
+    const k2 = Math.sin(angle / 2) ** 2;
+    return smallAnglePeriod(L) * (1 + k2 / 4 + 9 * k2 * k2 / 64);
+  };
+  const format = (value, digits = 3) => Number(value).toFixed(digits);
+
+  function updateReadouts() {
+    $("lengthValue").textContent = format(length, 2) + " m";
+    $("angleValue").textContent = Math.round(initialAngle * 180 / Math.PI) + "°";
+    $("theoryPeriod").textContent = format(smallAnglePeriod(length), 3) + " s";
+    $("correctedPeriod").textContent = format(correctedPeriod(length, initialAngle), 3) + " s";
+    $("cycleCount").textContent = String(periods.length);
+    $("elapsedTime").textContent = format(modelTime, 2) + " s";
+    $("measuredPeriod").textContent = measuredPeriod === null ? "—" : format(measuredPeriod, 3) + " s";
+    $("recordBtn").disabled = measuredPeriod === null || !Number.isFinite(measuredPeriod);
+  }
+
+  function updateStatus() {
+    $("runDot").classList.toggle("active", running);
+    $("runStatus").textContent = running ? "Simulation running · model time advancing" : "Simulation paused · ready to inspect";
+    startBtn.disabled = running;
+    pauseBtn.disabled = !running;
+  }
+
+  function renderPendulum() {
+    const pivotX = 300, pivotY = 66;
+    const pixelLength = 100 + length * 82;
+    const bobX = pivotX + pixelLength * Math.sin(theta);
+    const bobY = pivotY + pixelLength * Math.cos(theta);
+    $("pendulumString").setAttribute("x2", bobX);
+    $("pendulumString").setAttribute("y2", bobY);
+    $("bob").setAttribute("cx", bobX);
+    $("bob").setAttribute("cy", bobY);
+    $("bobHighlight").setAttribute("cx", bobX - 6);
+    $("bobHighlight").setAttribute("cy", bobY - 6);
+    const arcR = 66;
+    const endX = pivotX + arcR * Math.sin(initialAngle);
+    const endY = pivotY + arcR * Math.cos(initialAngle);
+    $("angleArc").setAttribute("d", "M " + pivotX + " " + (pivotY + arcR) + " A " + arcR + " " + arcR + " 0 0 1 " + endX + " " + endY);
+    $("angleLabel").textContent = "θ₀ = " + Math.round(initialAngle * 180 / Math.PI) + "°";
+    $("angleLabel").setAttribute("x", String(pivotX + 82));
+    $("angleLabel").setAttribute("y", String(pivotY + 65));
+    $("lengthLabel").textContent = "L = " + format(length, 2) + " m";
+    $("lengthLabel").setAttribute("x", String((pivotX + bobX) / 2 + 9));
+    $("lengthLabel").setAttribute("y", String((pivotY + bobY) / 2));
+  }
+
+  function acceleration(angle) {
+    return -(G / length) * Math.sin(angle);
+  }
+
+  function rk4(dt) {
+    const a1 = omega;
+    const b1 = acceleration(theta);
+    const a2 = omega + b1 * dt / 2;
+    const b2 = acceleration(theta + a1 * dt / 2);
+    const a3 = omega + b2 * dt / 2;
+    const b3 = acceleration(theta + a2 * dt / 2);
+    const a4 = omega + b3 * dt;
+    const b4 = acceleration(theta + a3 * dt);
+    theta += dt * (a1 + 2 * a2 + 2 * a3 + a4) / 6;
+    omega += dt * (b1 + 2 * b2 + 2 * b3 + b4) / 6;
+  }
+
+  function simulationStep(dt) {
+    const previousOmega = omega;
+    rk4(dt);
+    modelTime += dt;
+    if (previousOmega > 0 && omega <= 0 && theta > 0) {
+      positivePeaks.push(modelTime);
+      if (positivePeaks.length >= 2) {
+        periods.push(positivePeaks[positivePeaks.length - 1] - positivePeaks[positivePeaks.length - 2]);
+        measuredPeriod = periods.reduce((sum, value) => sum + value, 0) / periods.length;
+        $("measurementNote").textContent = "Measured from " + periods.length + " complete cycle" + (periods.length === 1 ? "" : "s") + ". Record this value to add the current length to your observation table.";
+      }
+    }
+  }
+
+  function frame(timestamp) {
+    if (!running) return;
+    if (!lastFrame) lastFrame = timestamp;
+    const wallDt = Math.min((timestamp - lastFrame) / 1000, 0.05);
+    lastFrame = timestamp;
+    accumulator += wallDt * Number(speedControl.value);
+    while (accumulator >= STEP) {
+      simulationStep(STEP);
+      accumulator -= STEP;
+    }
+    renderPendulum();
+    updateReadouts();
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function pause() {
+    running = false;
+    lastFrame = 0;
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    rafId = null;
+    updateStatus();
+  }
+
+  function start() {
+    if (running) return;
+    running = true;
+    lastFrame = 0;
+    updateStatus();
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function resetTrial() {
+    pause();
+    theta = initialAngle;
+    omega = 0;
+    modelTime = 0;
+    accumulator = 0;
+    positivePeaks = [0];
+    periods = [];
+    measuredPeriod = null;
+    $("measurementNote").textContent = "Start the simulation. A complete oscillation is measured from one positive turning point to the next. At least one full cycle is required before recording a reading.";
+    renderPendulum();
+    updateReadouts();
+    updateStatus();
+  }
+
+  function redrawTable() {
+    $("readingCount").textContent = data.length + " READING" + (data.length === 1 ? "" : "S");
+    $("clearBtn").disabled = data.length === 0;
+    $("downloadBtn").disabled = data.length === 0;
+    if (!data.length) {
+      rows.innerHTML = '<tr class="empty-row"><td colspan="5">No observations recorded yet.</td></tr>';
+      return;
+    }
+    rows.innerHTML = data.map((d, i) => "<tr><td>" + (i + 1) + "</td><td>" + format(d.length, 2) + "</td><td>" + format(d.angle, 0) + "</td><td>" + format(d.period, 3) + "</td><td>" + format(d.period * d.period, 4) + "</td></tr>").join("");
+  }
+
+  function drawChart() {
+    const rect = chart.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const width = Math.max(280, rect.width);
+    const height = 255;
+    chart.width = Math.round(width * dpr);
+    chart.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    const left = 51, right = 15, top = 17, bottom = 42;
+    const plotW = width - left - right, plotH = height - top - bottom;
+    const minX = 0, maxX = Math.max(2.1, ...data.map(d => d.length)) * 1.06;
+    const maxY = Math.max(4.5, ...data.map(d => d.period * d.period)) * 1.12;
+    const x = value => left + (value - minX) / (maxX - minX) * plotW;
+    const y = value => top + plotH - (value / maxY) * plotH;
+    ctx.font = "10px Inter,Arial,sans-serif";
+    ctx.strokeStyle = "#e3ebf0";
+    ctx.fillStyle = "#718696";
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const value = maxY * i / 4;
+      const yy = y(value);
+      ctx.beginPath(); ctx.moveTo(left, yy); ctx.lineTo(width - right, yy); ctx.stroke();
+      ctx.textAlign = "right"; ctx.fillText(value.toFixed(1), left - 8, yy + 3);
+    }
+    for (let i = 0; i <= 4; i++) {
+      const value = maxX * i / 4;
+      const xx = x(value);
+      ctx.beginPath(); ctx.moveTo(xx, top); ctx.lineTo(xx, top + plotH); ctx.stroke();
+      ctx.textAlign = "center"; ctx.fillText(value.toFixed(1), xx, top + plotH + 17);
+    }
+    ctx.strokeStyle = "#607b8e"; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(left, top); ctx.lineTo(left, top + plotH); ctx.lineTo(width - right, top + plotH); ctx.stroke();
+    ctx.save();
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = "#e99a19";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x(0), y(0)); ctx.lineTo(x(maxX), y((4 * Math.PI * Math.PI / G) * maxX)); ctx.stroke();
+    ctx.restore();
+    data.forEach(d => {
+      ctx.beginPath(); ctx.arc(x(d.length), y(d.period * d.period), 5, 0, Math.PI * 2);
+      ctx.fillStyle = "#00aebd"; ctx.fill();
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5; ctx.stroke();
+    });
+    ctx.fillStyle = "#536d80"; ctx.font = "10px Inter,Arial,sans-serif";
+    ctx.textAlign = "center"; ctx.fillText("Length, L (m)", left + plotW / 2, height - 5);
+    ctx.save(); ctx.translate(13, top + plotH / 2); ctx.rotate(-Math.PI / 2); ctx.fillText("Period squared, T² (s²)", 0, 0); ctx.restore();
+  }
+
+  function recordReading() {
+    if (measuredPeriod === null || !Number.isFinite(measuredPeriod)) return;
+    data.push({length, angle: initialAngle * 180 / Math.PI, period: measuredPeriod});
+    redrawTable();
+    drawChart();
+    $("measurementNote").textContent = "Reading recorded for L = " + format(length, 2) + " m. Change the length and repeat to build the T² versus L graph.";
+    recordBtn.disabled = true;
+  }
+
+  function downloadCSV() {
+    if (!data.length) return;
+    const lines = ["Trial,Length_m,Initial_angle_deg,Measured_period_s,Period_squared_s2"];
+    data.forEach((d, i) => lines.push([i + 1, d.length.toFixed(3), d.angle.toFixed(1), d.period.toFixed(6), (d.period * d.period).toFixed(6)].join(",")));
+    const blob = new Blob([lines.join("\n")], {type:"text/csv;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "PSC-simple-pendulum-observations.csv"; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  [lengthControl, angleControl].forEach(control => control.addEventListener("input", () => {
+    length = Number(lengthControl.value);
+    initialAngle = Number(angleControl.value) * Math.PI / 180;
+    resetTrial();
+  }));
+  startBtn.addEventListener("click", start);
+  pauseBtn.addEventListener("click", pause);
+  resetBtn.addEventListener("click", resetTrial);
+  $("newTrialBtn").addEventListener("click", resetTrial);
+  recordBtn.addEventListener("click", recordReading);
+  $("clearBtn").addEventListener("click", () => {
+    data = []; redrawTable(); drawChart();
+    $("measurementNote").textContent = "Observation table cleared. Existing simulation parameters are unchanged.";
+  });
+  $("downloadBtn").addEventListener("click", downloadCSV);
+  window.addEventListener("resize", drawChart);
+  document.querySelectorAll(".answer-option").forEach(button => button.addEventListener("click", () => {
+    const correct = button.dataset.answer === "a";
+    $("quizFeedback").textContent = correct
+      ? "Correct. Since T ∝ √L, quadrupling the length doubles the period."
+      : "Not quite. Use T ∝ √L for small oscillations and try again.";
+    $("quizFeedback").style.color = correct ? "#087f70" : "#a76812";
+  }));
+
+  renderPendulum();
+  updateReadouts();
+  updateStatus();
+  redrawTable();
+  drawChart();
+})();
+</script>
+</body>
+</html>
