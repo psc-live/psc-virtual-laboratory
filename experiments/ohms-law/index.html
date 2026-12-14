@@ -160,7 +160,6 @@ td{color:#344e62}
             <path class="wire" d="M95 115H170 M260 115H315 M425 115H660V310H95V115"/>
             <path class="wire" d="M315 115l10 -13 12 26 12 -26 12 26 12 -26 12 26 12 -26 12 13"/>
             <path class="wire" d="M315 115V245H350 M410 245H425V115"/>
-            <path class="wire" d="M315 115V245H350 M410 245H425V115"/>
             <path class="wire" d="M95 115V165 M95 225V310"/>
             <path class="wire-glow" d="M95 115H170 M260 115H315 M425 115H660V310H95V115"/>
             <path class="wire-glow" d="M315 115l10 -13 12 26 12 -26 12 26 12 -26 12 26 12 -26 12 13"/>
@@ -400,7 +399,7 @@ td{color:#344e62}
     const plotW=width-left-right,plotH=height-top-bottom;
     const maxV=12;
     const resistorGroups = [...new Set(readings.map(d=>d.resistance))].sort((a,b)=>a-b);
-    const maxMA = Math.max(120,...resistorGroups.map(r=>120000/r));
+    const maxMA = Math.max(120,...resistorGroups.map(r=>12000/r));
     const x=v=>left+(v/maxV)*plotW;
     const y=i=>top+plotH-(i/maxMA)*plotH;
     ctx.font="10px Inter,Arial,sans-serif";
