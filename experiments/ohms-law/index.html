@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1628">
+<meta name="description" content="Interactive PSC Ohm's Law experiment with a virtual DC circuit, ammeter, voltmeter, adjustable resistance, V-I graph and observation export.">
+<title>Ohm's Law | PSC Virtual Laboratory</title>
+<link rel="icon" type="image/png" href="../../psc-logo-transparent.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b1628;--navy2:#142b45;--cyan:#00c2d1;--cyan2:#72dce3;--ink:#14283d;--muted:#63788a;--paper:#f2f6f9;--line:#dce6ed;--white:#fff;--orange:#e99a19;--shadow:0 12px 32px rgba(11,22,40,.07)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.topbar{background:var(--navy);color:#fff;border-bottom:1px solid rgba(114,220,227,.18)}
+.topbar-inner{width:min(1380px,92%);margin:auto;min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff}
+.brand img{width:52px;height:52px;object-fit:contain;background:#fff;border-radius:50%;padding:2px}
+.brand strong{display:block;font-size:13px;letter-spacing:.06em}
+.brand small{display:block;color:var(--cyan2);font-size:9px;letter-spacing:.15em;margin-top:4px}
+.back-link{color:#c5d5df;text-decoration:none;font-size:12px;font-weight:600}
+.back-link:hover{color:var(--cyan2)}
+main{width:min(1380px,92%);margin:auto;padding:34px 0 70px}
+.breadcrumb{font:10px "IBM Plex Mono",monospace;color:#718799;letter-spacing:.08em;margin-bottom:20px}
+.breadcrumb a{color:#008b9b;text-decoration:none}
+.page-heading{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:27px}
+.kicker{font:600 10px "IBM Plex Mono",monospace;letter-spacing:.18em;color:#008e9e;text-transform:uppercase}
+h1{margin:9px 0;color:var(--navy);font-size:clamp(30px,4vw,43px);letter-spacing:-.045em}
+.subtitle{margin:0;color:var(--muted);font-size:14px;line-height:1.7;max-width:790px}
+.exp-id{background:#e2f8f9;color:#007f8c;border:1px solid #c9eff1;border-radius:6px;padding:9px 12px;font:600 10px "IBM Plex Mono",monospace;white-space:nowrap}
+.workspace{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(290px,.9fr);gap:18px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:17px 20px;border-bottom:1px solid #e9eff3}
+.panel-title{font-size:13px;font-weight:700;color:var(--navy)}
+.panel-meta{font:10px "IBM Plex Mono",monospace;color:#7c90a0}
+.circuit-stage{background:linear-gradient(180deg,#f9fcfd,#edf5f8);padding:10px}
+#circuitSvg{display:block;width:100%;height:auto;max-height:430px}
+.wire{stroke:#35566b;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.wire-glow{stroke:#00bfd0;stroke-width:2;fill:none;stroke-dasharray:5 13;opacity:0}
+.powered .wire-glow{opacity:.95;animation:flow 1.1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-36}}
+.component{stroke:#25475d;stroke-width:3;fill:#fff}
+.component-label{font:600 13px "IBM Plex Mono",monospace;fill:#18374e}
+.meter-value{font:600 12px "IBM Plex Mono",monospace;fill:#087f8d}
+.circuit-note{font:10px "IBM Plex Mono",monospace;fill:#78909f}
+.sim-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 18px 17px;border-top:1px solid #eaf0f3}
+.status{display:flex;align-items:center;gap:8px;color:#718493;font-size:11px}
+.status-dot{width:7px;height:7px;border-radius:50%;background:#97a8b4}
+.status-dot.active{background:#12a889;box-shadow:0 0 0 4px rgba(18,168,137,.12)}
+.controls-inline{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid transparent;border-radius:6px;padding:10px 14px;font-size:11px;font-weight:700;cursor:pointer;transition:.18s}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-primary:hover{background:#1a3a57}
+.btn-secondary{background:#edf4f7;color:#29465c;border-color:#dce7ed}
+.btn-secondary:hover{border-color:#9bcbd1}
+.btn-accent{background:var(--cyan);color:var(--navy)}
+.btn-accent:hover{background:#5ce0e8}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.control-panel{padding:18px 20px}
+.control{margin-bottom:22px}
+.control-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.control label{font-size:12px;font-weight:700;color:#294157}
+.readout{font:600 12px "IBM Plex Mono",monospace;color:#007f8c;background:#e8f8f9;padding:5px 8px;border-radius:5px}
+input[type=range]{width:100%;accent-color:#00aebd;cursor:pointer}
+.range-limits{display:flex;justify-content:space-between;color:#91a1ac;font:9px "IBM Plex Mono",monospace;margin-top:4px}
+.control-help{color:#81919d;font-size:10px;line-height:1.5;margin:7px 0 0}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.metric{background:#f1f7fa;border:1px solid #e2edf2;padding:13px;border-radius:8px}
+.metric small{display:block;font:9px "IBM Plex Mono",monospace;color:#728797;letter-spacing:.08em;text-transform:uppercase}
+.metric strong{display:block;font:600 20px "IBM Plex Mono",monospace;color:var(--navy);margin-top:7px}
+.metric span{font-size:9px;color:#7f919e}
+.power-switch{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 16px;padding:12px;background:#f4f8fa;border:1px solid #e4edf2;border-radius:8px}
+.power-switch strong{font-size:11px;color:#294157}
+.toggle{border:0;border-radius:20px;background:#b9c7cf;color:#fff;padding:7px 13px;font-size:10px;font-weight:700;cursor:pointer;min-width:77px}
+.toggle.on{background:#0b987d}
+.action-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}
+.action-row .btn{padding:12px 8px}
+.live-panel{margin-top:18px}
+.live-content{padding:16px 18px}
+.live-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.live-cell{padding:11px;background:#f4f8fa;border-radius:7px}
+.live-cell span{display:block;font-size:9px;color:#758999;margin-bottom:6px}
+.live-cell strong{font:600 16px "IBM Plex Mono",monospace;color:#18334b}
+.notice{font-size:10px;line-height:1.65;color:#788c9b;background:#f6fafb;border-left:3px solid var(--cyan);padding:10px 12px;margin-top:14px}
+.lower-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.table-wrap{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:11px;white-space:nowrap}
+th,td{text-align:right;padding:11px 12px;border-bottom:1px solid #edf1f4}
+th:first-child,td:first-child{text-align:left}
+th{font:600 9px "IBM Plex Mono",monospace;color:#728797;text-transform:uppercase;letter-spacing:.05em;background:#f8fafb}
+td{color:#344e62}
+.empty-row td{text-align:center!important;color:#8798a5;padding:24px}
+.table-actions{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid #edf1f4}
+.table-actions .btn{font-size:10px;padding:8px 10px}
+.chart-wrap{padding:12px 15px 15px}
+#viChart{display:block;width:100%;height:260px}
+.chart-legend{display:flex;gap:14px;flex-wrap:wrap;padding:4px 8px 8px;color:#718493;font-size:10px}
+.legend-key{display:inline-flex;align-items:center;gap:6px}
+.legend-dot{width:8px;height:8px;border-radius:50%;background:#00aebd}
+.legend-line{width:17px;border-top:2px solid #00aebd}
+.fit-summary{margin:5px 8px 2px;padding:10px 12px;border-radius:7px;background:#f2f8fa;color:#63798b;font-size:10px;line-height:1.6}
+.fit-summary strong{color:#087f8d}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}
+.info-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px}
+.info-card h3{margin:0 0 10px;color:var(--navy);font-size:13px}
+.info-card p,.info-card li{font-size:11px;line-height:1.75;color:#63798b}
+.info-card ul{padding-left:17px;margin:8px 0 0}
+.equation{font:500 18px "IBM Plex Mono",monospace;color:#087f8d;background:#effafb;padding:13px;border-radius:7px;text-align:center;margin:12px 0}
+.assessment{margin-top:18px}
+.assessment-body{padding:18px 20px}
+.question{font-size:12px;font-weight:600;color:#30495d;margin-bottom:10px}
+.answer-row{display:flex;flex-wrap:wrap;gap:8px}
+.answer-option{border:1px solid var(--line);background:#fff;color:#365166;border-radius:6px;padding:9px 12px;font-size:11px;cursor:pointer}
+.answer-option:hover{border-color:#70cbd3}
+.feedback{font-size:11px;margin-top:10px;min-height:16px;color:#087f70}
+.site-footer{background:var(--navy);color:#c1d1dc;padding:23px 4%;text-align:center;font-size:10px}
+.site-footer a{color:var(--cyan2);text-decoration:none}
+@media(max-width:950px){.workspace{grid-template-columns:1fr}.lower-grid{grid-template-columns:1fr 1fr}.info-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){.topbar-inner{width:92%;min-height:68px}.brand img{width:45px;height:45px}.brand strong{font-size:11px}.brand small{font-size:7px}.back-link{font-size:10px}main{width:92%;padding-top:24px}.page-heading{display:block}.exp-id{display:inline-block;margin-top:13px}.panel-head{padding:14px 15px}.circuit-stage{padding:4px}.sim-footer{display:block}.controls-inline{margin-top:12px}.control-panel{padding:16px}.lower-grid,.info-grid{grid-template-columns:1fr}.live-grid{grid-template-columns:1fr 1fr 1fr}.info-card{padding:17px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.powered .wire-glow{animation:none;opacity:.5}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../index.html">
+      <img src="../../psc-logo-transparent.png" alt="PSC logo">
+      <span><strong>PSC VIRTUAL LABORATORY</strong><small>PHYSICAL SCIENCES CONSULTORIUM</small></span>
+    </a>
+    <a class="back-link" href="../../index.html">← Back to laboratory</a>
+  </div>
+</header>
+
+<main>
+  <div class="breadcrumb"><a href="../../index.html">PSC VIRTUAL LABORATORY</a> / ELECTRICITY / CIRCUITS / EXPERIMENT 003</div>
+  <div class="page-heading">
+    <div>
+      <div class="kicker">Electricity · Direct-current circuits</div>
+      <h1>Ohm's Law</h1>
+      <p class="subtitle">Explore the relationship between potential difference, current and resistance using a virtual DC circuit. Vary the supply voltage and resistance, read the meters, record observations and investigate the V–I characteristic.</p>
+    </div>
+    <div class="exp-id">PHY-ELC-003 · INTERACTIVE MODEL</div>
+  </div>
+
+  <div class="workspace">
+    <div>
+      <section class="panel">
+        <div class="panel-head"><span class="panel-title">Virtual electrical circuit</span><span class="panel-meta">IDEAL DC RESISTIVE CIRCUIT</span></div>
+        <div class="circuit-stage" id="circuitStage">
+          <svg id="circuitSvg" viewBox="0 0 760 390" role="img" aria-label="DC circuit with battery, switch, ammeter in series, resistor and voltmeter in parallel">
+            <defs>
+              <pattern id="circuitGrid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#d9e6ec" stroke-width=".7"/></pattern>
+            </defs>
+            <rect x="0" y="0" width="760" height="390" rx="8" fill="url(#circuitGrid)"/>
+            <path class="wire" d="M95 115H170 M260 115H315 M425 115H660V310H95V115"/>
+            <path class="wire" d="M315 115l10 -13 12 26 12 -26 12 26 12 -26 12 26 12 -26 12 13"/>
+            <path class="wire" d="M315 115V245H350 M410 245H425V115"/>
+            <path class="wire" d="M315 115V245H350 M410 245H425V115"/>
+            <path class="wire" d="M95 115V165 M95 225V310"/>
+            <path class="wire-glow" d="M95 115H170 M260 115H315 M425 115H660V310H95V115"/>
+            <path class="wire-glow" d="M315 115l10 -13 12 26 12 -26 12 26 12 -26 12 26 12 -26 12 13"/>
+            <path d="M82 165H108 M72 225H118" stroke="#25475d" stroke-width="5" stroke-linecap="round"/>
+            <path d="M95 165V225" stroke="#25475d" stroke-width="2" opacity=".15"/>
+            <circle cx="215" cy="115" r="45" class="component"/>
+            <text x="215" y="121" text-anchor="middle" class="component-label">A</text>
+            <text x="215" y="177" text-anchor="middle" class="circuit-note">AMMETER</text>
+            <circle cx="380" cy="245" r="30" class="component"/>
+            <text x="380" y="251" text-anchor="middle" class="component-label">V</text>
+            <text x="380" y="294" text-anchor="middle" class="circuit-note">VOLTMETER</text>
+            <text x="380" y="72" text-anchor="middle" class="component-label">RESISTOR</text>
+            <text id="resistorSvgValue" x="380" y="165" text-anchor="middle" class="meter-value">R = 220 Ω</text>
+            <text id="ammeterSvgValue" x="215" y="196" text-anchor="middle" class="meter-value">0.00 mA</text>
+            <text id="voltmeterSvgValue" x="380" y="330" text-anchor="middle" class="meter-value">0.00 V</text>
+            <text x="95" y="145" text-anchor="middle" class="circuit-note">DC SOURCE</text>
+            <text id="batterySvgValue" x="95" y="265" text-anchor="middle" class="meter-value">6.0 V</text>
+            <circle cx="660" cy="115" r="5" fill="#25475d"/>
+            <circle cx="660" cy="310" r="5" fill="#25475d"/>
+            <text x="670" y="215" class="circuit-note" transform="rotate(90 670 215)">RETURN PATH</text>
+            <text x="18" y="25" class="circuit-note">PSC // ELECTRICITY LAB</text>
+            <text x="545" y="360" class="circuit-note">SCHEMATIC · IDEAL METERS</text>
+          </svg>
+        </div>
+        <div class="sim-footer">
+          <div class="status"><span class="status-dot" id="powerDot"></span><span id="powerStatus">Circuit open · no current flowing</span></div>
+          <div class="controls-inline">
+            <button class="btn btn-primary" id="powerBtn" type="button">Switch ON</button>
+            <button class="btn btn-secondary" id="recordBtn" type="button" disabled>＋ Record reading</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel live-panel">
+        <div class="panel-head"><span class="panel-title">Meter readings</span><span class="panel-meta">LIVE INSTRUMENT OUTPUT</span></div>
+        <div class="live-content">
+          <div class="live-grid">
+            <div class="live-cell"><span>Potential difference</span><strong id="liveVoltage">0.00 V</strong></div>
+            <div class="live-cell"><span>Current</span><strong id="liveCurrent">0.00 mA</strong></div>
+            <div class="live-cell"><span>Resistance</span><strong id="liveResistance">220 Ω</strong></div>
+          </div>
+          <div class="notice">The ammeter is connected in series and the voltmeter is connected in parallel across the resistor. Meter readings are calculated using the ideal Ohm's law model.</div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="panel">
+      <div class="panel-head"><span class="panel-title">Circuit parameters</span><span class="panel-meta">INPUT CONTROLS</span></div>
+      <div class="control-panel">
+        <div class="control">
+          <div class="control-top"><label for="voltageControl">Supply voltage (V)</label><output class="readout" id="voltageValue">6.0 V</output></div>
+          <input id="voltageControl" type="range" min="0" max="12" step="0.5" value="6">
+          <div class="range-limits"><span>0 V</span><span>12 V</span></div>
+          <p class="control-help">Adjust the DC potential difference supplied to the circuit.</p>
+        </div>
+        <div class="control">
+          <div class="control-top"><label for="resistanceControl">Resistance (R)</label><output class="readout" id="resistanceValue">220 Ω</output></div>
+          <input id="resistanceControl" type="range" min="100" max="1000" step="10" value="220">
+          <div class="range-limits"><span>100 Ω</span><span>1000 Ω</span></div>
+          <p class="control-help">Change the resistor value and observe its effect on current.</p>
+        </div>
+
+        <div class="power-switch">
+          <strong>DC supply switch</strong>
+          <button class="toggle" id="switchState" type="button" aria-pressed="false">OFF</button>
+        </div>
+
+        <div class="metrics">
+          <div class="metric"><small>Calculated current</small><strong id="calcCurrent">27.27 mA</strong><span>I = V / R</span></div>
+          <div class="metric"><small>Resistance</small><strong id="calcResistance">220 Ω</strong><span>Selected resistor</span></div>
+          <div class="metric"><small>Power dissipated</small><strong id="calcPower">0.164 W</strong><span>P = VI</span></div>
+          <div class="metric"><small>Conductance</small><strong id="calcConductance">4.545 mS</strong><span>G = 1 / R</span></div>
+        </div>
+        <div class="action-row">
+          <button class="btn btn-accent" id="recordCalculatedBtn" type="button" disabled>＋ Save observation</button>
+          <button class="btn btn-secondary" id="resetBtn" type="button">Reset controls ↺</button>
+        </div>
+        <p class="control-help">Recorded readings are grouped by resistance. Change voltage to build a V–I series; change resistance to compare another characteristic.</p>
+      </div>
+    </aside>
+  </div>
+
+  <div class="lower-grid">
+    <section class="panel">
+      <div class="panel-head"><span class="panel-title">Observation table</span><span class="panel-meta" id="readingCount">0 READINGS</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Trial</th><th>Voltage (V)</th><th>Current (mA)</th><th>Resistance (Ω)</th><th>Power (W)</th></tr></thead>
+          <tbody id="dataRows"><tr class="empty-row"><td colspan="5">No observations recorded yet.</td></tr></tbody>
+        </table>
+      </div>
+      <div class="table-actions">
+        <button class="btn btn-secondary" id="downloadBtn" type="button" disabled>↓ Export CSV</button>
+        <button class="btn btn-secondary" id="clearBtn" type="button" disabled>Clear data</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><span class="panel-title">V–I characteristic</span><span class="panel-meta">CURRENT AGAINST VOLTAGE</span></div>
+      <div class="chart-wrap">
+        <canvas id="viChart" aria-label="Current versus voltage graph for recorded resistor values"></canvas>
+        <div class="chart-legend" id="chartLegend"><span class="legend-key"><span class="legend-line"></span>Ideal Ohm's law characteristic</span></div>
+        <div class="fit-summary" id="fitSummary">Switch on the circuit and save readings at different voltages. The gradient of the I–V graph gives conductance; its reciprocal gives resistance.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="info-grid">
+    <section class="info-card">
+      <h3>01 / Aim and apparatus</h3>
+      <p>To investigate the relationship between potential difference across a conductor and the current through it, at constant physical conditions.</p>
+      <h3 style="margin-top:16px">Virtual apparatus</h3>
+      <ul><li>Adjustable DC voltage source</li><li>Resistor of selectable resistance</li><li>Ammeter connected in series</li><li>Voltmeter connected in parallel</li><li>Connecting wires and switch</li></ul>
+    </section>
+    <section class="info-card">
+      <h3>02 / Theory</h3>
+      <p>For an ohmic conductor maintained at constant physical conditions, current is directly proportional to the potential difference across it.</p>
+      <div class="equation">V = I R</div>
+      <p>Here V is potential difference in volts, I is current in amperes and R is resistance in ohms. The slope of an I-versus-V graph is conductance, 1/R.</p>
+    </section>
+    <section class="info-card">
+      <h3>03 / Procedure</h3>
+      <ul><li>Select a resistance and supply voltage.</li><li>Switch on the DC circuit.</li><li>Read the ammeter and voltmeter.</li><li>Record the voltage-current pair.</li><li>Change voltage while keeping resistance fixed.</li><li>Repeat for another resistance if required.</li><li>Study the V–I characteristic.</li></ul>
+    </section>
+  </div>
+
+  <div class="info-grid">
+    <section class="info-card">
+      <h3>Instrument connections</h3>
+      <p><strong>Ammeter:</strong> connected in series so the circuit current passes through it. Its ideal resistance is zero.</p>
+      <p><strong>Voltmeter:</strong> connected in parallel across the resistor. Its ideal resistance is infinite.</p>
+    </section>
+    <section class="info-card">
+      <h3>Expected graph</h3>
+      <p>For a fixed ohmic resistor, I is proportional to V. The I–V graph is a straight line through the origin. A larger resistance produces a smaller gradient.</p>
+      <div class="equation">Gradient = I / V = 1 / R</div>
+    </section>
+    <section class="info-card">
+      <h3>Model assumptions</h3>
+      <ul><li>Ideal DC source and connecting wires.</li><li>Ideal ammeter and voltmeter.</li><li>Constant resistor value; no temperature drift.</li><li>Ohmic behaviour over the displayed range.</li><li>Readings are model-generated, not physical measurements.</li></ul>
+    </section>
+  </div>
+
+  <section class="panel assessment">
+    <div class="panel-head"><span class="panel-title">Knowledge check</span><span class="panel-meta">ASSESS YOUR UNDERSTANDING</span></div>
+    <div class="assessment-body">
+      <div class="question">A 220 Ω resistor is connected to a 11 V ideal DC source. What current should the ammeter indicate?</div>
+      <div class="answer-row">
+        <button class="answer-option" type="button" data-answer="a">50 mA</button>
+        <button class="answer-option" type="button" data-answer="b">2 A</button>
+        <button class="answer-option" type="button" data-answer="c">0.5 mA</button>
+      </div>
+      <div class="feedback" id="quizFeedback" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">PSC Virtual Laboratory · An independent scientific initiative of <a href="https://psc-live.github.io/psc-website/">Physical Sciences Consultorium</a> · <a href="../../index.html">Laboratory home</a></footer>
+
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const voltageControl = $("voltageControl");
+  const resistanceControl = $("resistanceControl");
+  let voltage = Number(voltageControl.value);
+  let resistance = Number(resistanceControl.value);
+  let powered = false;
+  let readings = [];
+  const colors = ["#00aebd","#e99a19","#7866c7","#159c73","#d46b8c","#3976b8","#a47b38"];
+  const fmt = (value, digits = 2) => Number(value).toFixed(digits);
+
+  function calculate() {
+    const currentA = voltage / resistance;
+    const currentMA = currentA * 1000;
+    const power = voltage * currentA;
+    const conductanceMS = 1000 / resistance;
+    return {currentA, currentMA, power, conductanceMS};
+  }
+
+  function updateStatus() {
+    $("circuitStage").classList.toggle("powered", powered);
+    $("powerDot").classList.toggle("active", powered);
+    $("powerStatus").textContent = powered ? "Circuit closed · current flowing" : "Circuit open · no current flowing";
+    $("powerBtn").textContent = powered ? "Switch OFF" : "Switch ON";
+    $("switchState").textContent = powered ? "ON" : "OFF";
+    $("switchState").classList.toggle("on", powered);
+    $("switchState").setAttribute("aria-pressed", String(powered));
+    $("recordBtn").disabled = !powered;
+    $("recordCalculatedBtn").disabled = !powered;
+  }
+
+  function updateMeters() {
+    const values = calculate();
+    const meterVoltage = powered ? voltage : 0;
+    const meterCurrent = powered ? values.currentMA : 0;
+    $("voltageValue").textContent = fmt(voltage,1) + " V";
+    $("resistanceValue").textContent = resistance + " Ω";
+    $("liveVoltage").textContent = fmt(meterVoltage,2) + " V";
+    $("liveCurrent").textContent = fmt(meterCurrent,2) + " mA";
+    $("liveResistance").textContent = resistance + " Ω";
+    $("calcCurrent").textContent = fmt(values.currentMA,2) + " mA";
+    $("calcResistance").textContent = resistance + " Ω";
+    $("calcPower").textContent = fmt(values.power,3) + " W";
+    $("calcConductance").textContent = fmt(values.conductanceMS,3) + " mS";
+    $("ammeterSvgValue").textContent = fmt(meterCurrent,2) + " mA";
+    $("voltmeterSvgValue").textContent = fmt(meterVoltage,2) + " V";
+    $("batterySvgValue").textContent = fmt(voltage,1) + " V";
+    $("resistorSvgValue").textContent = "R = " + resistance + " Ω";
+  }
+
+  function redrawTable() {
+    $("readingCount").textContent = readings.length + " READING" + (readings.length === 1 ? "" : "S");
+    $("clearBtn").disabled = readings.length === 0;
+    $("downloadBtn").disabled = readings.length === 0;
+    if (!readings.length) {
+      $("dataRows").innerHTML = '<tr class="empty-row"><td colspan="5">No observations recorded yet.</td></tr>';
+      return;
+    }
+    $("dataRows").innerHTML = readings.map((d,i) =>
+      "<tr><td>" + (i+1) + "</td><td>" + fmt(d.voltage,2) + "</td><td>" + fmt(d.currentMA,2) + "</td><td>" + d.resistance + "</td><td>" + fmt(d.power,3) + "</td></tr>"
+    ).join("");
+  }
+
+  function drawChart() {
+    const canvas = $("viChart");
+    const ctx = canvas.getContext("2d");
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const width = Math.max(280,rect.width);
+    const height = 260;
+    canvas.width = Math.round(width*dpr);
+    canvas.height = Math.round(height*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,width,height);
+    const left=49,right=14,top=16,bottom=41;
+    const plotW=width-left-right,plotH=height-top-bottom;
+    const maxV=12;
+    const resistorGroups = [...new Set(readings.map(d=>d.resistance))].sort((a,b)=>a-b);
+    const maxMA = Math.max(120,...resistorGroups.map(r=>120000/r));
+    const x=v=>left+(v/maxV)*plotW;
+    const y=i=>top+plotH-(i/maxMA)*plotH;
+    ctx.font="10px Inter,Arial,sans-serif";
+    ctx.strokeStyle="#e3ebf0";ctx.fillStyle="#718696";ctx.lineWidth=1;
+    for(let i=0;i<=4;i++){
+      const vv=maxV*i/4,xx=x(vv);
+      ctx.beginPath();ctx.moveTo(xx,top);ctx.lineTo(xx,top+plotH);ctx.stroke();
+      ctx.textAlign="center";ctx.fillText(vv.toFixed(0),xx,top+plotH+16);
+      const ii=maxMA*i/4,yy=y(ii);
+      ctx.beginPath();ctx.moveTo(left,yy);ctx.lineTo(width-right,yy);ctx.stroke();
+      ctx.textAlign="right";ctx.fillText(ii.toFixed(0),left-7,yy+3);
+    }
+    ctx.strokeStyle="#607b8e";ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.moveTo(left,top);ctx.lineTo(left,top+plotH);ctx.lineTo(width-right,top+plotH);ctx.stroke();
+
+    const legend=[];
+    resistorGroups.forEach((r,index)=>{
+      const color=colors[index%colors.length];
+      ctx.strokeStyle=color;ctx.lineWidth=2.2;ctx.beginPath();
+      ctx.moveTo(x(0),y(0));ctx.lineTo(x(maxV),y(maxV*1000/r));ctx.stroke();
+      const subset=readings.filter(d=>d.resistance===r);
+      subset.forEach(d=>{
+        ctx.beginPath();ctx.arc(x(d.voltage),y(d.currentMA),4.5,0,Math.PI*2);
+        ctx.fillStyle=color;ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=1.3;ctx.stroke();
+      });
+      const denominator=subset.reduce((sum,d)=>sum+d.voltage*d.voltage,0);
+      const numerator=subset.reduce((sum,d)=>sum+d.voltage*d.currentA,0);
+      const slope=denominator>0?numerator/denominator:null;
+      const estimatedR=slope&&slope>0?1/slope:null;
+      legend.push({r,color,count:subset.length,estimatedR});
+    });
+
+    // Show the selected resistor characteristic even before a reading is saved.
+    if(!resistorGroups.includes(resistance)){
+      ctx.save();ctx.strokeStyle="#00aebd";ctx.lineWidth=2;ctx.setLineDash([5,4]);
+      ctx.beginPath();ctx.moveTo(x(0),y(0));ctx.lineTo(x(maxV),y(maxV*1000/resistance));ctx.stroke();ctx.restore();
+    }
+    ctx.fillStyle="#536d80";ctx.font="10px Inter,Arial,sans-serif";
+    ctx.textAlign="center";ctx.fillText("Potential difference, V (volts)",left+plotW/2,height-4);
+    ctx.save();ctx.translate(12,top+plotH/2);ctx.rotate(-Math.PI/2);ctx.fillText("Current, I (mA)",0,0);ctx.restore();
+
+    const legendHtml=legend.map(item=>'<span class="legend-key"><span class="legend-dot" style="background:'+item.color+'"></span>'+item.r+' Ω ('+item.count+')</span>').join("");
+    $("chartLegend").innerHTML=legendHtml||'<span class="legend-key"><span class="legend-line"></span>Selected resistor: '+resistance+' Ω</span>';
+    if(!readings.length){
+      $("fitSummary").textContent="Switch on the circuit and save readings at different voltages. The gradient of the I–V graph gives conductance; its reciprocal gives resistance.";
+    }else{
+      $("fitSummary").innerHTML=legend.map(item=>{
+        if(item.estimatedR===null) return "<strong>"+item.r+" Ω:</strong> record at least one non-zero voltage reading.";
+        return "<strong>"+item.r+" Ω series:</strong> "+item.count+" reading(s); fitted resistance = <strong>"+fmt(item.estimatedR,1)+" Ω</strong>.";
+      }).join("<br>");
+    }
+  }
+
+  function updateAll() {
+    updateMeters();
+    updateStatus();
+    drawChart();
+  }
+
+  function recordReading() {
+    if(!powered) return;
+    const values=calculate();
+    readings.push({voltage,currentA:values.currentA,currentMA:values.currentMA,resistance,power:values.power});
+    redrawTable();
+    drawChart();
+  }
+
+  function exportCSV() {
+    if(!readings.length) return;
+    const lines=["Trial,Voltage_V,Current_A,Current_mA,Resistance_ohm,Power_W"];
+    readings.forEach((d,i)=>lines.push([i+1,d.voltage,d.currentA,d.currentMA,d.resistance,d.power].map(v=>Number(v).toFixed(6)).join(",")));
+    const blob=new Blob([lines.join("\n")],{type:"text/csv;charset=utf-8"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=url;a.download="PSC-ohms-law-observations.csv";a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function setPower(next) {
+    powered=next;
+    updateAll();
+  }
+
+  voltageControl.addEventListener("input",()=>{
+    voltage=Number(voltageControl.value);
+    updateAll();
+  });
+  resistanceControl.addEventListener("input",()=>{
+    resistance=Number(resistanceControl.value);
+    updateAll();
+  });
+  $("powerBtn").addEventListener("click",()=>setPower(!powered));
+  $("switchState").addEventListener("click",()=>setPower(!powered));
+  $("recordBtn").addEventListener("click",recordReading);
+  $("recordCalculatedBtn").addEventListener("click",recordReading);
+  $("resetBtn").addEventListener("click",()=>{
+    powered=false;voltage=6;resistance=220;
+    voltageControl.value="6";resistanceControl.value="220";
+    updateAll();
+  });
+  $("clearBtn").addEventListener("click",()=>{
+    readings=[];redrawTable();drawChart();
+  });
+  $("downloadBtn").addEventListener("click",exportCSV);
+  window.addEventListener("resize",drawChart);
+  document.querySelectorAll(".answer-option").forEach(button=>button.addEventListener("click",()=>{
+    const correct=button.dataset.answer==="a";
+    $("quizFeedback").textContent=correct
+      ?"Correct. I = V/R = 11/220 = 0.05 A = 50 mA."
+      :"Not quite. Use Ohm's law: I = V/R, then convert amperes to milliamperes.";
+    $("quizFeedback").style.color=correct?"#087f70":"#a76812";
+  }));
+
+  updateAll();
+  redrawTable();
+})();
+</script>
+</body>
+</html>
