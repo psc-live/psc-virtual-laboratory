@@ -89,7 +89,7 @@ td{color:#344e62}
 .table-actions .btn{font-size:10px;padding:8px 10px}
 .chart-wrap{padding:12px 15px 15px}
 #periodChart{display:block;width:100%;height:255px}
-.chart-legend{display:flex;gap:17px;flex-wrap:wrap;padding:0 8px 8px;color:#718493;font-size:10px}
+.chart-legend{display:flex;gap:17px;flex-wrap:wrap;padding:0 8px 8px;color:#718493;font-size:10px}\n.chart-fit{margin:5px 8px 2px;padding:10px 12px;border-radius:7px;background:#f2f8fa;color:#63798b;font-size:10px;line-height:1.6}\n.chart-fit strong{color:#087f8d}
 .legend-key{display:inline-flex;align-items:center;gap:6px}
 .legend-dot{width:8px;height:8px;border-radius:50%;background:#00aebd}
 .legend-line{width:17px;border-top:2px dashed #e99a19}
@@ -236,7 +236,7 @@ td{color:#344e62}
       <div class="panel-head"><span class="panel-title">Length vs period²</span><span class="panel-meta">T² AGAINST L</span></div>
       <div class="chart-wrap">
         <canvas id="periodChart" aria-label="Graph of period squared versus pendulum length"></canvas>
-        <div class="chart-legend"><span class="legend-key"><span class="legend-dot"></span>Recorded observations</span><span class="legend-key"><span class="legend-line"></span>Small-angle theory</span></div>
+        <div class="chart-legend"><span class="legend-key"><span class="legend-dot"></span>Recorded observations</span><span class="legend-key"><span class="legend-line"></span>Small-angle theory</span><span class="legend-key"><span style="width:17px;border-top:2px solid #00aebd"></span>Data fit</span></div><div class="chart-fit" id="fitSummary" role="status">Record readings at two or more different lengths to estimate g from the T²–L relationship. Keep the initial angle the same for each trial.</div>
       </div>
     </section>
   </div>
@@ -252,7 +252,7 @@ td{color:#344e62}
       <h3>02 / Theory</h3>
       <p>For small angular displacement, the pendulum behaves approximately as a simple harmonic oscillator. Its period is independent of the bob's mass.</p>
       <div class="equation">T₀ = 2π √(L / g)</div>
-      <p>Squaring gives <strong>T₀² = (4π²/g)L</strong>. Thus, a graph of T² against L is approximately a straight line through the origin, with slope 4π²/g.</p>
+      <p>Squaring gives <strong>T₀² = (4π²/g)L</strong>. Thus, a graph of T² against L is approximately a straight line through the origin, with slope 4π²/g.</p><p><strong>Model assumptions:</strong> g = 9.81 m/s², negligible air resistance and pivot friction, a light inextensible string, and a compact bob treated as a point mass.</p>
     </section>
     <section class="info-card">
       <h3>03 / Procedure</h3>
@@ -459,7 +459,12 @@ td{color:#344e62}
     const left = 51, right = 15, top = 17, bottom = 42;
     const plotW = width - left - right, plotH = height - top - bottom;
     const minX = 0, maxX = Math.max(2.1, ...data.map(d => d.length)) * 1.06;
-    const maxY = Math.max(4.5, ...data.map(d => d.period * d.period), (4 * Math.PI * Math.PI / G) * maxX) * 1.12;
+    const distinctLengths = new Set(data.map(d => d.length.toFixed(3))).size;
+    const fitNumerator = data.reduce((sum, d) => sum + d.length * d.period * d.period, 0);
+    const fitDenominator = data.reduce((sum, d) => sum + d.length * d.length, 0);
+    const fittedSlope = distinctLengths >= 2 && fitDenominator > 0 ? fitNumerator / fitDenominator : null;
+    const theorySlope = 4 * Math.PI * Math.PI / G;
+    const maxY = Math.max(4.5, ...data.map(d => d.period * d.period), theorySlope * maxX, fittedSlope === null ? 0 : fittedSlope * maxX) * 1.12;
     const x = value => left + (value - minX) / (maxX - minX) * plotW;
     const y = value => top + plotH - (value / maxY) * plotH;
     ctx.font = "10px Inter,Arial,sans-serif";
@@ -486,6 +491,14 @@ td{color:#344e62}
     ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(x(0), y(0)); ctx.lineTo(x(maxX), y((4 * Math.PI * Math.PI / G) * maxX)); ctx.stroke();
     ctx.restore();
+    if (fittedSlope !== null) {
+      ctx.save(); ctx.strokeStyle = "#00aebd"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x(0), y(0)); ctx.lineTo(x(maxX), y(fittedSlope * maxX)); ctx.stroke(); ctx.restore();
+      const estimatedG = 4 * Math.PI * Math.PI / fittedSlope;
+      $("fitSummary").innerHTML = "Through-origin fit using " + data.length + " readings at " + distinctLengths + " different lengths: <strong>slope = " + format(fittedSlope, 3) + " s²/m</strong>; estimated <strong>g = " + format(estimatedG, 3) + " m/s²</strong>. Keep the initial angle consistent across trials.";
+    } else {
+      $("fitSummary").textContent = "Record readings at two or more different lengths to estimate g from the T²–L relationship. Keep the initial angle the same for each trial.";
+    }
     data.forEach(d => {
       ctx.beginPath(); ctx.arc(x(d.length), y(d.period * d.period), 5, 0, Math.PI * 2);
       ctx.fillStyle = "#00aebd"; ctx.fill();
