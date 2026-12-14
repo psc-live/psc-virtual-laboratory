@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1628">
+<meta name="description" content="Undergraduate PSC Virtual Laboratory experiment: PN junction diode forward and reverse V–I characteristics, circuit simulation, observation table, graph and analysis.">
+<title>PN Junction Diode V–I Characteristics | PSC Virtual Laboratory</title>
+<link rel="icon" type="image/png" href="../../psc-logo-transparent.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b1628;--navy2:#142b45;--cyan:#00c2d1;--cyan2:#72dce3;--ink:#14283d;--muted:#63788a;--paper:#f2f6f9;--line:#dce6ed;--white:#fff;--orange:#e99a19;--shadow:0 12px 32px rgba(11,22,40,.07)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,Arial,sans-serif;-webkit-font-smoothing:antialiased}button,input,select{font:inherit}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.topbar{background:var(--navy);color:#fff;border-bottom:1px solid rgba(114,220,227,.18)}.topbar-inner{width:min(1380px,92%);margin:auto;min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff}.brand img{width:52px;height:52px;object-fit:contain;background:#fff;border-radius:50%;padding:2px}.brand strong{display:block;font-size:13px;letter-spacing:.06em}.brand small{display:block;color:var(--cyan2);font-size:9px;letter-spacing:.15em;margin-top:4px}.back-link{color:#c5d5df;text-decoration:none;font-size:12px;font-weight:600}.back-link:hover{color:var(--cyan2)}
+main{width:min(1380px,92%);margin:auto;padding:34px 0 70px}.breadcrumb{font:10px "IBM Plex Mono",monospace;color:#718799;letter-spacing:.08em;margin-bottom:20px}.breadcrumb a{color:#008b9b;text-decoration:none}.page-heading{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:27px}.kicker{font:600 10px "IBM Plex Mono",monospace;letter-spacing:.18em;color:#008e9e;text-transform:uppercase}h1{margin:9px 0;color:var(--navy);font-size:clamp(30px,4vw,43px);letter-spacing:-.045em}.subtitle{margin:0;color:var(--muted);font-size:14px;line-height:1.7;max-width:800px}.exp-id{background:#e2f8f9;color:#007f8c;border:1px solid #c9eff1;border-radius:6px;padding:9px 12px;font:600 10px "IBM Plex Mono",monospace;white-space:nowrap}
+.workspace{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,.9fr);gap:18px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:17px 20px;border-bottom:1px solid #e9eff3}.panel-title{font-size:13px;font-weight:700;color:var(--navy)}.panel-meta{font:10px "IBM Plex Mono",monospace;color:#7c90a0}.circuit-stage{background:linear-gradient(180deg,#f9fcfd,#edf5f8);padding:8px}#circuitSvg{display:block;width:100%;height:auto;max-height:440px}.wire{stroke:#35566b;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}.wire-live{stroke:#00bfd0;stroke-width:2;fill:none;stroke-dasharray:5 13;opacity:0}.powered .wire-live{opacity:.95;animation:flow 1.1s linear infinite}@keyframes flow{to{stroke-dashoffset:-36}}.component{stroke:#25475d;stroke-width:3;fill:#fff}.component-label{font:600 13px "IBM Plex Mono",monospace;fill:#18374e}.meter-value{font:600 12px "IBM Plex Mono",monospace;fill:#087f8d}.circuit-note{font:10px "IBM Plex Mono",monospace;fill:#78909f}.sim-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 18px 17px;border-top:1px solid #eaf0f3}.status{display:flex;align-items:center;gap:8px;color:#718493;font-size:11px}.status-dot{width:7px;height:7px;border-radius:50%;background:#97a8b4}.status-dot.active{background:#12a889;box-shadow:0 0 0 4px rgba(18,168,137,.12)}.controls-inline{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid transparent;border-radius:6px;padding:10px 14px;font-size:11px;font-weight:700;cursor:pointer;transition:.18s}.btn-primary{background:var(--navy);color:#fff}.btn-primary:hover{background:#1a3a57}.btn-secondary{background:#edf4f7;color:#29465c;border-color:#dce7ed}.btn-secondary:hover{border-color:#9bcbd1}.btn-accent{background:var(--cyan);color:var(--navy)}.btn-accent:hover{background:#5ce0e8}.btn:disabled{opacity:.42;cursor:not-allowed}
+.live-panel{margin-top:18px}.live-content{padding:16px 18px}.live-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.live-cell{padding:11px;background:#f4f8fa;border-radius:7px}.live-cell span{display:block;font-size:9px;color:#758999;margin-bottom:6px}.live-cell strong{font:600 16px "IBM Plex Mono",monospace;color:#18334b}.notice{font-size:10px;line-height:1.65;color:#788c9b;background:#f6fafb;border-left:3px solid var(--cyan);padding:10px 12px;margin-top:14px}
+.control-panel{padding:18px 20px}.control{margin-bottom:20px}.control-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}.control label{font-size:12px;font-weight:700;color:#294157}.readout{font:600 12px "IBM Plex Mono",monospace;color:#007f8c;background:#e8f8f9;padding:5px 8px;border-radius:5px}input[type=range]{width:100%;accent-color:#00aebd;cursor:pointer}.range-limits{display:flex;justify-content:space-between;color:#91a1ac;font:9px "IBM Plex Mono",monospace;margin-top:4px}.control-help{color:#81919d;font-size:10px;line-height:1.5;margin:7px 0 0}.select-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}.select-control label{display:block;font-size:11px;font-weight:700;color:#294157;margin-bottom:7px}.select-control select{width:100%;background:#f5f9fa;border:1px solid #dce7ed;border-radius:6px;padding:10px;color:#294157;font-size:11px}.power-switch{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 16px;padding:12px;background:#f4f8fa;border:1px solid #e4edf2;border-radius:8px}.power-switch strong{font-size:11px;color:#294157}.toggle{border:0;border-radius:20px;background:#b9c7cf;color:#fff;padding:7px 13px;font-size:10px;font-weight:700;cursor:pointer;min-width:77px}.toggle.on{background:#0b987d}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.metric{background:#f1f7fa;border:1px solid #e2edf2;padding:13px;border-radius:8px}.metric small{display:block;font:9px "IBM Plex Mono",monospace;color:#728797;letter-spacing:.08em;text-transform:uppercase}.metric strong{display:block;font:600 19px "IBM Plex Mono",monospace;color:var(--navy);margin-top:7px}.metric span{font-size:9px;color:#7f919e}.action-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}.action-row .btn{padding:12px 8px}
+.lower-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:11px;white-space:nowrap}th,td{text-align:right;padding:11px 12px;border-bottom:1px solid #edf1f4}th:first-child,td:first-child{text-align:left}th{font:600 9px "IBM Plex Mono",monospace;color:#728797;text-transform:uppercase;letter-spacing:.05em;background:#f8fafb}td{color:#344e62}.empty-row td{text-align:center!important;color:#8798a5;padding:24px}.table-actions{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid #edf1f4}.table-actions .btn{font-size:10px;padding:8px 10px}.chart-wrap{padding:12px 15px 15px}#viChart{display:block;width:100%;height:280px}.chart-note{padding:8px;color:#758999;font-size:10px;line-height:1.6}.chart-legend{display:flex;gap:14px;flex-wrap:wrap;padding:4px 8px 8px;color:#718493;font-size:10px}.legend-key{display:inline-flex;align-items:center;gap:6px}.legend-dot{width:8px;height:8px;border-radius:50%;background:#00aebd}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}.info-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px}.info-card h3{margin:0 0 10px;color:var(--navy);font-size:13px}.info-card p,.info-card li{font-size:11px;line-height:1.75;color:#63798b}.info-card ul{padding-left:17px;margin:8px 0 0}.equation{font:500 18px "IBM Plex Mono",monospace;color:#087f8d;background:#effafb;padding:13px;border-radius:7px;text-align:center;margin:12px 0}.assessment{margin-top:18px}.assessment-body{padding:18px 20px}.question{font-size:12px;font-weight:600;color:#30495d;margin-bottom:10px}.answer-row{display:flex;flex-wrap:wrap;gap:8px}.answer-option{border:1px solid var(--line);background:#fff;color:#365166;border-radius:6px;padding:9px 12px;font-size:11px;cursor:pointer}.answer-option:hover{border-color:#70cbd3}.feedback{font-size:11px;margin-top:10px;min-height:16px;color:#087f70}.site-footer{background:var(--navy);color:#c1d1dc;padding:23px 4%;text-align:center;font-size:10px}.site-footer a{color:var(--cyan2);text-decoration:none}
+@media(max-width:950px){.workspace{grid-template-columns:1fr}.lower-grid{grid-template-columns:1fr 1fr}.info-grid{grid-template-columns:1fr 1fr}}@media(max-width:650px){.topbar-inner{width:92%;min-height:68px}.brand img{width:45px;height:45px}.brand strong{font-size:11px}.brand small{font-size:7px}.back-link{font-size:10px}main{width:92%;padding-top:24px}.page-heading{display:block}.exp-id{display:inline-block;margin-top:13px}.panel-head{padding:14px 15px}.circuit-stage{padding:4px}.sim-footer{display:block}.controls-inline{margin-top:12px}.control-panel{padding:16px}.lower-grid,.info-grid{grid-template-columns:1fr}.live-grid{grid-template-columns:1fr 1fr 1fr}.info-card{padding:17px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.powered .wire-live{animation:none;opacity:.5}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner"><a class="brand" href="../../index.html"><img src="../../psc-logo-transparent.png" alt="PSC logo"><span><strong>PSC VIRTUAL LABORATORY</strong><small>PHYSICAL SCIENCES CONSULTORIUM</small></span></a><a class="back-link" href="../../index.html">← Back to laboratory</a></div></header>
+<main>
+<div class="breadcrumb"><a href="../../index.html">PSC VIRTUAL LABORATORY</a> / ELECTRONICS / SEMICONDUCTOR DEVICES / EXPERIMENT 006</div>
+<div class="page-heading"><div><div class="kicker">Electronics · Semiconductor devices · Undergraduate</div><h1>PN Junction Diode — V–I Characteristics</h1><p class="subtitle">Investigate forward and reverse bias characteristics of a semiconductor diode. Control the supply, current-limiting resistance, diode material and temperature; record readings and analyse the characteristic curves.</p></div><div class="exp-id">PHY-ELC-006 · INTERACTIVE MODEL</div></div>
+
+<div class="workspace">
+<div>
+<section class="panel">
+<div class="panel-head"><span class="panel-title">Virtual diode characteristic circuit</span><span class="panel-meta" id="circuitModeLabel">FORWARD BIAS · SERIES CURRENT LIMITING</span></div>
+<div class="circuit-stage" id="circuitStage">
+<svg id="circuitSvg" viewBox="0 0 780 410" role="img" aria-label="Adjustable DC source, ammeter and current limiting resistor connected in series with a PN junction diode; voltmeter is across the diode.">
+<defs><pattern id="circuitGrid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#d9e6ec" stroke-width=".7"/></pattern></defs>
+<rect width="780" height="410" rx="8" fill="url(#circuitGrid)"/>
+<!-- Closed series loop: battery -> ammeter -> resistor -> diode -> return. Voltmeter branch spans diode only. -->
+<path class="wire" d="M92 115H145 M215 115H270 M380 115H465 M565 115H680V320H92V115"/>
+<path class="wire" d="M270 115l9 -12 12 24 12 -24 12 24 12 -24 12 24 12 -24 9 12"/>
+<path class="wire" d="M465 115H485 M545 115H565"/>
+<!-- Diode symbol (triangle-free PN junction): anode wire -> triangle-like wedge is replaced by standard bar/triangle? -->
+<path d="M485 90L485 140L526 115Z" fill="#fff" stroke="#25475d" stroke-width="2.5"/>
+<path d="M531 88V142" stroke="#25475d" stroke-width="4" stroke-linecap="round"/>
+<path class="wire" d="M526 115H531 M531 115H545"/>
+<path d="M92 115V165 M92 225V320" class="wire"/>
+<path d="M77 165H107 M67 225H117" stroke="#25475d" stroke-width="5" stroke-linecap="round"/>
+<circle cx="180" cy="115" r="35" class="component"/><text x="180" y="121" text-anchor="middle" class="component-label">A</text><text x="180" y="170" text-anchor="middle" class="circuit-note">AMMETER</text>
+<circle cx="515" cy="235" r="28" class="component"/><text x="515" y="241" text-anchor="middle" class="component-label">V</text><text x="515" y="278" text-anchor="middle" class="circuit-note">VOLTMETER</text>
+<path class="wire" d="M485 115V205 M545 115V205 M485 205H487 M543 205H545"/>
+<text x="325" y="72" text-anchor="middle" class="component-label">CURRENT-LIMITING RESISTOR</text><text id="resistorSvgValue" x="325" y="165" text-anchor="middle" class="meter-value">Rₛ = 1.0 kΩ</text>
+<text x="92" y="145" text-anchor="middle" class="circuit-note">DC SUPPLY</text><text id="supplySvgValue" x="92" y="265" text-anchor="middle" class="meter-value">0.80 V</text>
+<text id="diodeSvgValue" x="515" y="175" text-anchor="middle" class="meter-value">Vᴅ = 0.65 V</text>
+<text x="680" y="225" text-anchor="middle" class="circuit-note" transform="rotate(90 680 225)">RETURN PATH</text>
+<path class="wire-live" d="M92 115H145 M215 115H270 M380 115H465 H485 M545 115H565V320H92V115"/>
+<text x="18" y="26" class="circuit-note">PSC // ELECTRONICS LAB</text><text x="550" y="385" class="circuit-note">SCHEMATIC · CURRENT-LIMITED DC MODEL</text>
+</svg>
+</div>
+<div class="sim-footer"><div class="status"><span class="status-dot" id="powerDot"></span><span id="powerStatus">Supply OFF · no current flowing</span></div><div class="controls-inline"><button class="btn btn-primary" id="powerBtn" type="button">Switch ON</button><button class="btn btn-secondary" id="recordBtn" type="button" disabled>＋ Record reading</button></div></div>
+</section>
+<section class="panel live-panel"><div class="panel-head"><span class="panel-title">Live instrument readings</span><span class="panel-meta">IDEAL METERS · LIVE OUTPUT</span></div><div class="live-content"><div class="live-grid"><div class="live-cell"><span>Diode voltage</span><strong id="liveVoltage">0.000 V</strong></div><div class="live-cell"><span>Diode current</span><strong id="liveCurrent">0.000 mA</strong></div><div class="live-cell"><span>Supply voltage</span><strong id="liveSupply">0.00 V</strong></div></div><div class="notice">The ammeter is in series. The voltmeter measures the voltage directly across the diode. The supply voltage is shared by the series resistor and diode.</div></div></section>
+</div>
+
+<aside class="panel"><div class="panel-head"><span class="panel-title">Experimental controls</span><span class="panel-meta">INPUT PARAMETERS</span></div><div class="control-panel">
+<div class="select-row"><div class="select-control"><label for="biasControl">Bias condition</label><select id="biasControl"><option value="forward">Forward bias</option><option value="reverse">Reverse bias</option></select></div><div class="select-control"><label for="materialControl">Diode material</label><select id="materialControl"><option value="Si">Silicon</option><option value="Ge">Germanium</option></select></div></div>
+<div class="control"><div class="control-top"><label for="supplyControl">Supply voltage magnitude</label><output class="readout" id="supplyValue">0.80 V</output></div><input id="supplyControl" type="range" min="0" max="1.2" step="0.01" value="0.8"><div class="range-limits"><span>0 V</span><span id="supplyMax">1.2 V</span></div><p class="control-help">Adjust the DC supply. The selected bias determines the polarity across the diode.</p></div>
+<div class="control"><div class="control-top"><label for="resistanceControl">Series limiting resistance</label><output class="readout" id="resistanceValue">1.0 kΩ</output></div><input id="resistanceControl" type="range" min="100" max="10000" step="100" value="1000"><div class="range-limits"><span>100 Ω</span><span>10 kΩ</span></div><p class="control-help">Limits current and sets the load line. The operating point is solved with the diode equation.</p></div>
+<div class="control"><div class="control-top"><label for="temperatureControl">Junction temperature</label><output class="readout" id="temperatureValue">300 K</output></div><input id="temperatureControl" type="range" min="273" max="373" step="1" value="300"><div class="range-limits"><span>273 K</span><span>373 K</span></div><p class="control-help">Temperature affects thermal voltage and the modelled saturation current.</p></div>
+<div class="power-switch"><strong>DC supply switch</strong><button class="toggle" id="switchState" type="button" aria-pressed="false">OFF</button></div>
+<div class="metrics"><div class="metric"><small>Diode voltage</small><strong id="diodeVoltage">0.000 V</strong><span>Vᴅ · signed</span></div><div class="metric"><small>Diode current</small><strong id="diodeCurrent">0.000 mA</strong><span>Iᴅ · signed</span></div><div class="metric"><small>Dynamic resistance</small><strong id="dynamicResistance">—</strong><span>rᴅ ≈ nVₜ / (I + Iₛ)</span></div><div class="metric"><small>Thermal voltage</small><strong id="thermalVoltage">25.85 mV</strong><span>Vₜ = kT/q</span></div></div>
+<div class="action-row"><button class="btn btn-accent" id="recordCalculatedBtn" type="button" disabled>＋ Save observation</button><button class="btn btn-secondary" id="resetBtn" type="button">Reset controls ↺</button></div>
+<p class="control-help">Build the forward and reverse characteristics separately. Change one parameter at a time and save readings at regular voltage intervals.</p>
+</div></aside>
+</div>
+
+<div class="lower-grid">
+<section class="panel"><div class="panel-head"><span class="panel-title">Observation table</span><span class="panel-meta" id="readingCount">0 READINGS</span></div><div class="table-wrap"><table><thead><tr><th>Trial</th><th>Bias</th><th>Material</th><th>Vᴅ (V)</th><th>Iᴅ (mA)</th><th>T (K)</th><th>Rₛ (Ω)</th></tr></thead><tbody id="dataRows"><tr class="empty-row"><td colspan="7">No observations recorded yet.</td></tr></tbody></table></div><div class="table-actions"><button class="btn btn-secondary" id="downloadBtn" type="button" disabled>↓ Export CSV</button><button class="btn btn-secondary" id="clearBtn" type="button" disabled>Clear data</button></div></section>
+<section class="panel"><div class="panel-head"><span class="panel-title">Diode V–I characteristic</span><span class="panel-meta">CURRENT AGAINST DIODE VOLTAGE</span></div><div class="chart-wrap"><canvas id="viChart" aria-label="Diode current against diode voltage characteristic for saved observations"></canvas><div class="chart-legend"><span class="legend-key"><i class="legend-dot"></i> Model characteristic</span><span class="legend-key"><i class="legend-dot" style="background:#e99a19"></i> Saved readings</span></div><div class="chart-note" id="chartNote">Switch on the circuit and save observations to plot measured operating points on the model characteristic.</div></div></section>
+</div>
+
+<div class="info-grid">
+<section class="info-card"><h3>01 / Aim and apparatus</h3><p>To study the forward and reverse V–I characteristics of silicon and germanium PN junction diodes and estimate the cut-in voltage and reverse saturation current.</p><h3 style="margin-top:16px">Virtual apparatus</h3><ul><li>Variable DC power supply with polarity selection</li><li>PN junction diode (silicon or germanium)</li><li>Series current-limiting resistor</li><li>Ammeter in series and voltmeter across diode</li><li>Temperature control and graphing system</li></ul></section>
+<section class="info-card"><h3>02 / Theory</h3><p>The ideal PN junction current is described by the Shockley diode equation:</p><div class="equation">Iᴅ = Iₛ [ exp(Vᴅ / nVₜ) − 1 ]</div><p>Vₜ = kT/q is the thermal voltage. The circuit operating point is obtained by solving the diode law together with the series-resistor load line.</p><div class="equation">Vₛ = IᴅRₛ + Vᴅ</div><p>Positive Vᴅ and Iᴅ denote forward bias; negative values denote reverse bias.</p></section>
+<section class="info-card"><h3>03 / Procedure</h3><ul><li>Select silicon or germanium and choose forward bias.</li><li>Switch on the supply and vary voltage in small steps.</li><li>Record diode voltage and current at each step.</li><li>Repeat for reverse bias, observing the microampere-scale current.</li><li>Repeat at a different temperature and compare the curves.</li><li>Export observations and inspect the V–I graph.</li></ul></section>
+</div>
+<div class="info-grid">
+<section class="info-card"><h3>Interpreting the forward curve</h3><p>At low forward voltage the current is small. It rises rapidly as the junction becomes strongly forward conducting. The practical cut-in region is not a perfectly sharp threshold.</p><ul><li>Silicon: commonly about 0.6–0.7 V in basic laboratory descriptions.</li><li>Germanium: commonly about 0.2–0.3 V.</li><li>Apparent turn-on depends on current, temperature and the selected device.</li></ul></section>
+<section class="info-card"><h3>Reverse characteristic and limits</h3><p>Before breakdown, reverse current is small and is associated with minority carriers. This model does not drive the device into destructive breakdown.</p><ul><li>Reverse saturation current increases strongly with temperature.</li><li>Breakdown voltage is not measured in this experiment.</li><li>A current-limiting resistor is retained in both bias modes.</li></ul></section>
+<section class="info-card"><h3>Model assumptions</h3><ul><li>Isothermal lumped junction; selected temperature is held constant during each reading.</li><li>Ideal Shockley junction with ideality factor n = 1.8 (Si) or 1.6 (Ge) for this educational model.</li><li>Series resistor is ideal; meter loading is neglected.</li><li>Reverse breakdown, avalanche multiplication, leakage paths and self-heating are not simulated.</li><li>Parameters are representative model values, not a datasheet for a particular commercial diode.</li></ul></section>
+</div>
+<section class="panel assessment"><div class="panel-head"><span class="panel-title">Knowledge check</span><span class="panel-meta">UNDERGRADUATE ELECTRONICS</span></div><div class="assessment-body"><div class="question">Why does the reverse-biased PN junction carry only a small current before breakdown?</div><div class="answer-row"><button class="answer-option" type="button" data-answer="a">Because the current is mainly due to minority carriers</button><button class="answer-option" type="button" data-answer="b">Because the depletion region disappears</button><button class="answer-option" type="button" data-answer="c">Because the diode behaves as a short circuit</button></div><div class="feedback" id="quizFeedback" role="status" aria-live="polite"></div></div></section>
+</main>
+<footer class="site-footer">PSC Virtual Laboratory · An independent scientific initiative of <a href="https://psc-live.github.io/psc-website/">Physical Sciences Consultorium</a> · <a href="../../index.html">Laboratory home</a></footer>
+<script>
+(() => {
+"use strict";
+const $=id=>document.getElementById(id);
+const biasControl=$("biasControl"),materialControl=$("materialControl"),supplyControl=$("supplyControl"),resistanceControl=$("resistanceControl"),temperatureControl=$("temperatureControl");
+const k=1.380649e-23,q=1.602176634e-19;
+const devices={Si:{is300:1e-12,n:1.8,label:"Silicon"},Ge:{is300:2e-6,n:1.6,label:"Germanium"}};
+let bias="forward",material="Si",supply=.8,resistance=1000,temperature=300,powered=false,observations=[];
+const fmt=(v,n=3)=>Number(v).toFixed(n);
+function thermalVoltage(T){return k*T/q;}
+function saturationCurrent(key,T){const d=devices[key];const Eg=key==="Si"?1.12:.66;const exponent=-(Eg*q/(2*k))*(1/T-1/300);return d.is300*Math.pow(T/300,3)*Math.exp(exponent);}
+function diodeCurrent(vd,key,T){const d=devices[key],vt=thermalVoltage(T),is=saturationCurrent(key,T),x=Math.max(-80,Math.min(80,vd/(d.n*vt)));return is*Math.expm1(x);}
+function solveOperatingPoint(){
+ if(!powered)return {vd:0,current:0,is:saturationCurrent(material,temperature)};
+ const sign=bias==="forward"?1:-1,vs=sign*supply,d=devices[material],vt=thermalVoltage(temperature),is=saturationCurrent(material,temperature);
+ // KCL/load line: (Vs - Vd)/R = Id(Vd). Monotonic residual, solved by bisection.
+ const residual=vd=>(vs-vd)/resistance-diodeCurrent(vd,material,temperature);
+ let lo=Math.min(vs,-2),hi=Math.max(vs,2);
+ for(let i=0;i<100;i++){const mid=(lo+hi)/2;if(residual(mid)>0)lo=mid;else hi=mid;}
+ const vd=(lo+hi)/2,current=(vs-vd)/resistance;
+ return {vd,current,is,vt};
+}
+function update(){
+ bias=biasControl.value;material=materialControl.value;supply=Number(supplyControl.value);resistance=Number(resistanceControl.value);temperature=Number(temperatureControl.value);
+ const p=solveOperatingPoint(),iMA=p.current*1000,sign=bias==="forward"?1:-1,seriesVoltage=sign*supply;
+ $("circuitStage").classList.toggle("powered",powered);
+ $("circuitModeLabel").textContent=(bias==="forward"?"FORWARD":"REVERSE")+" BIAS · SERIES CURRENT LIMITING";
+ $("supplyValue").textContent=fmt(supply,2)+" V";$("resistanceValue").textContent=(resistance>=1000?fmt(resistance/1000,1)+" kΩ":fmt(resistance,0)+" Ω");$("temperatureValue").textContent=temperature+" K";
+ $("resistorSvgValue").textContent="Rₛ = "+(resistance>=1000?fmt(resistance/1000,1)+" kΩ":resistance+" Ω");
+ $("supplySvgValue").textContent=fmt(seriesVoltage,2)+" V";$("diodeSvgValue").textContent="Vᴅ = "+fmt(p.vd,3)+" V";
+ $("liveVoltage").textContent=fmt(p.vd,3)+" V";$("liveCurrent").textContent=(p.current*1000).toFixed(4)+" mA";$("liveSupply").textContent=fmt(seriesVoltage,2)+" V";
+ $("diodeVoltage").textContent=fmt(p.vd,3)+" V";$("diodeCurrent").textContent=(p.current*1000).toFixed(4)+" mA";
+ const rd=p.current>0?devices[material].n*p.vt/(p.current+p.is):Infinity;
+ $("dynamicResistance").textContent=Number.isFinite(rd)?(rd>=1000?fmt(rd/1000,2)+" kΩ":fmt(rd,1)+" Ω"):"—";
+ $("thermalVoltage").textContent=fmt(p.vt*1000,2)+" mV";
+ $("powerStatus").textContent=powered?(bias==="forward"?"Forward-biased circuit ON":"Reverse-biased circuit ON"):"Supply OFF · no current flowing";
+ $("powerDot").classList.toggle("active",powered);$("powerBtn").textContent=powered?"Switch OFF":"Switch ON";$("switchState").textContent=powered?"ON":"OFF";$("switchState").classList.toggle("on",powered);$("switchState").setAttribute("aria-pressed",String(powered));
+ $("recordBtn").disabled=!powered;$("recordCalculatedBtn").disabled=!powered;
+ drawChart();
+}
+function record(){if(!powered)return;const p=solveOperatingPoint();observations.push({bias,material,vd:p.vd,current:p.current,T:temperature,R:resistance,supply});renderTable();drawChart();}
+function renderTable(){
+ $("readingCount").textContent=observations.length+" READING"+(observations.length===1?"":"S");
+ $("clearBtn").disabled=!observations.length;$("downloadBtn").disabled=!observations.length;
+ $("dataRows").innerHTML=observations.length?observations.map((d,i)=>"<tr><td>"+(i+1)+"</td><td>"+(d.bias==="forward"?"Forward":"Reverse")+"</td><td>"+d.material+"</td><td>"+fmt(d.vd,4)+"</td><td>"+fmt(d.current*1000,5)+"</td><td>"+d.T+"</td><td>"+fmt(d.R,0)+"</td></tr>").join(""):'<tr class="empty-row"><td colspan="7">No observations recorded yet.</td></tr>';
+}
+function drawChart(){
+ const canvas=$("viChart"),ctx=canvas.getContext("2d"),rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(300,rect.width),h=280;
+ canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+ const L=58,R=15,T=18,B=43,pw=w-L-R,ph=h-T-B,xmin=-.9,xmax=1.0,ymin=-.08,ymax=.9;
+ const X=v=>L+(v-xmin)/(xmax-xmin)*pw,Y=v=>T+ph-(v-ymin)/(ymax-ymin)*ph;
+ ctx.font="10px Inter,Arial,sans-serif";ctx.strokeStyle="#e3ebf0";ctx.fillStyle="#718696";ctx.lineWidth=1;
+ for(let j=0;j<=6;j++){const xv=xmin+(xmax-xmin)*j/6,xx=X(xv);ctx.beginPath();ctx.moveTo(xx,T);ctx.lineTo(xx,T+ph);ctx.stroke();ctx.textAlign="center";ctx.fillText(xv.toFixed(1),xx,T+ph+16);}
+ for(let j=0;j<=4;j++){const yv=ymin+(ymax-ymin)*j/4,yy=Y(yv);ctx.beginPath();ctx.moveTo(L,yy);ctx.lineTo(w-R,yy);ctx.stroke();ctx.textAlign="right";ctx.fillText(yv.toFixed(2),L-7,yy+3);}
+ ctx.strokeStyle="#607b8e";ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,T+ph);ctx.lineTo(w-R,T+ph);ctx.stroke();
+ ctx.strokeStyle="#b8c7d0";ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(X(0),T);ctx.lineTo(X(0),T+ph);ctx.stroke();ctx.setLineDash([]);
+ // Characteristic curves use the same representative device parameters as the operating-point solver.
+ ["Si","Ge"].forEach((key,index)=>{
+   const Tmodel=temperature,IS=saturationCurrent(key,Tmodel);let started=false;ctx.beginPath();ctx.lineWidth=2.2;ctx.strokeStyle=key==="Si"?"#00aebd":"#e99a19";
+   for(let j=0;j<=500;j++){const vd=xmin+(xmax-xmin)*j/500,im=diodeCurrent(vd,key,Tmodel)*1000;if(im<ymin||im>ymax){started=false;continue;}if(!started){ctx.moveTo(X(vd),Y(im));started=true;}else ctx.lineTo(X(vd),Y(im));}
+   ctx.stroke();
+ });
+ observations.forEach(d=>{const x=d.vd,y=d.current*1000;if(x<xmin||x>xmax||y<ymin||y>ymax)return;ctx.beginPath();ctx.arc(X(x),Y(y),4.2,0,Math.PI*2);ctx.fillStyle="#d97706";ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=1.2;ctx.stroke();});
+ ctx.fillStyle="#536d80";ctx.font="10px Inter,Arial,sans-serif";ctx.textAlign="center";ctx.fillText("Diode voltage, Vᴅ (V)",L+pw/2,h-4);ctx.save();ctx.translate(12,T+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText("Diode current, Iᴅ (mA)",0,0);ctx.restore();
+ $("chartNote").textContent="Curves show the selected-temperature Shockley model for silicon and germanium. The reverse branch is magnified by the graph scale; its current is typically many orders smaller than the forward current. Saved circuit operating points are shown in amber.";
+}
+function exportCSV(){if(!observations.length)return;const rows=[["Trial","Bias","Material","Diode_voltage_V","Diode_current_A","Diode_current_mA","Temperature_K","Series_resistance_ohm","Supply_magnitude_V"].join(",")];observations.forEach((d,i)=>rows.push([i+1,d.bias,d.material,d.vd,d.current,d.current*1000,d.T,d.R,d.supply].map(v=>typeof v==="number"?v.toPrecision(8):v).join(",")));const blob=new Blob([rows.join("\n")],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="PSC-PN-junction-diode-VI-observations.csv";a.click();URL.revokeObjectURL(url);}
+function setPower(v){powered=v;update();}
+[biasControl,materialControl,supplyControl,resistanceControl,temperatureControl].forEach(el=>el.addEventListener("input",update));
+$("powerBtn").addEventListener("click",()=>setPower(!powered));$("switchState").addEventListener("click",()=>setPower(!powered));$("recordBtn").addEventListener("click",record);$("recordCalculatedBtn").addEventListener("click",record);
+$("resetBtn").addEventListener("click",()=>{powered=false;biasControl.value="forward";materialControl.value="Si";supplyControl.value=".8";resistanceControl.value="1000";temperatureControl.value="300";update();});
+$("clearBtn").addEventListener("click",()=>{observations=[];renderTable();drawChart();});$("downloadBtn").addEventListener("click",exportCSV);window.addEventListener("resize",drawChart);
+document.querySelectorAll(".answer-option").forEach(b=>b.addEventListener("click",()=>{const ok=b.dataset.answer==="a";$("quizFeedback").textContent=ok?"Correct. Before breakdown, reverse current is mainly due to thermally generated minority carriers swept across the depletion region.":"Not quite. Reverse bias widens the depletion region; the small reverse current is associated with minority carriers."; $("quizFeedback").style.color=ok?"#087f70":"#a76812";}));
+const check=devices.Si.n*thermalVoltage(300),is=saturationCurrent("Si",300),test=diodeCurrent(check,"Si",300);if(!Number.isFinite(test)||Math.abs(test/is-(Math.E-1))>1e-8)throw new Error("Shockley diode model self-check failed.");
+update();renderTable();
+})();
+</script>
+</body></html>
