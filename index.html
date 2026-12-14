@@ -240,35 +240,35 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
         <a class="section-link" href="#experiments">Browse featured experiments ↗</a>
       </div>
       <div class="lab-grid">
-        <a class="lab-card" href="#experiments" data-search="classical physics mechanics motion waves oscillations">
+        <a class="lab-card" href="#experiments" data-domain="classical-mechanics" data-search="classical physics mechanics motion waves oscillations">
           <div class="lab-visual"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5v5M20 30v5M5 20h5M30 20h5M9.4 9.4l3.5 3.5M27.1 27.1l3.5 3.5M30.6 9.4l-3.5 3.5M12.9 27.1l-3.5 3.5"/><circle cx="20" cy="20" r="10"/><circle cx="20" cy="20" r="3"/></svg></div>
           <h3>Classical Physics</h3><p>Mechanics, motion, waves and oscillations.</p><span class="card-link">Explore domain ↗</span>
         </a>
-        <a class="lab-card" href="#experiments" data-search="electricity magnetism circuits fields">
+        <a class="lab-card" href="#experiments" data-domain="electricity-magnetism" data-search="electricity magnetism circuits fields">
           <div class="lab-visual"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M23 4L11 22h9l-3 14 13-20h-9z"/><path d="M5 8h5M30 31h5"/></svg></div>
           <h3>Electricity &amp; Magnetism</h3><p>Electric circuits, fields and magnetism.</p><span class="card-link">Explore domain ↗</span>
         </a>
-        <a class="lab-card" href="#experiments" data-search="optics photonics light lenses interference diffraction">
+        <a class="lab-card" href="#experiments" data-domain="optics" data-search="optics photonics light lenses interference diffraction">
           <div class="lab-visual"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13"/><circle cx="20" cy="20" r="6"/><path d="M2 20h5M33 20h5M20 2v5M20 33v5"/></svg></div>
           <h3>Optics &amp; Photonics</h3><p>Light, lenses, interference and diffraction.</p><span class="card-link">Explore domain ↗</span>
         </a>
-        <a class="lab-card" href="#experiments" data-search="electronics analog digital circuits devices">
+        <a class="lab-card" href="#experiments" data-domain="electronics" data-search="electronics analog digital circuits devices">
           <div class="lab-visual"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 20h7l4-9 8 18 4-9h7"/><circle cx="5" cy="20" r="2"/><circle cx="35" cy="20" r="2"/></svg></div>
           <h3>Electronics</h3><p>Analog circuits, digital systems and devices.</p><span class="card-link">Explore domain ↗</span>
         </a>
-        <a class="lab-card" href="#experiments" data-search="modern physics atomic quantum nuclear">
+        <a class="lab-card" href="#experiments" data-domain="nuclear-physics" data-search="modern physics atomic quantum nuclear">
           <div class="lab-visual"><svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="20" rx="15" ry="6" transform="rotate(35 20 20)"/><ellipse cx="20" cy="20" rx="15" ry="6" transform="rotate(-35 20 20)"/><circle cx="20" cy="20" r="3"/></svg></div>
           <h3>Modern Physics</h3><p>Atomic, quantum and nuclear phenomena.</p><span class="card-link">Explore domain ↗</span>
         </a>
-        <a class="lab-card" href="#experiments" data-search="materials physics semiconductors crystals condensed matter">
+        <a class="lab-card" href="#experiments" data-domain="materials-physics" data-search="materials physics semiconductors crystals condensed matter">
           <div class="lab-visual"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4l13 8v16l-13 8-13-8V12zM7 12l13 8 13-8M20 20v16M7 28l13-8 13 8"/></svg></div>
           <h3>Materials Physics</h3><p>Semiconductors, crystals and material properties.</p><span class="card-link">Explore domain ↗</span>
         </a>
-        <a class="lab-card" href="#experiments" data-search="radiation physics radioactivity detection attenuation">
+        <a class="lab-card" href="#experiments" data-domain="nuclear-physics" data-search="radiation physics radioactivity detection attenuation">
           <div class="lab-visual"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14"/><circle cx="20" cy="20" r="3"/><path d="M18 8l-4 9 6 3zM31 24l-10-2 1 8zM9 26l9-3-4-7z"/></svg></div>
           <h3>Radiation Physics</h3><p>Radioactivity, detection and radiation interaction.</p><span class="card-link">Explore domain ↗</span>
         </a>
-        <a class="lab-card" href="#experiments" data-search="space science astronomy astrophysics planets stars cosmology">
+        <a class="lab-card" href="#experiments" data-domain="space-science" data-search="space science astronomy astrophysics planets stars cosmology">
           <div class="lab-visual"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="5"/><ellipse cx="20" cy="20" rx="16" ry="8" transform="rotate(-28 20 20)"/><circle cx="7" cy="12" r="2"/><path d="M31 5l1.5 4L37 11l-4.5 1.5L31 17l-1.5-4.5L25 11l4.5-2z"/></svg></div>
           <h3>Space Science</h3><p>Planetary science, stars and astrophysics.</p><span class="card-link">Explore domain ↗</span>
         </a>
@@ -279,30 +279,30 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   <section class="section experiments-section" id="experiments">
     <div class="section-inner">
       <div class="section-head">
-        <div><div class="section-kicker">Learn by doing</div><h2>Featured Experiments</h2><p>Explore six interactive experiments across mechanics, electricity, electronics, optics and nuclear physics, with adjustable parameters, visual simulations, observations and data analysis.</p></div>
+        <div><div class="section-kicker">Learn by doing</div><h2 id="experimentHeading">Featured Experiments</h2><p id="experimentDescription">Explore six interactive experiments across mechanics, electricity, electronics, optics and nuclear physics, with adjustable parameters, visual simulations, observations and data analysis.</p></div><button class="btn btn-outline" id="clearDomainFilter" type="button" hidden>Show all experiments</button>
       </div>
       <div class="experiment-grid" id="experimentGrid">
-        <article class="experiment-card" data-search="simple pendulum mechanics oscillation time period length gravity">
+        <article class="experiment-card" data-domain="classical-mechanics" data-search="simple pendulum mechanics oscillation time period length gravity">
           <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M60 7v7M60 14L83 65"/><path d="M46 14h28"/><circle cx="83" cy="65" r="9"/><path d="M35 76h62M60 14A51 51 0 0 1 95 51" stroke-dasharray="3 5" opacity=".6"/></svg></div>
           <div class="experiment-body"><div class="experiment-domain">CLASSICAL MECHANICS</div><h3>Simple Pendulum</h3><p>Investigate oscillations and the relationship between length and time period.</p><a class="open-experiment" href="experiments/simple-pendulum/">Open simulation ↗</a></div>
         </article>
-        <article class="experiment-card" data-search="projectile motion mechanics trajectory velocity range angle">
+        <article class="experiment-card" data-domain="classical-mechanics" data-search="projectile motion mechanics trajectory velocity range angle">
           <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M12 74h98M18 74V12"/><path d="M18 74Q55 -1 105 74" stroke-dasharray="4 4"/><path d="M18 74Q57 12 105 74"/><circle cx="18" cy="74" r="3"/><circle cx="105" cy="74" r="3"/></svg></div>
           <div class="experiment-body"><div class="experiment-domain">CLASSICAL MECHANICS</div><h3>Projectile Motion</h3><p>Explore trajectories, launch angle, velocity and range.</p><a class="open-experiment" href="experiments/projectile-motion/">Open simulation ↗</a></div>
         </article>
-        <article class="experiment-card" data-search="ohms law electricity voltage current resistance circuit">
+        <article class="experiment-card" data-domain="electricity-magnetism" data-search="ohms law electricity voltage current resistance circuit">
           <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M17 45h18l8-14 14 28 14-28 14 28 8-14h10"/><path d="M17 45V17h86v28M17 45v28h86V45"/><circle cx="60" cy="17" r="5"/></svg></div>
           <div class="experiment-body"><div class="experiment-domain">ELECTRICITY</div><h3>Ohm's Law</h3><p>Study the relationship between voltage, current and resistance.</p><a class="open-experiment" href="experiments/ohms-law/">Open simulation ↗</a></div>
         </article>
-        <article class="experiment-card" data-search="convex lens optics image formation focal length">
+        <article class="experiment-card" data-domain="optics" data-search="convex lens optics image formation focal length">
           <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M60 10Q35 45 60 80Q85 45 60 10z"/><path d="M9 25h35M76 25h35M9 45h35M76 45h35M9 65h35M76 65h35" opacity=".75"/><path d="M20 14l12 31-12 31M100 14L88 45l12 31"/></svg></div>
           <div class="experiment-body"><div class="experiment-domain">OPTICS</div><h3>Convex Lens</h3><p>Investigate image formation, object distance and focal length.</p><a class="open-experiment" href="experiments/convex-lens/">Open simulation ↗</a></div>
         </article>
-        <article class="experiment-card" data-search="pn junction diode semiconductor electronics forward reverse bias VI characteristics cut-in voltage">
+        <article class="experiment-card" data-domain="electronics" data-search="pn junction diode semiconductor electronics forward reverse bias VI characteristics cut-in voltage">
           <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M12 45h34l22-20v40L46 45M68 25v40M68 45h40"/><path d="M20 18v54M100 18v54" opacity=".35" stroke-dasharray="3 4"/><circle cx="22" cy="45" r="3"/><circle cx="99" cy="45" r="3"/></svg></div>
           <div class="experiment-body"><div class="experiment-domain">ELECTRONICS · SEMICONDUCTOR DEVICES</div><h3>PN Junction Diode — V–I Characteristics</h3><p>Investigate forward and reverse bias, cut-in behaviour and temperature dependence.</p><a class="open-experiment" href="experiments/pn-junction-diode/">Open simulation ↗</a></div>
         </article>
-        <article class="experiment-card" data-search="radioactive decay nuclear physics half life exponential">
+        <article class="experiment-card" data-domain="nuclear-physics" data-search="radioactive decay nuclear physics half life exponential">
           <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M12 12v63h99"/><path d="M16 18C35 25 39 48 56 57S87 69 108 71"/><path d="M16 18C38 18 49 52 65 61S94 70 108 71" opacity=".35" stroke-dasharray="3 4"/><path d="M12 30h99M12 50h99" opacity=".18" stroke-dasharray="2 5"/></svg></div>
           <div class="experiment-body"><div class="experiment-domain">NUCLEAR PHYSICS</div><h3>Radioactive Decay</h3><p>Explore decay constant, half-life and exponential decay.</p><a class="open-experiment" href="experiments/radioactive-decay/">Open simulation ↗</a></div>
         </article>
@@ -364,31 +364,68 @@ const searchInput = document.getElementById("searchInput");
 const experimentCards = [...document.querySelectorAll(".experiment-card")];
 const labCards = [...document.querySelectorAll(".lab-card")];
 const noResults = document.getElementById("noResults");
-function searchExperiments(query) {
-  const term = query.trim().toLowerCase();
+let activeDomain = "";
+const experimentHeading = document.getElementById("experimentHeading");
+const experimentDescription = document.getElementById("experimentDescription");
+const clearDomainFilter = document.getElementById("clearDomainFilter");
+const domainLabels = {
+  "classical-mechanics": "Classical Physics",
+  "electricity-magnetism": "Electricity & Magnetism",
+  "optics": "Optics & Photonics",
+  "electronics": "Electronics",
+  "nuclear-physics": "Nuclear & Radiation Physics",
+  "materials-physics": "Materials Physics",
+  "space-science": "Space Science"
+};
+function renderExperiments() {
+  const term = searchInput.value.trim().toLowerCase();
   let visible = 0;
   experimentCards.forEach(card => {
-    const match = !term || (card.dataset.search + " " + card.textContent).toLowerCase().includes(term);
-    card.hidden = !match;
-    if (match) visible++;
+    const domainMatch = !activeDomain || card.dataset.domain === activeDomain;
+    const searchMatch = !term || (card.dataset.search + " " + card.textContent).toLowerCase().includes(term);
+    card.hidden = !(domainMatch && searchMatch);
+    if (!card.hidden) visible++;
   });
   labCards.forEach(card => {
-    const match = !term || (card.dataset.search + " " + card.textContent).toLowerCase().includes(term);
-    card.hidden = !term || match;
+    const domainMatch = !activeDomain || card.dataset.domain === activeDomain;
+    const searchMatch = !term || (card.dataset.search + " " + card.textContent).toLowerCase().includes(term);
+    card.hidden = Boolean(term) ? !searchMatch : false;
+    if (activeDomain && card.dataset.domain === activeDomain) card.setAttribute("aria-current", "true");
+    else card.removeAttribute("aria-current");
   });
+  experimentHeading.textContent = activeDomain ? domainLabels[activeDomain] + " Experiments" : "Featured Experiments";
+  experimentDescription.textContent = activeDomain
+    ? "Experiments currently available in " + domainLabels[activeDomain] + ". New experiments will be added as the laboratory collection expands."
+    : "Explore six interactive experiments across mechanics, electricity, electronics, optics and nuclear physics, with adjustable parameters, visual simulations, observations and data analysis.";
+  clearDomainFilter.hidden = !activeDomain;
+  noResults.textContent = activeDomain
+    ? "No experiments are available in this domain yet. The collection will expand as new simulations are developed."
+    : "No matching experiments found. Try another scientific term.";
   noResults.style.display = visible ? "none" : "block";
+}
+function searchExperiments(query) {
+  renderExperiments();
   document.getElementById("experiments").scrollIntoView({behavior:"smooth",block:"start"});
 }
+labCards.forEach(card => card.addEventListener("click", event => {
+  event.preventDefault();
+  activeDomain = card.dataset.domain || "";
+  searchInput.value = "";
+  renderExperiments();
+  document.getElementById("experiments").scrollIntoView({behavior:"smooth",block:"start"});
+}));
+clearDomainFilter.addEventListener("click", () => {
+  activeDomain = "";
+  searchInput.value = "";
+  renderExperiments();
+});
 searchForm.addEventListener("submit", event => {
   event.preventDefault();
-  searchExperiments(searchInput.value);
+  renderExperiments();
+  document.getElementById("experiments").scrollIntoView({behavior:"smooth",block:"start"});
 });
 searchInput.addEventListener("input", () => {
-  if (!searchInput.value.trim()) {
-    experimentCards.forEach(card => card.hidden = false);
-    labCards.forEach(card => card.hidden = false);
-    noResults.style.display = "none";
-  }
+  if (!searchInput.value.trim()) renderExperiments();
 });
 </script>
 </body>
