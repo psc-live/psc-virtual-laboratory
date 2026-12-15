@@ -34,7 +34,7 @@ header{background:var(--navy);color:#fff;padding:15px max(4%,calc((100% - 1380px
 <div class="layout">
 <aside class="panel controls">
 <div class="panel-head"><strong>Orbital parameters</strong><span>MODEL CONTROLS</span></div>
-<div class="select"><label for="preset">Orbit preset</label><select id="preset"><option value="earth">Earth-like orbit</option><option value="mercury">Mercury-like orbit</option><option value="mars">Mars-like orbit</option><option value="jupiter">Jupiter-like orbit</option><option value="halley">Highly eccentric orbit</option><option value="custom">Custom orbit</option></select></div>
+<div class="select"><label for="preset">Orbit preset</label><select id="preset"><option value="earth">Earth-like orbit</option><option value="mercury">Mercury-like orbit</option><option value="mars">Mars-like orbit</option><option value="jupiter">Jupiter-like orbit</option><option value="venus">Venus-like orbit</option><option value="custom">Custom orbit</option></select></div>
 <div class="select"><label for="central">Central body</label><select id="central"><option value="sun">Sun</option><option value="earth">Earth</option><option value="custom">Custom central mass</option></select></div>
 <div class="custom" id="customMass"><label for="mass">Central mass (kg)</label><input id="mass" type="number" min="1e18" max="3e30" step="any" value="1.98847e30"><p class="hint">Use a physically meaningful positive mass. The model assumes a point-like central mass.</p></div>
 <div class="control"><div class="control-top"><label for="axis">Semi-major axis, a</label><output class="value" id="axisOut">1.000 AU</output></div><input id="axis" type="range" min=".2" max="10" step=".01" value="1"><div class="limits"><span>0.20 AU</span><span>10.00 AU</span></div></div>
@@ -97,7 +97,7 @@ const G=6.67430e-11, AU=149597870700, DAY=86400, YEAR=365.25*DAY;
 const SUN=1.98847e30, EARTH=5.9722e24;
 const presets={
  earth:{a:1,e:.0167}, mercury:{a:.3871,e:.2056}, mars:{a:1.5237,e:.0934},
- jupiter:{a:5.2028,e:.0489}, halley:{a:17.8,e:.967}
+ jupiter:{a:5.2028,e:.0489}, venus:{a:.7233,e:.0068}
 };
 const $=id=>document.getElementById(id);
 let Mcentral=SUN,aAU=1,ecc=.0167,meanAnomaly=0,rate=1,playing=false,lastTime=0,canvasDpr=1;
