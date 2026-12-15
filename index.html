@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0b1628">
-<meta name="description" content="Explore PSC Virtual Laboratory: ten interactive physics, electronics, materials and space science experiments in mechanics, electricity, semiconductor devices, optics, nuclear physics and space science.">
+<meta name="description" content="Explore PSC Virtual Laboratory: twelve interactive physics, electronics, materials, space science and radiation physics experiments in mechanics, electricity, semiconductor devices, optics, nuclear physics and space science.">
 <link rel="canonical" href="https://psc-live.github.io/psc-virtual-laboratory/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Physical Sciences Consultorium">
 <meta property="og:title" content="PSC Virtual Laboratory">
-<meta property="og:description" content="Ten interactive experiments in physics, electronics, materials physics and space science. Explore, observe and analyse.">
+<meta property="og:description" content="Twelve interactive experiments across physics, electronics, materials, space science and radiation physics. Explore, observe and analyse.">
 <meta property="og:url" content="https://psc-live.github.io/psc-virtual-laboratory/">
 <meta property="og:image" content="https://psc-live.github.io/psc-virtual-laboratory/psc-logo-transparent.png">
 <meta property="og:image:secure_url" content="https://psc-live.github.io/psc-virtual-laboratory/psc-logo-transparent.png">
@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="PSC Virtual Laboratory — Explore. Experiment. Understand. ten interactive experiments in physical sciences.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="PSC Virtual Laboratory | Explore. Experiment. Understand.">
-<meta name="twitter:description" content="Ten interactive experiments from Physical Sciences Consultorium. Explore physics, electronics and space science.">
+<meta name="twitter:description" content="Twelve interactive experiments from Physical Sciences Consultorium. Explore physics, electronics and space science.">
 <meta name="twitter:image" content="https://psc-live.github.io/psc-virtual-laboratory/psc-logo-transparent.png">
 <title>PSC Virtual Laboratory | Explore. Experiment. Understand.</title>
 <link rel="icon" type="image/png" href="psc-logo-transparent.png">
@@ -264,7 +264,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
           <div class="lab-visual"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4l13 8v16l-13 8-13-8V12zM7 12l13 8 13-8M20 20v16M7 28l13-8 13 8"/></svg></div>
           <h3>Materials Physics</h3><p>Semiconductors, crystals and material properties.</p><span class="card-link">Explore domain ↗</span>
         </a>
-        <a class="lab-card" href="#experiments" data-domain="nuclear-physics" data-search="radiation physics radioactivity detection attenuation">
+        <a class="lab-card" href="#experiments" data-domain="radiation-physics" data-search="radiation physics radioactivity detection attenuation shielding dosimetry">
           <div class="lab-visual"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14"/><circle cx="20" cy="20" r="3"/><path d="M18 8l-4 9 6 3zM31 24l-10-2 1 8zM9 26l9-3-4-7z"/></svg></div>
           <h3>Radiation Physics</h3><p>Radioactivity, detection and radiation interaction.</p><span class="card-link">Explore domain ↗</span>
         </a>
@@ -317,6 +317,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
         <article class="experiment-card" data-domain="space-science" data-search="planetary motion kepler laws elliptical orbit orbital period semi major axis eccentricity periapsis apoapsis equal areas">
           <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><ellipse cx="60" cy="45" rx="43" ry="25"/><circle cx="39" cy="45" r="7" fill="#f4a340" stroke="none"/><circle cx="101" cy="45" r="4" fill="#7be6ec" stroke="none"/><path d="M39 45L101 45M60 20v50" opacity=".35" stroke-dasharray="3 4"/></svg></div>
           <div class="experiment-body"><div class="experiment-domain">SPACE SCIENCE · ORBITAL MECHANICS</div><h3>Planetary Motion and Kepler's Laws</h3><p>Investigate elliptical orbits, orbital period, changing speed and equal areas in equal times.</p><a class="open-experiment" href="experiments/planetary-motion/">Open simulation ↗</a></div>
+        </article>
+        <article class="experiment-card" data-domain="radiation-physics" data-search="inverse square law radiation intensity point source distance detector count rate poisson statistics background subtraction">
+          <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><circle cx="23" cy="45" r="7" fill="#f4a340" stroke="none"/><path d="M31 45H105M23 45L47 12M23 45L47 78M23 45L47 25M23 45L47 65" stroke="#e99a19" stroke-width="2"/><path d="M47 9a39 39 0 0 1 0 72M65 19a28 28 0 0 1 0 52" fill="none" stroke="#00c2d1" stroke-dasharray="3 4"/><rect x="99" y="35" width="9" height="20" rx="2" fill="#58dce5" stroke="none"/></svg></div>
+          <div class="experiment-body"><div class="experiment-domain">RADIATION PHYSICS · DETECTION</div><h3>Inverse-Square Law of Radiation</h3><p>Measure simulated count rates at different distances and test the inverse-square relationship.</p><a class="open-experiment" href="experiments/inverse-square-radiation/">Open simulation ↗</a></div>
         </article>
         <article class="experiment-card" data-domain="nuclear-physics" data-search="radioactive decay nuclear physics half life exponential">
           <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M12 12v63h99"/><path d="M16 18C35 25 39 48 56 57S87 69 108 71"/><path d="M16 18C38 18 49 52 65 61S94 70 108 71" opacity=".35" stroke-dasharray="3 4"/><path d="M12 30h99M12 50h99" opacity=".18" stroke-dasharray="2 5"/></svg></div>
@@ -389,7 +393,8 @@ const domainLabels = {
   "electricity-magnetism": "Electricity & Magnetism",
   "optics": "Optics & Photonics",
   "electronics": "Electronics",
-  "nuclear-physics": "Nuclear & Radiation Physics",
+  "nuclear-physics": "Nuclear Physics",
+  "radiation-physics": "Radiation Physics",
   "materials-physics": "Materials Physics",
   "space-science": "Space Science"
 };
