@@ -40,61 +40,39 @@ footer{background:#071322;color:#9bb0bf;text-align:center;padding:22px;font-size
 <div class="stack">
 <section class="panel"><div class="panelhead"><strong>Anderson Bridge · AC network</strong><span>CANONICAL SIX-ARM TOPOLOGY</span></div>
 <div class="circuit-wrap">
-<svg class="circuit" viewBox="0 0 760 560" role="img" aria-label="Conventional Anderson bridge: diamond A-B-C-D; unknown coil Lx and series resistance Rx in A-B; R3 in B-C; R4 in C-D; R2 in D-A; central galvanometer B-E; standard capacitor E-C; variable resistor r E-D; AC source across A-C.">
-<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#dce8ed" stroke-width=".7"/></pattern></defs>
-<rect width="760" height="560" fill="url(#grid)"/>
-<!-- Main diamond nodes -->
-<path class="wire" d="M110 270L380 75 M380 75L650 270 M650 270L380 465 M380 465L110 270"/>
-<!-- Upper-left arm A-B: unknown coil Lx and series resistance Rx -->
-<path class="wire" d="M110 270L160 234"/>
-<g transform="translate(215 194) rotate(-36)">
- <path class="wire" d="M-62 0H-46c0-15 18-15 18 0s18 15 18 0 18-15 18 0 18 15 18 0H38l10-11 14 22 14-22 14 22 10-11H62"/>
+<svg class="circuit" viewBox="0 0 760 560" role="img" aria-label="Anderson bridge with four diamond arms. Series unknown coil and resistance in A-B, resistor R3 in B-C, R4 in C-D, R2 in D-A; galvanometer B-E, capacitor E-C, variable resistor r E-D, AC source A-C. All component symbols interrupt the connecting wires.">
+<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#dce8ed" stroke-width=".7"/></pattern></defs><rect width="760" height="560" fill="url(#grid)"/>
+<!-- Diamond arms with deliberate gaps for component symbols -->
+<path class="wire" d="M110 270L187 214 M303 130L380 75 M380 75L457 130 M573 214L650 270 M650 270L573 326 M457 410L380 465 M380 465L303 410 M187 326L110 270"/>
+<!-- Unknown coil Lx and series resistance R1 in A-B -->
+<g transform="translate(245 172) rotate(-35.8)">
+ <path class="wire" d="M-72 0H-58c0-14 17-14 17 0s17 14 17 0 17-14 17 0 17 14 17 0H38l9-10 13 20 13-20 13 20 9-10H72"/>
 </g>
-<path class="wire" d="M269 155L380 75"/>
-<!-- Upper-right arm B-C: R3 -->
-<g transform="translate(520 170) rotate(36)">
- <path class="wire" d="M-67 0H-48l9-11 14 22 14-22 14 22 14-22 14 22 9-11H67"/>
+<!-- R3 in B-C -->
+<g transform="translate(515 172) rotate(35.8)">
+ <path class="wire" d="M-58 0H-45l9-10 13 20 13-20 13 20 13-20 13 20 9-10H58"/>
 </g>
-<!-- Lower-left arm A-D: R2 -->
-<g transform="translate(220 350) rotate(36)">
- <path class="wire" d="M-65 0H-48l9-11 14 22 14-22 14 22 14-22 14 22 9-11H65"/>
+<!-- R2 in A-D -->
+<g transform="translate(245 368) rotate(35.8)">
+ <path class="wire" d="M-58 0H-45l9-10 13 20 13-20 13 20 13-20 13 20 9-10H58"/>
 </g>
-<!-- Lower-right arm D-C: R4 -->
-<g transform="translate(520 350) rotate(-36)">
- <path class="wire" d="M-65 0H-48l9-11 14 22 14-22 14 22 14-22 14 22 9-11H65"/>
+<!-- R4 in D-C -->
+<g transform="translate(515 368) rotate(-35.8)">
+ <path class="wire" d="M-58 0H-45l9-10 13 20 13-20 13 20 13-20 13 20 9-10H58"/>
 </g>
-<!-- Central galvanometer branch B-E -->
-<path class="wire" d="M380 75V166"/>
-<circle class="detector" cx="380" cy="218" r="34"/>
-<path d="M380 218L380 188" class="detector-needle" id="needle"/>
-<path class="wire" d="M380 252V270"/>
-<!-- E-C horizontal capacitor branch -->
-<path class="wire" d="M380 270H510"/>
-<path d="M510 246V294 M526 246V294" stroke="#087f8d" stroke-width="4" stroke-linecap="round"/>
-<path class="wire" d="M526 270H650"/>
-<!-- E-D vertical variable resistor branch -->
-<path class="wire" d="M380 270V335"/>
-<path class="wire" d="M380 335l-12 10 24 14-24 14 24 14-12 10V465"/>
-<!-- AC source external loop A-C -->
-<path class="wire" d="M110 270V510H650V270"/>
-<circle class="part" cx="380" cy="510" r="25"/>
-<path d="M364 510c5-11 11-11 16 0s11 11 16 0" fill="none" stroke="#087f8d" stroke-width="2"/>
-<!-- Junction nodes -->
+<!-- Galvanometer B-E -->
+<path class="wire" d="M380 75V166"/><circle class="detector" cx="380" cy="218" r="34"/><path d="M380 218L380 188" class="detector-needle" id="needle"/><path class="wire" d="M380 252V270"/>
+<!-- Capacitor E-C -->
+<path class="wire" d="M380 270H510"/><path d="M510 246V294 M526 246V294" stroke="#087f8d" stroke-width="4" stroke-linecap="round"/><path class="wire" d="M526 270H650"/>
+<!-- Variable resistor E-D -->
+<path class="wire" d="M380 270V335"/><path class="wire" d="M380 335l-12 10 24 14-24 14 24 14-12 10V465"/>
+<!-- External AC source -->
+<path class="wire" d="M110 270V510H650V270"/><circle class="part" cx="380" cy="510" r="25"/><path d="M364 510c5-11 11-11 16 0s11 11 16 0" fill="none" stroke="#087f8d" stroke-width="2"/>
+<!-- Nodes -->
 <circle class="node" cx="110" cy="270" r="5"/><circle class="node" cx="380" cy="75" r="5"/><circle class="node" cx="650" cy="270" r="5"/><circle class="node" cx="380" cy="465" r="5"/><circle class="node" cx="380" cy="270" r="5"/>
 <g class="parttext"><text x="87" y="263">A</text><text x="371" y="52">B</text><text x="666" y="275">C</text><text x="371" y="490">D</text><text x="397" y="278">E</text></g>
-<g class="smalltext">
- <text x="155" y="160">Lₓ, Rₓ</text><text x="210" y="207">r₁</text>
- <text x="535" y="145">R₃</text><text x="205" y="405">R₂</text><text x="535" y="405">R₄</text>
- <text x="399" y="380">r</text><text x="560" y="250">C</text>
- <text x="430" y="208">GALVANOMETER</text><text x="430" y="222">B–E diagonal</text>
- <text x="380" y="550" text-anchor="middle">AC SOURCE</text><text x="18" y="24">PSC // AC BRIDGE LAB</text>
-</g>
-<g class="svgvalue">
- <text id="svgR2" x="165" y="380">R₂ = 120 Ω</text>
- <text id="svgr" x="400" y="420">r = 53.6 Ω</text>
- <text id="svgC" x="565" y="235">C = 1.0 µF</text>
- <text id="svgf" x="730" y="545" text-anchor="end">f = 1 kHz</text>
-</g>
+<g class="smalltext"><text x="155" y="160">Lₓ, Rₓ</text><text x="235" y="210">R₁</text><text x="535" y="145">R₃</text><text x="205" y="405">R₂</text><text x="535" y="405">R₄</text><text x="399" y="380">r</text><text x="560" y="250">C</text><text x="430" y="208">GALVANOMETER</text><text x="430" y="222">B–E diagonal</text><text x="380" y="550" text-anchor="middle">AC SOURCE</text><text x="18" y="24">PSC // AC BRIDGE LAB</text></g>
+<g class="svgvalue"><text id="svgR2" x="165" y="380">R₂ = 120 Ω</text><text id="svgr" x="400" y="420">r = 53.6 Ω</text><text id="svgC" x="565" y="235">C = 1.0 µF</text><text id="svgf" x="730" y="545" text-anchor="end">f = 1 kHz</text></g>
 </svg>
 </div><div class="circuit-caption">Schematic uses the Anderson arrangement: source A–C; detector B–E; unknown series RL arm A–B; resistive arms R₂ (A–D), R₃ (B–C), R₄ (D–C); auxiliary resistor r (D–E); standard capacitor C (E–C). The diagram follows the conventional Anderson bridge layout shown in the reference: a diamond with the unknown coil in A–B, R₃ in B–C, R₄ in C–D and R₂ in D–A; the galvanometer is central on B–E, the standard capacitor is on E–C, the variable resistor r is on E–D, and the AC source is in the outer A–C loop.</div>
 <div class="readouts">
@@ -121,7 +99,7 @@ footer{background:#071322;color:#9bb0bf;text-align:center;padding:22px;font-size
 <div class="metric"><small>Reference inductance</small><strong id="referenceL">180.0 mH</strong><em>hidden model parameter, shown for comparison</em></div>
 <div class="metric" style="margin-top:9px"><small>Inductance error</small><strong id="errorL">—</strong><em>relative to reference coil</em></div>
 <div class="metric" style="margin-top:9px"><small>Reference coil resistance</small><strong id="referenceR">120 Ω</strong><em>model input</em></div>
-<div class="metric" style="margin-top:9px"><small>Resistance error</small><strong id="errorR">—</strong><em>relative to reference coil</em></div>
+<div class="metric" style="margin-top:9px"><small>Resistance error</small><strong id="errorR">—</strong><em>relative to reference coil</em></div><div class="control" style="margin-top:16px"><div class="controltop"><label for="tolerance">Standard component uncertainty</label><output class="val" id="toleranceOut">1.0%</output></div><input id="tolerance" type="range" min="0" max="5" step=".1" value="1"><div class="limits"><span>0%</span><span>5%</span></div><p class="help">Assumed independent relative standard uncertainty for R₂, R₃, R₄, r and C. Coil reference values are treated as exact.</p></div><div class="metric"><small>Uncertainty in calculated Lₓ</small><strong id="uncertaintyL">—</strong><em>combined standard uncertainty (k = 1)</em></div><div class="metric" style="margin-top:9px"><small>Uncertainty in calculated Rₓ</small><strong id="uncertaintyR">—</strong><em>combined standard uncertainty (k = 1)</em></div>
 </div></section>
 </aside>
 </div>
@@ -161,6 +139,7 @@ const A=[[add(Yx,Y3),[0,0],[0,0]],
 const rhs=[mul(Yx,[p.V,0]),mul(Y2,[p.V,0]),[0,0]];
 const [B,D,E]=solve(A,rhs);return{B,D,E,det:sub(B,E),w};}
 function theoretical(p){const Rx=p.R2*p.R3/p.R4;const L=p.C*(p.R3/p.R4)*(p.R2*p.R4+p.r*(p.R2+p.R4));return{Rx,L};}
+function uncertainty(p,rel){if(rel===0)return{uL:0,uR:0};const keys=["R2","R3","R4","r","C"],sumL=0,sumR=0;let vL=0,vR=0;for(const key of keys){const x=p[key],h=Math.max(Math.abs(x)*1e-5,1e-12),lo={...p,[key]:Math.max(x-h,1e-15)},hi={...p,[key]:x+h},a=theoretical(lo),b=theoretical(hi),dL=(b.L-a.L)/(hi[key]-lo[key]),dR=(b.Rx-a.Rx)/(hi[key]-lo[key]);vL+=(dL*x*rel)**2;vR+=(dR*x*rel)**2;}return{uL:Math.sqrt(vL),uR:Math.sqrt(vR)};}
 function calc(p){const net=network(p),t=theoretical(p),d=mag(net.det),phase=Math.atan2(net.det[1],net.det[0])*180/Math.PI;return{...net,...t,detector:d,phase};}
 function fmtL(v){return v>=1?fmt(v,4)+" H":fmt(v*1000,2)+" mH";}
 function update(){const p=params(),c=calc(p),errL=Math.abs(c.L-p.L)/p.L*100,errR=Math.abs(c.Rx-p.Rx)/p.Rx*100,balanced=c.det<0.001;
@@ -168,14 +147,14 @@ $("coilLOut").textContent=fmt(p.L*1000,0)+" mH";$("coilROut").textContent=fmt(p.
 $("svgR2").textContent="R₂ = "+fmt(p.R2,0)+" Ω";$("svgr").textContent="r = "+fmt(p.r,0)+" Ω";$("svgC").textContent="C = "+fmt(p.C*1e6,1)+" µF";$("svgf").textContent="f = "+fmt(p.f,0)+" Hz";
 $("detectorV").textContent=fmt(c.detector*1000,4);$("balanceRead").textContent=balanced?"Near null":"Unbalanced";$("balanceRead").style.color=balanced?"#087f70":"#b8750d";$("inductanceRead").textContent=fmtL(c.L);$("coilResistanceRead").textContent=fmt(c.Rx,2)+" Ω";
 $("detectorMagnitude").textContent=fmt(c.detector*1000,4)+" mV";$("detectorPhase").textContent=fmt(c.phase,1)+"°";$("meterFill").style.width=Math.min(100,c.detector/p.V*100*5)+"%";
-$("referenceL").textContent=fmt(p.L*1000,1)+" mH";$("referenceR").textContent=fmt(p.Rx,0)+" Ω";$("errorL").textContent=fmt(errL,3)+"%";$("errorR").textContent=fmt(errR,3)+"%";
+$("referenceL").textContent=fmt(p.L*1000,1)+" mH";$("referenceR").textContent=fmt(p.Rx,0)+" Ω";$("errorL").textContent=fmt(errL,3)+"%";$("errorR").textContent=fmt(errR,3)+"%";const rel=get("tolerance")/100,u=uncertainty(p,rel);$("toleranceOut").textContent=fmt(rel*100,1)+"%";$("uncertaintyL").textContent="± "+fmt(u.uL*1000,3)+" mH";$("uncertaintyR").textContent="± "+fmt(u.uR,3)+" Ω";
 $("balanceStatus").className="balance-status "+(balanced?"good":c.detector/p.V<.01?"warn":"");$("balanceStatus").textContent=balanced?"Bridge is at null within the 1 mV RMS criterion. The detector terminals are at nearly equal potential.":c.detector/p.V<.01?"Close to balance. Fine-tune R₂ and r alternately to reduce the remaining AC detector voltage.":"Bridge is unbalanced. Adjust R₂ to correct the resistive component and r to correct the inductive component.";
 const signedInPhase=c.det[0],meterAngle=Math.max(-58,Math.min(58,(signedInPhase/(p.V*.04))*58));$("needle").setAttribute("transform","rotate("+meterAngle.toFixed(2)+" 380 218)");
 drawChart(p);return c;}
 function drawChart(p){const cv=$("balanceChart"),ctx=cv.getContext("2d"),w=Math.max(280,cv.clientWidth),h=245,dpr=window.devicePixelRatio||1;cv.width=w*dpr;cv.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);const L=48,R=14,T=15,B=37,pw=w-L-R,ph=h-T-B,rmax=1000,vals=[];for(let i=0;i<=160;i++){const r=rmax*i/160;vals.push({r,d:calc({...p,r}).detector*1000});}const ymax=Math.max(1,...vals.map(v=>v.d))*1.08,x=v=>L+v/rmax*pw,y=v=>T+ph-v/ymax*ph;ctx.font="10px Inter";ctx.fillStyle="#718696";ctx.strokeStyle="#e3ebf0";for(let i=0;i<=4;i++){const xx=L+pw*i/4;ctx.beginPath();ctx.moveTo(xx,T);ctx.lineTo(xx,T+ph);ctx.stroke();ctx.textAlign="center";ctx.fillText(fmt(rmax*i/4,0),xx,T+ph+15);const yy=T+ph-ph*i/4;ctx.beginPath();ctx.moveTo(L,yy);ctx.lineTo(w-R,yy);ctx.stroke();ctx.textAlign="right";ctx.fillText(fmt(ymax*i/4,2),L-6,yy+3);}ctx.strokeStyle="#607b8e";ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,T+ph);ctx.lineTo(w-R,T+ph);ctx.stroke();ctx.strokeStyle="#00aebd";ctx.lineWidth=2.4;ctx.beginPath();vals.forEach((v,i)=>i?ctx.lineTo(x(v.r),y(v.d)):ctx.moveTo(x(v.r),y(v.d)));ctx.stroke();ctx.strokeStyle="#e99a19";ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(x(p.r),T);ctx.lineTo(x(p.r),T+ph);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle="#536d80";ctx.textAlign="center";ctx.fillText("Auxiliary resistance r (Ω)",L+pw/2,h-3);ctx.save();ctx.translate(11,T+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText("Detector voltage (mV)",0,0);ctx.restore();$("chartNote").textContent="At the selected R₂ = "+fmt(p.R2,0)+" Ω, detector response is plotted against r. The minimum is the inductive-balance setting; a simultaneous null also requires the correct R₂.";}
 function render(){ $("count").textContent=readings.length+" READING"+(readings.length===1?"":"S");$("csv").disabled=$("clear").disabled=!readings.length;$("rows").innerHTML=readings.length?readings.map((d,i)=>"<tr><td>"+(i+1)+"</td><td>"+fmt(d.R2,1)+"</td><td>"+fmt(d.r,1)+"</td><td>"+fmt(d.detector*1000,4)+"</td><td>"+fmt(d.L*1000,3)+"</td><td>"+fmt(d.Rx,2)+"</td><td>"+fmt(d.errL,3)+"</td></tr>").join(""):'<tr><td class="empty" colspan="7">No observations recorded yet.</td></tr>';}
 function autoBalance(){const p=params(),R2=p.Rx*p.R4/p.R3,r=(p.L*p.R4/(p.C*p.R3)-R2*p.R4)/(R2+p.R4);$("R2").value=Math.max(20,Math.min(500,R2));$("r").value=Math.max(0,Math.min(1000,r));update();}
-["coilL","coilR","sourceV","frequency","capacitance","R2","r"].forEach(id=>$(id).addEventListener("input",update));
+["coilL","coilR","sourceV","frequency","capacitance","R2","r","tolerance"].forEach(id=>$(id).addEventListener("input",update));
 $("autoBalance").addEventListener("click",autoBalance);
 $("reset").addEventListener("click",()=>{Object.entries({coilL:180,coilR:120,sourceV:10,frequency:1000,capacitance:1,R2:120,r:53.6}).forEach(([id,v])=>$(id).value=v);update();});
 $("record").addEventListener("click",()=>{const p=params(),c=calc(p);readings.push({...c,R2:p.R2,r:p.r,Lref:p.L,Rref:p.Rx,errL:Math.abs(c.L-p.L)/p.L*100});render();});
