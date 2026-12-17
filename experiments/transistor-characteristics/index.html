@@ -21,7 +21,7 @@
 <path d="M85 100V215M85 265V385H820V100"/>
 <path d="M63 215H107M73 265H97" stroke="#fff" stroke-width="3"/>
 <!-- Collector supply to RC, collector ammeter and collector terminal -->
-<path d="M820 100H735M645 100H600M560 100V155L530 175"/>
+<path d="M820 100H735M645 100H600M560 100V155L530 155"/>
 <path d="M735 100l-9-11-13 22-13-22-13 22-13-22-16 11"/>
 <circle cx="580" cy="100" r="20" stroke="#fff"/>
 <!-- Collector supply battery, positive at top -->
@@ -49,8 +49,8 @@
 <text x="820" y="45" text-anchor="middle">COLLECTOR SUPPLY</text><text x="860" y="244" text-anchor="start">+ VCC −</text>
 <text x="690" y="72" text-anchor="middle">RC · 1 kΩ</text><text x="580" y="106" text-anchor="middle" fill="#0b1628" font-weight="700">A</text><text x="580" y="137" text-anchor="middle">IC</text>
 <text x="420" y="165" text-anchor="middle">B</text><text x="542" y="157">C</text><text x="542" y="325">E</text>
-<text x="300" y="296" text-anchor="middle" fill="#0b1628" font-weight="700">V</text><text x="300" y="332" text-anchor="middle" fill="#f6b94a">VBE</text>
-<text x="700" y="266" text-anchor="middle" fill="#0b1628" font-weight="700">V</text><text x="733" y="266" fill="#f6b94a">VCE</text>
+<text x="300" y="296" text-anchor="middle" fill="#0b1628" font-weight="700">V</text><text x="300" y="332" text-anchor="middle" fill="#f6b94a">VBE</text><text x="300" y="352" text-anchor="middle" id="meterVBE" fill="#f6b94a" font-weight="700">0.000 V</text>
+<text x="700" y="266" text-anchor="middle" fill="#0b1628" font-weight="700">V</text><text x="733" y="266" fill="#f6b94a">VCE</text><text x="733" y="286" id="meterVCE" fill="#f6b94a" font-weight="700">0.00 V</text>
 <text x="450" y="28" text-anchor="middle" id="diagramMode">COMMON-EMITTER · NPN BJT</text>
 <text x="450" y="455" text-anchor="middle">COMMON EMITTER RETURN · 0 V</text>
 </g></svg></div>
@@ -86,7 +86,7 @@ function icAt(ib,vce,T){if(ib<=0||vce<=0)return 0;const beta=betaAt(T),vA=85,act
 function region(ib,vce){if(ib<.2e-6||vce<.015)return "Cutoff";if(vce<.22)return "Saturation";return "Active";}
 function state(){const a=p(),ib=mode==="input"?ibFromVbe(a.vbe,a.T):a.ib,ic=on?icAt(ib,a.vce,a.T):0,reg=on?region(ib,a.vce):"Bias off",beta=ib>0?ic/ib:null;
 $("vbeVal").textContent=fmt(a.vbe,3)+" V";$("ibVal").textContent=fmt(a.ib*1e6,0)+" µA";$("vceVal").textContent=fmt(a.vce,1)+" V";$("tempVal").textContent=a.T+" K";
-$("ibRead").textContent=on?fmt(ib*1e6,2)+" µA":"0.0 µA";$("icRead").textContent=fmt(ic*1e3,3)+" mA";$("vceRead").textContent=fmt(a.vce,2)+" V";$("betaRead").textContent=beta===null?"—":fmt(beta,1);$("regionRead").textContent=reg;
+$("ibRead").textContent=on?fmt(ib*1e6,2)+" µA":"0.0 µA";$("meterVBE").textContent=on?fmt(mode==="input"?a.vbe:Math.max(0,1.65*vt(a.T)*Math.log1p(ib/2e-12)),3)+" V":"0.000 V";$("meterVCE").textContent=on?fmt(a.vce,2)+" V":"0.00 V";$("icRead").textContent=fmt(ic*1e3,3)+" mA";$("vceRead").textContent=fmt(a.vce,2)+" V";$("betaRead").textContent=beta===null?"—":fmt(beta,1);$("regionRead").textContent=reg;
 $("state").textContent=on?"BIAS ON":"BIAS OFF";$("bias").textContent=on?"Switch bias OFF":"Switch bias ON";$("record").disabled=!on;
 draw();return {a,ib,ic,beta};}
 function curveData(){const a=p(),arr=[];if(mode==="input"){for(let j=0;j<=160;j++){const v=.45+j*.4/160,ib=ibFromVbe(v,a.T)*1e6;arr.push({x:v,y:ib});}}else{const base=a.ib;for(let j=0;j<=120;j++){const v=j*.1,ic=icAt(base,v,a.T)*1e3;arr.push({x:v,y:ic});}}return arr;}
