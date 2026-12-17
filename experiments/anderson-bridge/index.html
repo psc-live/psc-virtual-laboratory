@@ -40,39 +40,47 @@ footer{background:#071322;color:#9bb0bf;text-align:center;padding:22px;font-size
 <div class="stack">
 <section class="panel"><div class="panelhead"><strong>Anderson Bridge · AC network</strong><span>CANONICAL SIX-ARM TOPOLOGY</span></div>
 <div class="circuit-wrap">
-<svg class="circuit" viewBox="0 0 760 560" role="img" aria-label="Anderson bridge with nodes A top left, B top right, C bottom right, D bottom left. Unknown series RL arm A-B, R3 arm B-C, R4 arm D-C, R2 arm A-D. Auxiliary series branch D-r-E-C with standard capacitor. Null detector connects B-E. AC source connects A-C on a separate external branch.">
-<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#dce8ed" stroke-width=".7"/></pattern></defs><rect width="760" height="560" fill="url(#grid)"/>
-<!-- Main bridge rectangle: four arms A-B-C-D-A -->
-<path class="wire" d="M130 120H630V350H130Z"/>
-<!-- Unknown series RL arm A-B -->
-<path class="wire" d="M130 120H195 M195 120c0-16 20-16 20 0s20 16 20 0 20-16 20 0 20 16 20 0H315 M315 120H630"/>
-<!-- R3 arm B-C -->
-<path class="wire" d="M630 120V165 M630 165l-10 8 20 12-20 12 20 12-20 12 10 8V350"/>
-<!-- R4 arm D-C (direct bridge arm) -->
-<path class="wire" d="M130 350H310l10-10 14 20 14-20 14 20 14-20 10 10H630"/>
-<!-- R2 arm A-D -->
-<path class="wire" d="M130 120V185 M130 185l-10 8 20 12-20 12 20 12-20 12 10 8V350"/>
-<!-- Auxiliary branch D-r-E-C, parallel to R4; capacitor is in series after E -->
-<path class="wire" d="M130 350V455H230 M230 455l10-10 14 20 14-20 14 20 14-20 10 10H390H575V455"/>
-<path class="wire" d="M575 455V430 M575 385V350"/>
-<path d="M558 430H592 M558 414H592" stroke="#087f8d" stroke-width="4" stroke-linecap="round"/>
-<!-- Detector B-E, routed outside the bridge on the right -->
-<path class="wire" d="M630 120H730V455H390"/>
-<circle class="detector" cx="730" cy="260" r="25"/><path d="M730 260l11-11" class="detector-needle" id="needle"/>
-<!-- AC source A-C, separate external path below the auxiliary branch -->
-<path class="wire" d="M130 120H55V515H690V350H630"/>
-<circle class="part" cx="380" cy="515" r="25"/><path d="M364 515c5-12 11-12 16 0s11 12 16 0" fill="none" stroke="#087f8d" stroke-width="2"/>
-<!-- Node markers -->
-<circle class="node" cx="130" cy="120" r="5"/><circle class="node" cx="630" cy="120" r="5"/><circle class="node" cx="630" cy="350" r="5"/><circle class="node" cx="130" cy="350" r="5"/><circle class="node" cx="390" cy="455" r="5"/>
-<g class="parttext"><text x="108" y="105">A</text><text x="640" y="105">B</text><text x="646" y="355">C</text><text x="108" y="374">D</text><text x="382" y="480">E</text></g>
+<svg class="circuit" viewBox="0 0 760 500" role="img" aria-label="Anderson bridge with main diamond A-B-C-D. Unknown series RL arm A-B, R3 arm B-C, R4 arm D-C, R2 arm A-D. Auxiliary resistor r connects D to E and standard capacitor C connects E to C. A galvanometer is placed directly in the B-E bridge diagonal. AC source connects A-C.">
+<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#dce8ed" stroke-width=".7"/></pattern></defs>
+<rect width="760" height="500" fill="url(#grid)"/>
+<!-- Main bridge diamond -->
+<path class="wire" d="M105 245H150 M265 150L380 75 M380 75L500 145 M615 205L655 245 M655 245L380 435 M380 435L105 245"/>
+<!-- Unknown coil + resistance in arm A-B -->
+<path class="wire" d="M150 245L175 230 M175 230c-8-13 8-24 16-11s24 2 16-11 8-24 16-11 24 2 16-11L265 150"/>
+<!-- R3 on arm B-C -->
+<path class="wire" d="M500 145L520 157l-8 12 22 8-8 12 22 8-8 12 22 8-8 12 19 6"/>
+<!-- R2 on arm A-D -->
+<path class="wire" d="M105 245L165 282l-10 10 22 4-10 11 22 4-10 11 22 4-10 11 74 46"/>
+<!-- R4 on arm D-C -->
+<path class="wire" d="M380 435L430 400l-8-12 22-8-8-12 22-8-8-12 22-8-8-12 74-43L655 245"/>
+<!-- Auxiliary branch D-r-E-C, separate from R4 -->
+<path class="wire" d="M380 435V365H440"/>
+<path class="wire" d="M440 365l9-11 13 22 13-22 13 22 9-11H545"/>
+<path class="wire" d="M545 365V300"/>
+<path d="M529 284H561 M529 300H561" stroke="#087f8d" stroke-width="4" stroke-linecap="round"/>
+<path class="wire" d="M545 284V270L655 245"/>
+<!-- Galvanometer directly in B-E diagonal, central open region -->
+<path class="wire" d="M380 75V130L450 200"/>
+<circle class="detector" cx="470" cy="220" r="25"/>
+<path d="M470 220l11-12" class="detector-needle" id="needle"/>
+<path class="wire" d="M488 238L545 300"/>
+<!-- AC source between A and C on external lower path -->
+<path class="wire" d="M105 245V465H655V245"/>
+<circle class="part" cx="380" cy="465" r="24"/>
+<path d="M364 465c5-11 11-11 16 0s11 11 16 0" fill="none" stroke="#087f8d" stroke-width="2"/>
+<!-- Junctions -->
+<circle class="node" cx="105" cy="245" r="5"/><circle class="node" cx="380" cy="75" r="5"/><circle class="node" cx="655" cy="245" r="5"/><circle class="node" cx="380" cy="435" r="5"/><circle class="node" cx="545" cy="300" r="5"/>
+<g class="parttext"><text x="82" y="238">A</text><text x="370" y="55">B</text><text x="668" y="250">C</text><text x="367" y="458">D</text><text x="555" y="307">E</text></g>
 <g class="smalltext">
-<text x="220" y="92">Unknown coil Lₓ + Rₓ</text><text x="675" y="180">R₃</text><text x="150" y="235">R₂</text><text x="370" y="385">R₄</text>
-<text x="255" y="440">r</text><text x="595" y="410">C</text><text x="730" y="305" text-anchor="middle">NULL</text>
-<text x="380" y="550" text-anchor="middle">AC SOURCE</text><text x="18" y="24">PSC // AC BRIDGE LAB</text>
+<text x="160" y="175">Unknown coil</text><text x="160" y="190">Lₓ + Rₓ</text>
+<text x="555" y="150">R₃</text><text x="130" y="330">R₂</text><text x="485" y="420">R₄</text>
+<text x="450" y="345">r</text><text x="568" y="290">C</text>
+<text x="505" y="195">GALVANOMETER</text><text x="505" y="208">(B–E diagonal)</text>
+<text x="380" y="495" text-anchor="middle">AC SOURCE</text><text x="18" y="24">PSC // AC BRIDGE LAB</text>
 </g>
-<g class="svgvalue"><text id="svgR2" x="145" y="270">R₂ = 120 Ω</text><text id="svgr" x="250" y="490">r = 53.6 Ω</text><text id="svgC" x="600" y="445">C = 1.0 µF</text><text id="svgf" x="730" y="535" text-anchor="end">f = 1 kHz</text></g>
+<g class="svgvalue"><text id="svgR2" x="135" y="355">R₂ = 120 Ω</text><text id="svgr" x="438" y="390">r = 53.6 Ω</text><text id="svgC" x="575" y="330">C = 1.0 µF</text><text id="svgf" x="730" y="475" text-anchor="end">f = 1 kHz</text></g>
 </svg>
-</div><div class="circuit-caption">Schematic uses the Anderson arrangement: source A–C; detector B–E; unknown series RL arm A–B; resistive arms R₂ (A–D), R₃ (B–C), R₄ (D–C); auxiliary resistor r (D–E); standard capacitor C (E–C). The R₄ arm and the auxiliary r–C series branch are separate parallel paths between D and C. The null detector connects B to E; the AC source connects A to C.</div>
+</div><div class="circuit-caption">Schematic uses the Anderson arrangement: source A–C; detector B–E; unknown series RL arm A–B; resistive arms R₂ (A–D), R₃ (B–C), R₄ (D–C); auxiliary resistor r (D–E); standard capacitor C (E–C). The galvanometer is connected directly between B and E inside the bridge. The auxiliary r–C series branch runs from D through r to E, then through C to C-node; this branch is in parallel with R₄ between D and C. The AC source is connected across A and C.</div>
 <div class="readouts">
 <div class="metric"><small>Detector voltage</small><strong id="detectorV">—</strong><em>|Vᴮ − Vᴱ| · mV</em></div><div class="metric"><small>Balance state</small><strong id="balanceRead">Unbalanced</strong><em>null detector</em></div><div class="metric"><small>Calculated Lₓ</small><strong id="inductanceRead">—</strong><em>from balance settings</em></div><div class="metric"><small>Calculated Rₓ</small><strong id="coilResistanceRead">—</strong><em>effective series resistance</em></div>
 </div></section>
