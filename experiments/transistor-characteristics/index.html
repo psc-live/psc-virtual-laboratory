@@ -11,38 +11,47 @@
 <main class="wrap"><section class="intro"><div class="eyebrow">Semiconductor Devices · Experiment 020 · Level 03</div><h1>Semiconductor Transistor Characteristics</h1><p>Investigate the input and output characteristics of an NPN bipolar junction transistor in the common-emitter (CE) configuration. Explore base control, collector response, current gain and the cutoff, active and saturation operating regions.</p></section>
 <div class="grid">
 <section class="panel"><div class="head"><strong>Common-emitter circuit and live response</strong><span class="meta" id="state">BIAS OFF</span></div><div class="body">
-<div class="stage"><svg viewBox="0 0 760 360" role="img" aria-label="Common-emitter NPN transistor test circuit with separate base and collector supplies, base resistor RB, collector load resistor RC, base and collector ammeters, emitter common and voltage measurement points">
+<div class="stage"><svg viewBox="0 0 820 390" role="img" aria-label="Practical NPN common-emitter characteristic test circuit with base supply VBB, base resistor RB, base ammeter, collector supply VCC, collector resistor RC, collector ammeter, emitter common ground and voltmeter connections for VBE and VCE">
 <g stroke="#8debf0" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
-<!-- Base circuit: VBB, RB, base ammeter and base terminal -->
-<path d="M70 95H135M215 95H285V175H350M70 95V175"/>
-<path d="M135 95l8-10 12 20 12-20 12 20 12-20 12 20 12-10"/>
-<!-- Collector circuit: VCC, RC, collector ammeter and collector terminal -->
-<path d="M690 95H635M555 95H505V120L455 150M690 95V175"/>
-<path d="M635 95l-8-10-12 20-12-20-12 20-12-20-12 10"/>
-<!-- NPN transistor: base bar, collector and emitter with outward arrow -->
-<path d="M350 135V225" stroke="#fff" stroke-width="4"/>
-<path d="M350 155L455 105M350 205L455 255" stroke="#fff" stroke-width="4"/>
-<path d="M425 240L455 255L441 225" stroke="#fff" stroke-width="2.5"/>
-<!-- Common return rail -->
-<path d="M70 175V315H690V175M455 255V315"/>
-<!-- supply symbols -->
-<path d="M54 125H86M60 137H80M674 125H706M680 137H700" stroke="#fff" stroke-width="2.5"/>
-<!-- meters -->
-<circle cx="285" cy="175" r="20" stroke="#fff"/><circle cx="505" cy="120" r="20" stroke="#fff"/>
-<!-- voltage probes: VBE across base/emitter, VCE across collector/emitter -->
-<path d="M320 175V260H350M535 120V275H455" stroke="#e99a19" stroke-width="2" stroke-dasharray="5 5"/>
-<circle cx="350" cy="175" r="4" fill="#fff"/><circle cx="455" cy="105" r="4" fill="#fff"/><circle cx="455" cy="255" r="4" fill="#fff"/>
-<!-- common reference / ground -->
-<path d="M380 315V328M360 328H400M366 336H394M373 344H387" stroke="#fff" stroke-width="2.5"/>
+<!-- base supply positive path, RB, base ammeter and base terminal -->
+<path d="M95 185V75H145M225 75H285M325 75V175H355"/>
+<path d="M145 75l8-11 12 22 12-22 12 22 12-22 12 22 12-11"/>
+<!-- collector supply positive path, RC, collector ammeter and collector terminal -->
+<path d="M725 185V75H675M595 75H535M495 75V105L470 120"/>
+<path d="M675 75l-8-11-12 22-12-22-12 22-12-22-12 11"/>
+<!-- NPN transistor -->
+<path d="M355 145V235" stroke="#fff" stroke-width="4"/>
+<path d="M355 165L470 120M355 215L470 270" stroke="#fff" stroke-width="4"/>
+<path d="M437 254L470 270L454 237" stroke="#fff" stroke-width="2.5"/>
+<!-- emitter/common return rail and source negative returns -->
+<path d="M95 270V330H725V270M470 270V330"/>
+<!-- supply source symbols -->
+<circle cx="95" cy="225" r="40" stroke="#fff" stroke-width="2.5"/>
+<circle cx="725" cy="225" r="40" stroke="#fff" stroke-width="2.5"/>
+<path d="M95 210V225M87 217.5H103M87 239H103M725 210V225M717 217.5H733M717 239H733" stroke="#fff" stroke-width="2"/>
+<!-- series ammeters -->
+<circle cx="285" cy="75" r="20" stroke="#fff"/><circle cx="535" cy="75" r="20" stroke="#fff"/>
+<!-- voltmeter symbols and parallel sense connections -->
+<path d="M355 175V290H290" stroke="#f6b94a" stroke-dasharray="5 5" stroke-width="2"/>
+<circle cx="265" cy="290" r="20" stroke="#f6b94a" stroke-width="2"/>
+<path d="M245 290H225V330" stroke="#f6b94a" stroke-dasharray="5 5" stroke-width="2"/>
+<path d="M470 120V290H575" stroke="#f6b94a" stroke-dasharray="5 5" stroke-width="2"/>
+<circle cx="600" cy="290" r="20" stroke="#f6b94a" stroke-width="2"/>
+<path d="M620 290H650V330" stroke="#f6b94a" stroke-dasharray="5 5" stroke-width="2"/>
+<!-- ground symbol -->
+<path d="M410 330V344M390 344H430M397 352H423M404 360H416" stroke="#fff" stroke-width="2.5"/>
 </g>
+<g fill="#fff"><circle cx="355" cy="175" r="4"/><circle cx="470" cy="120" r="4"/><circle cx="470" cy="270" r="4"/></g>
 <g class="caption">
-<text x="70" y="48" text-anchor="middle">BASE SUPPLY</text><text x="70" y="197" text-anchor="middle">VBB</text><text x="175" y="67" text-anchor="middle">RB</text>
-<text x="285" y="181" text-anchor="middle" fill="#0b1628" font-weight="700">A</text><text x="285" y="215" text-anchor="middle">IB</text>
-<text x="690" y="48" text-anchor="middle">COLLECTOR SUPPLY</text><text x="690" y="197" text-anchor="middle">VCC</text><text x="595" y="67" text-anchor="middle">RC</text>
-<text x="505" y="126" text-anchor="middle" fill="#0b1628" font-weight="700">A</text><text x="505" y="158" text-anchor="middle">IC</text>
-<text x="350" y="119" text-anchor="middle">B</text><text x="467" y="96">C</text><text x="467" y="274">E</text>
-<text x="320" y="279" text-anchor="end" fill="#f6b94a">VBE</text><text x="558" y="282" fill="#f6b94a">VCE</text>
-<text x="380" y="25" text-anchor="middle" id="diagramMode">COMMON-EMITTER · NPN BJT</text><text x="380" y="305" text-anchor="middle">COMMON RETURN / 0 V</text>
+<text x="95" y="25" text-anchor="middle">BASE BIAS SUPPLY</text><text x="95" y="232" text-anchor="middle" fill="#0b1628" font-weight="700">VBB</text><text x="95" y="282" text-anchor="middle">−</text>
+<text x="185" y="47" text-anchor="middle">RB · 47 kΩ</text><text x="285" y="81" text-anchor="middle" fill="#0b1628" font-weight="700">A</text><text x="285" y="112" text-anchor="middle">IB</text>
+<text x="725" y="25" text-anchor="middle">COLLECTOR SUPPLY</text><text x="725" y="232" text-anchor="middle" fill="#0b1628" font-weight="700">VCC</text><text x="725" y="282" text-anchor="middle">−</text>
+<text x="635" y="47" text-anchor="middle">RC · 1 kΩ</text><text x="535" y="81" text-anchor="middle" fill="#0b1628" font-weight="700">A</text><text x="535" y="112" text-anchor="middle">IC</text>
+<text x="355" y="130" text-anchor="middle">B</text><text x="480" y="113">C</text><text x="480" y="286">E</text>
+<text x="265" y="296" text-anchor="middle" fill="#0b1628" font-weight="700">V</text><text x="265" y="320" text-anchor="middle" fill="#f6b94a">VBE</text>
+<text x="600" y="296" text-anchor="middle" fill="#0b1628" font-weight="700">V</text><text x="600" y="320" text-anchor="middle" fill="#f6b94a">VCE</text>
+<text x="410" y="25" text-anchor="middle" id="diagramMode">COMMON-EMITTER · NPN BJT</text><text x="410" y="385" text-anchor="middle">COMMON EMITTER RETURN · 0 V</text>
+<text x="410" y="58" text-anchor="middle" id="vbbDiagram">VBB ≈ — V</text><text x="410" y="100" text-anchor="middle" id="vccDiagram">VCC ≈ — V</text>
 </g></svg></div>
 <div class="readouts"><div class="readout"><span>Base current, IB</span><b id="ibRead">0.0 µA</b></div><div class="readout"><span>Collector current, IC</span><b id="icRead">0.00 mA</b></div><div class="readout"><span>Collector voltage, VCE</span><b id="vceRead">0.00 V</b></div></div>
 <div class="metrics"><div class="metric"><span>Current gain, β = IC / IB</span><b id="betaRead">—</b></div><div class="metric"><span>Operating region</span><b id="regionRead">Cutoff</b></div></div>
@@ -76,7 +85,7 @@ function icAt(ib,vce,T){if(ib<=0||vce<=0)return 0;const beta=betaAt(T),vA=85,act
 function region(ib,vce){if(ib<.2e-6||vce<.015)return "Cutoff";if(vce<.22)return "Saturation";return "Active";}
 function state(){const a=p(),ib=mode==="input"?ibFromVbe(a.vbe,a.T):a.ib,ic=on?icAt(ib,a.vce,a.T):0,reg=on?region(ib,a.vce):"Bias off",beta=ib>0?ic/ib:null;
 $("vbeVal").textContent=fmt(a.vbe,3)+" V";$("ibVal").textContent=fmt(a.ib*1e6,0)+" µA";$("vceVal").textContent=fmt(a.vce,1)+" V";$("tempVal").textContent=a.T+" K";
-$("ibRead").textContent=on?fmt(ib*1e6,2)+" µA":"0.0 µA";$("icRead").textContent=fmt(ic*1e3,3)+" mA";$("vceRead").textContent=fmt(a.vce,2)+" V";$("betaRead").textContent=beta===null?"—":fmt(beta,1);$("regionRead").textContent=reg;
+$("ibRead").textContent=on?fmt(ib*1e6,2)+" µA":"0.0 µA";$("icRead").textContent=fmt(ic*1e3,3)+" mA";$("vceRead").textContent=fmt(a.vce,2)+" V";$("betaRead").textContent=beta===null?"—":fmt(beta,1);$("regionRead").textContent=reg;$("vbbDiagram").textContent="VBB ≈ "+fmt(a.vbe+ib*47000,2)+" V";$("vccDiagram").textContent="VCC ≈ "+fmt(a.vce+ic*1000,2)+" V";
 $("state").textContent=on?"BIAS ON":"BIAS OFF";$("bias").textContent=on?"Switch bias OFF":"Switch bias ON";$("record").disabled=!on;
 draw();return {a,ib,ic,beta};}
 function curveData(){const a=p(),arr=[];if(mode==="input"){for(let j=0;j<=160;j++){const v=.45+j*.4/160,ib=ibFromVbe(v,a.T)*1e6;arr.push({x:v,y:ib});}}else{const base=a.ib;for(let j=0;j<=120;j++){const v=j*.1,ic=icAt(base,v,a.T)*1e3;arr.push({x:v,y:ic});}}return arr;}
