@@ -43,15 +43,15 @@
 </g>
 <g fill="#fff"><circle cx="355" cy="175" r="4"/><circle cx="470" cy="120" r="4"/><circle cx="470" cy="270" r="4"/></g>
 <g class="caption">
-<text x="95" y="25" text-anchor="middle">BASE BIAS SUPPLY</text><text x="95" y="232" text-anchor="middle" fill="#0b1628" font-weight="700">VBB</text><text x="95" y="282" text-anchor="middle">−</text>
+<text x="95" y="25" text-anchor="middle">BASE BIAS SUPPLY</text><text x="43" y="232" text-anchor="end">VBB</text>
 <text x="185" y="47" text-anchor="middle">RB · 47 kΩ</text><text x="285" y="81" text-anchor="middle" fill="#0b1628" font-weight="700">A</text><text x="285" y="112" text-anchor="middle">IB</text>
-<text x="725" y="25" text-anchor="middle">COLLECTOR SUPPLY</text><text x="725" y="232" text-anchor="middle" fill="#0b1628" font-weight="700">VCC</text><text x="725" y="282" text-anchor="middle">−</text>
+<text x="725" y="25" text-anchor="middle">COLLECTOR SUPPLY</text><text x="777" y="232" text-anchor="start">VCC</text>
 <text x="635" y="47" text-anchor="middle">RC · 1 kΩ</text><text x="535" y="81" text-anchor="middle" fill="#0b1628" font-weight="700">A</text><text x="535" y="112" text-anchor="middle">IC</text>
 <text x="355" y="130" text-anchor="middle">B</text><text x="480" y="113">C</text><text x="480" y="286">E</text>
 <text x="265" y="296" text-anchor="middle" fill="#0b1628" font-weight="700">V</text><text x="265" y="320" text-anchor="middle" fill="#f6b94a">VBE</text>
 <text x="600" y="296" text-anchor="middle" fill="#0b1628" font-weight="700">V</text><text x="600" y="320" text-anchor="middle" fill="#f6b94a">VCE</text>
 <text x="410" y="25" text-anchor="middle" id="diagramMode">COMMON-EMITTER · NPN BJT</text><text x="410" y="385" text-anchor="middle">COMMON EMITTER RETURN · 0 V</text>
-<text x="410" y="58" text-anchor="middle" id="vbbDiagram">VBB ≈ — V</text><text x="410" y="100" text-anchor="middle" id="vccDiagram">VCC ≈ — V</text>
+
 </g></svg></div>
 <div class="readouts"><div class="readout"><span>Base current, IB</span><b id="ibRead">0.0 µA</b></div><div class="readout"><span>Collector current, IC</span><b id="icRead">0.00 mA</b></div><div class="readout"><span>Collector voltage, VCE</span><b id="vceRead">0.00 V</b></div></div>
 <div class="metrics"><div class="metric"><span>Current gain, β = IC / IB</span><b id="betaRead">—</b></div><div class="metric"><span>Operating region</span><b id="regionRead">Cutoff</b></div></div>
@@ -85,7 +85,7 @@ function icAt(ib,vce,T){if(ib<=0||vce<=0)return 0;const beta=betaAt(T),vA=85,act
 function region(ib,vce){if(ib<.2e-6||vce<.015)return "Cutoff";if(vce<.22)return "Saturation";return "Active";}
 function state(){const a=p(),ib=mode==="input"?ibFromVbe(a.vbe,a.T):a.ib,ic=on?icAt(ib,a.vce,a.T):0,reg=on?region(ib,a.vce):"Bias off",beta=ib>0?ic/ib:null;
 $("vbeVal").textContent=fmt(a.vbe,3)+" V";$("ibVal").textContent=fmt(a.ib*1e6,0)+" µA";$("vceVal").textContent=fmt(a.vce,1)+" V";$("tempVal").textContent=a.T+" K";
-$("ibRead").textContent=on?fmt(ib*1e6,2)+" µA":"0.0 µA";$("icRead").textContent=fmt(ic*1e3,3)+" mA";$("vceRead").textContent=fmt(a.vce,2)+" V";$("betaRead").textContent=beta===null?"—":fmt(beta,1);$("regionRead").textContent=reg;$("vbbDiagram").textContent="VBB ≈ "+fmt(a.vbe+ib*47000,2)+" V";$("vccDiagram").textContent="VCC ≈ "+fmt(a.vce+ic*1000,2)+" V";
+$("ibRead").textContent=on?fmt(ib*1e6,2)+" µA":"0.0 µA";$("icRead").textContent=fmt(ic*1e3,3)+" mA";$("vceRead").textContent=fmt(a.vce,2)+" V";$("betaRead").textContent=beta===null?"—":fmt(beta,1);$("regionRead").textContent=reg;
 $("state").textContent=on?"BIAS ON":"BIAS OFF";$("bias").textContent=on?"Switch bias OFF":"Switch bias ON";$("record").disabled=!on;
 draw();return {a,ib,ic,beta};}
 function curveData(){const a=p(),arr=[];if(mode==="input"){for(let j=0;j<=160;j++){const v=.45+j*.4/160,ib=ibFromVbe(v,a.T)*1e6;arr.push({x:v,y:ib});}}else{const base=a.ib;for(let j=0;j<=120;j++){const v=j*.1,ic=icAt(base,v,a.T)*1e3;arr.push({x:v,y:ic});}}return arr;}
