@@ -40,31 +40,28 @@ footer{background:#071322;color:#9bb0bf;text-align:center;padding:22px;font-size
 <div class="stack">
 <section class="panel"><div class="panelhead"><strong>Anderson Bridge · AC network</strong><span>CANONICAL SIX-ARM TOPOLOGY</span></div>
 <div class="circuit-wrap">
-<svg class="circuit" viewBox="0 0 760 360" role="img" aria-label="Anderson bridge circuit. AC source is connected between A and C. Unknown coil and series resistance occupy A-B. R3 connects B-C, R2 connects A-D, R4 connects D-C. Auxiliary resistor r connects D-E and standard capacitor C connects E-C. Null detector connects B-E.">
+<svg class="circuit" viewBox="0 0 760 360" role="img" aria-label="Anderson bridge: source between A and C; unknown series resistance and inductance between A and B; R3 between B and C; R2 between A and D; R4 between D and C; auxiliary resistor r between D and E; capacitor C between E and C; null detector between B and E.">
 <defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#dce8ed" stroke-width=".7"/></pattern></defs><rect width="760" height="360" fill="url(#grid)"/>
-<!-- Main bridge diamond A-B-C-D-A -->
-<path class="wire" d="M115 178H180 M300 178H610 M115 178L300 70H610L300 290H115Z"/>
-<!-- Source on A-C baseline -->
-<path class="wire" d="M115 178V265H610V178"/><circle class="part" cx="362" cy="265" r="25"/><path d="M346 265c5-12 11-12 16 0s11 12 16 0" fill="none" stroke="#087f8d" stroke-width="2"/>
-<!-- Unknown coil and R1 series A-B -->
-<path class="wire" d="M180 178c0-17 22-17 22 0s22 17 22 0 22-17 22 0 22 17 22 0M180 178H180"/>
-<path class="wire" d="M180 178L300 70"/>
-<!-- R3 arm B-C -->
-<path class="wire" d="M300 70H370l8-11 12 22 12-22 12 22 12-22 8 11H610"/>
-<!-- R2 arm A-D -->
-<path class="wire" d="M115 178L190 247l-7 10 22 2-7 11 22 2-7 11 22 2 7-5L300 290"/>
-<!-- R4 arm D-C -->
-<path class="wire" d="M300 290H370l8-11 12 22 12-22 12 22 12-22 8 11H610"/>
-<!-- Auxiliary r branch D-E and capacitor E-C -->
-<path class="wire" d="M300 290V222H435"/><path class="wire" d="M435 222l8-10 12 20 12-20 12 20 8-10H520V178L610 178"/>
-<path d="M520 154V202 M536 154V202" stroke="#087f8d" stroke-width="4" stroke-linecap="round"/><path class="wire" d="M536 178H610"/>
-<!-- Detector B-E -->
-<path class="wire" d="M300 70V105H420"/><circle class="detector" cx="450" cy="105" r="24"/><path d="M450 105l10-11" class="detector-needle" id="needle"/><path class="wire" d="M474 105H520V222"/>
-<!-- Nodes -->
-<circle class="node" cx="115" cy="178" r="5"/><circle class="node" cx="300" cy="70" r="5"/><circle class="node" cx="610" cy="178" r="5"/><circle class="node" cx="300" cy="290" r="5"/><circle class="node" cx="520" cy="222" r="4"/>
-<g class="parttext"><text x="98" y="160">A</text><text x="286" y="48">B</text><text x="625" y="182">C</text><text x="286" y="316">D</text><text x="525" y="239">E</text></g>
-<g class="smalltext"><text x="200" y="126">Unknown coil (Lₓ, Rₓ)</text><text x="200" y="141">+ series trim R₁</text><text x="475" y="52">R₃</text><text x="174" y="325">R₂</text><text x="474" y="325">R₄</text><text x="370" y="246">r</text><text x="542" y="150">C</text><text x="450" y="73" text-anchor="middle">NULL DETECTOR</text><text x="362" y="307" text-anchor="middle">AC SOURCE</text><text x="18" y="24">PSC // AC BRIDGE LAB</text></g>
-<g class="svgvalue"><text id="svgR2" x="150" y="220">R₂ = 120 Ω</text><text id="svgr" x="370" y="265">r = 54 Ω</text><text id="svgC" x="550" y="130">C = 1.0 µF</text><text id="svgf" x="610" y="340" text-anchor="end">f = 1 kHz</text></g>
+<!-- Main diamond nodes A, B, C, D -->
+<path class="wire" d="M105 180L300 65 M300 65L625 180 M625 180L300 300 M300 300L105 180"/>
+<!-- Unknown coil in series in arm A-B -->
+<g transform="translate(202 123) rotate(-30)"><path class="wire" d="M-64 0H-46 M-46 0c0-15 18-15 18 0s18 15 18 0 18-15 18 0 18 15 18 0H64"/></g>
+<!-- R3 on arm B-C -->
+<g transform="translate(463 122) rotate(20)"><path class="wire" d="M-65 0H-48l8-10 12 20 12-20 12 20 12-20 8 10H65"/></g>
+<!-- R2 on arm A-D -->
+<g transform="translate(202 240) rotate(30)"><path class="wire" d="M-62 0H-45l8-10 12 20 12-20 12 20 12-20 8 10H62"/></g>
+<!-- R4 on arm D-C -->
+<g transform="translate(463 240) rotate(-20)"><path class="wire" d="M-65 0H-48l8-10 12 20 12-20 12 20 12-20 8 10H65"/></g>
+<!-- Auxiliary branch D-E with r, then standard capacitor E-C -->
+<path class="wire" d="M300 300V248H365"/><path class="wire" d="M365 248l8-10 12 20 12-20 12 20 8-10H505"/>
+<path class="wire" d="M505 248V180H625"/><path d="M490 164V196 M506 164V196" stroke="#087f8d" stroke-width="4" stroke-linecap="round"/>
+<!-- Null detector branch B-E -->
+<path class="wire" d="M300 65V95H395"/><circle class="detector" cx="430" cy="95" r="24"/><path d="M430 95l10-11" class="detector-needle" id="needle"/><path class="wire" d="M454 95H505V248"/>
+<!-- Source branch A-C, below diamond -->
+<path class="wire" d="M105 180V330H625V180"/><circle class="part" cx="365" cy="330" r="22"/><path d="M351 330c5-11 9-11 14 0s9 11 14 0" fill="none" stroke="#087f8d" stroke-width="2"/>
+<g class="parttext"><text x="88" y="177">A</text><text x="288" y="48">B</text><text x="638" y="184">C</text><text x="288" y="324">D</text><text x="513" y="266">E</text></g>
+<g class="smalltext"><text x="166" y="94">Lₓ + Rₓ</text><text x="451" y="84">NULL</text><text x="462" y="75">R₃</text><text x="162" y="284">R₂</text><text x="465" y="285">R₄</text><text x="382" y="232">r</text><text x="516" y="165">C</text><text x="365" y="358" text-anchor="middle">AC SOURCE</text><text x="18" y="24">PSC // AC BRIDGE LAB</text></g>
+<g class="svgvalue"><text id="svgR2" x="132" y="210">R₂ = 120 Ω</text><text id="svgr" x="380" y="270">r = 53.6 Ω</text><text id="svgC" x="520" y="145">C = 1.0 µF</text><text id="svgf" x="725" y="340" text-anchor="end">f = 1 kHz</text></g>
 </svg>
 </div><div class="circuit-caption">Schematic uses the Anderson arrangement: source A–C; detector B–E; unknown series RL arm A–B; resistive arms R₂ (A–D), R₃ (B–C), R₄ (D–C); auxiliary resistor r (D–E); standard capacitor C (E–C). The schematic is not a generic four-arm Wheatstone bridge.</div>
 <div class="readouts">
@@ -83,7 +80,7 @@ footer{background:#071322;color:#9bb0bf;text-align:center;padding:22px;font-size
 </div></section>
 <section class="panel"><div class="panelhead"><strong>Bridge balance controls</strong><span>ADJUSTABLE RESISTANCES</span></div><div class="controls">
 <div class="control"><div class="controltop"><label for="R2">Resistance R₂</label><output class="val" id="R2Out">120 Ω</output></div><input id="R2" type="range" min="20" max="500" step="1" value="120"><div class="limits"><span>20 Ω</span><span>500 Ω</span></div><p class="help">Primary resistance adjustment. At balance it determines the coil's series resistance.</p></div>
-<div class="control"><div class="controltop"><label for="r">Auxiliary resistance r</label><output class="val" id="rOut">54 Ω</output></div><input id="r" type="range" min="0" max="1000" step="1" value="54"><div class="limits"><span>0 Ω</span><span>1000 Ω</span></div><p class="help">Fine adjustment for the inductive balance. Keep R₃ and R₄ fixed during a trial.</p></div>
+<div class="control"><div class="controltop"><label for="r">Auxiliary resistance r</label><output class="val" id="rOut">53.6 Ω</output></div><input id="r" type="range" min="0" max="1000" step="0.1" value="53.6"><div class="limits"><span>0 Ω</span><span>1000 Ω</span></div><p class="help">Fine adjustment for the inductive balance. Keep R₃ and R₄ fixed during a trial.</p></div>
 <div class="actions"><button class="btn accent" id="autoBalance">Find theoretical balance</button><button class="btn secondary" id="reset">Reset controls ↺</button></div>
 <p class="help">R₃ = 1.00 kΩ and R₄ = 1.00 kΩ are fixed non-inductive arms in this model. Use the sliders to balance manually or use the theoretical setting as a check.</p>
 </div></section>
@@ -147,8 +144,8 @@ function render(){ $("count").textContent=readings.length+" READING"+(readings.l
 function autoBalance(){const p=params(),R2=p.Rx*p.R4/p.R3,r=(p.L*p.R4/(p.C*p.R3)-R2*p.R4)/(R2+p.R4);$("R2").value=Math.max(20,Math.min(500,R2));$("r").value=Math.max(0,Math.min(1000,r));update();}
 ["coilL","coilR","sourceV","frequency","capacitance","R2","r"].forEach(id=>$(id).addEventListener("input",update));
 $("autoBalance").addEventListener("click",autoBalance);
-$("reset").addEventListener("click",()=>{Object.entries({coilL:180,coilR:120,sourceV:10,frequency:1000,capacitance:1,R2:120,r:54}).forEach(([id,v])=>$(id).value=v);update();});
-$("record").addEventListener("click",()=>{const p=params(),c=calc(p);readings.push({...c,R2:p.R2,r:p.r,errL:Math.abs(c.L-p.L)/p.L*100});render();});
+$("reset").addEventListener("click",()=>{Object.entries({coilL:180,coilR:120,sourceV:10,frequency:1000,capacitance:1,R2:120,r:53.6}).forEach(([id,v])=>$(id).value=v);update();});
+$("record").addEventListener("click",()=>{const p=params(),c=calc(p);readings.push({...c,R2:p.R2,r:p.r,Lref:p.L,Rref:p.Rx,errL:Math.abs(c.L-p.L)/p.L*100});render();});
 $("clear").addEventListener("click",()=>{readings.length=0;render();});
 $("csv").addEventListener("click",()=>{if(!readings.length)return;const lines=["Trial,R2_ohm,r_ohm,Detector_mV,Calculated_L_H,Calculated_R_ohm,Reference_L_H,Reference_R_ohm,Inductance_error_percent"];readings.forEach((d,i)=>lines.push([i+1,d.R2,d.r,d.detector*1000,d.L,d.Rx,d.Lref,d.Rref,d.errL].map(v=>Number(v).toFixed(8)).join(",")));const blob=new Blob([lines.join("\n")],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="PSC-Anderson-Bridge-observations.csv";a.click();URL.revokeObjectURL(url);});
 document.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>{$("feedback").textContent=b.dataset.a==="a"?"Correct. At balance, the detector terminals are at equal potential and detector current is zero.":"Not quite. The source continues to drive the bridge; the null condition applies to the detector branch."; $("feedback").style.color=b.dataset.a==="a"?"#087f70":"#a76812";}));
