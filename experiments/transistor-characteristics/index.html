@@ -11,47 +11,48 @@
 <main class="wrap"><section class="intro"><div class="eyebrow">Semiconductor Devices · Experiment 020 · Level 03</div><h1>Semiconductor Transistor Characteristics</h1><p>Investigate the input and output characteristics of an NPN bipolar junction transistor in the common-emitter (CE) configuration. Explore base control, collector response, current gain and the cutoff, active and saturation operating regions.</p></section>
 <div class="grid">
 <section class="panel"><div class="head"><strong>Common-emitter circuit and live response</strong><span class="meta" id="state">BIAS OFF</span></div><div class="body">
-<div class="stage"><svg viewBox="0 0 820 390" role="img" aria-label="Practical NPN common-emitter characteristic test circuit with base supply VBB, base resistor RB, base ammeter, collector supply VCC, collector resistor RC, collector ammeter, emitter common ground and voltmeter connections for VBE and VCE">
+<div class="stage"><svg viewBox="0 0 900 470" role="img" aria-label="Correct NPN common-emitter test circuit. Base supply VBB feeds RB and a series base ammeter into the base. Collector supply VCC feeds RC and a series collector ammeter into the collector. Emitter is grounded. VBE and VCE voltmeters are connected in parallel across base-emitter and collector-emitter respectively.">
 <g stroke="#8debf0" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
-<!-- base supply positive path, RB, base ammeter and base terminal -->
-<path d="M95 185V75H145M225 75H285M325 75V175H355"/>
-<path d="M145 75l8-11 12 22 12-22 12 22 12-22 12 22 12-11"/>
-<!-- collector supply positive path, RC, collector ammeter and collector terminal -->
-<path d="M725 185V75H675M595 75H535M495 75V105L470 120"/>
-<path d="M675 75l-8-11-12 22-12-22-12 22-12-22-12 11"/>
-<!-- NPN transistor -->
-<path d="M355 145V235" stroke="#fff" stroke-width="4"/>
-<path d="M355 165L470 120M355 215L470 270" stroke="#fff" stroke-width="4"/>
-<path d="M437 254L470 270L454 237" stroke="#fff" stroke-width="2.5"/>
-<!-- emitter/common return rail and source negative returns -->
-<path d="M95 270V330H725V270M470 270V330"/>
-<!-- supply source symbols -->
-<circle cx="95" cy="225" r="40" stroke="#fff" stroke-width="2.5"/>
-<circle cx="725" cy="225" r="40" stroke="#fff" stroke-width="2.5"/>
-<path d="M95 210V225M87 217.5H103M87 239H103M725 210V225M717 217.5H733M717 239H733" stroke="#fff" stroke-width="2"/>
-<!-- series ammeters -->
-<circle cx="285" cy="75" r="20" stroke="#fff"/><circle cx="535" cy="75" r="20" stroke="#fff"/>
-<!-- voltmeter symbols and parallel sense connections -->
-<path d="M355 175V290H290" stroke="#f6b94a" stroke-dasharray="5 5" stroke-width="2"/>
-<circle cx="265" cy="290" r="20" stroke="#f6b94a" stroke-width="2"/>
-<path d="M245 290H225V330" stroke="#f6b94a" stroke-dasharray="5 5" stroke-width="2"/>
-<path d="M470 120V290H575" stroke="#f6b94a" stroke-dasharray="5 5" stroke-width="2"/>
-<circle cx="600" cy="290" r="20" stroke="#f6b94a" stroke-width="2"/>
-<path d="M620 290H650V330" stroke="#f6b94a" stroke-dasharray="5 5" stroke-width="2"/>
-<!-- ground symbol -->
-<path d="M410 330V344M390 344H430M397 352H423M404 360H416" stroke="#fff" stroke-width="2.5"/>
+<!-- Base supply positive to RB, base ammeter and base terminal -->
+<path d="M85 100H155M245 100H325M365 100H420V220"/>
+<path d="M155 100l9-11 13 22 13-22 13 22 13-22 13 22 16-11"/>
+<circle cx="345" cy="100" r="20" stroke="#fff"/>
+<!-- Base supply return and source battery -->
+<path d="M85 100V215M85 265V385H820V100"/>
+<path d="M63 215H107M73 265H97" stroke="#fff" stroke-width="3"/>
+<!-- Collector supply to RC, collector ammeter and collector terminal -->
+<path d="M820 100H735M645 100H600M560 100V155L530 175"/>
+<path d="M735 100l-9-11-13 22-13-22-13 22-13-22-16 11"/>
+<circle cx="580" cy="100" r="20" stroke="#fff"/>
+<!-- Collector supply battery, positive at top -->
+<path d="M820 100V215M820 265V385" />
+<path d="M798 215H842M808 265H832" stroke="#fff" stroke-width="3"/>
+<!-- NPN transistor symbol -->
+<path d="M420 180V295" stroke="#fff" stroke-width="4"/>
+<path d="M420 205L530 155M420 270L530 310" stroke="#fff" stroke-width="4"/>
+<path d="M500 293L530 310L516 278" stroke="#fff" stroke-width="2.5"/>
+<!-- emitter connection to common return -->
+<path d="M530 310V385"/>
+<!-- VBE voltmeter in parallel between B and E -->
+<path d="M420 220H300V270M300 310V350H530V310" stroke="#f6b94a" stroke-width="2.5"/>
+<circle cx="300" cy="290" r="20" stroke="#f6b94a" stroke-width="2.5"/>
+<!-- VCE voltmeter in parallel between C and E -->
+<path d="M530 175H700V240M700 280V310H530" stroke="#f6b94a" stroke-width="2.5"/>
+<circle cx="700" cy="260" r="20" stroke="#f6b94a" stroke-width="2.5"/>
+<!-- common ground -->
+<path d="M450 385V402M428 402H472M436 411H464M443 420H457" stroke="#fff" stroke-width="2.5"/>
 </g>
-<g fill="#fff"><circle cx="355" cy="175" r="4"/><circle cx="470" cy="120" r="4"/><circle cx="470" cy="270" r="4"/></g>
+<g fill="#fff"><circle cx="420" cy="220" r="4"/><circle cx="530" cy="175" r="4"/><circle cx="530" cy="310" r="4"/></g>
 <g class="caption">
-<text x="95" y="25" text-anchor="middle">BASE BIAS SUPPLY</text><text x="43" y="232" text-anchor="end">VBB</text>
-<text x="185" y="47" text-anchor="middle">RB · 47 kΩ</text><text x="285" y="81" text-anchor="middle" fill="#0b1628" font-weight="700">A</text><text x="285" y="112" text-anchor="middle">IB</text>
-<text x="725" y="25" text-anchor="middle">COLLECTOR SUPPLY</text><text x="777" y="232" text-anchor="start">VCC</text>
-<text x="635" y="47" text-anchor="middle">RC · 1 kΩ</text><text x="535" y="81" text-anchor="middle" fill="#0b1628" font-weight="700">A</text><text x="535" y="112" text-anchor="middle">IC</text>
-<text x="355" y="130" text-anchor="middle">B</text><text x="480" y="113">C</text><text x="480" y="286">E</text>
-<text x="265" y="296" text-anchor="middle" fill="#0b1628" font-weight="700">V</text><text x="265" y="320" text-anchor="middle" fill="#f6b94a">VBE</text>
-<text x="600" y="296" text-anchor="middle" fill="#0b1628" font-weight="700">V</text><text x="600" y="320" text-anchor="middle" fill="#f6b94a">VCE</text>
-<text x="410" y="25" text-anchor="middle" id="diagramMode">COMMON-EMITTER · NPN BJT</text><text x="410" y="385" text-anchor="middle">COMMON EMITTER RETURN · 0 V</text>
-
+<text x="85" y="45" text-anchor="middle">BASE SUPPLY</text><text x="45" y="244" text-anchor="end">+ VBB −</text>
+<text x="200" y="72" text-anchor="middle">RB · 47 kΩ</text><text x="345" y="106" text-anchor="middle" fill="#0b1628" font-weight="700">A</text><text x="345" y="137" text-anchor="middle">IB</text>
+<text x="820" y="45" text-anchor="middle">COLLECTOR SUPPLY</text><text x="860" y="244" text-anchor="start">+ VCC −</text>
+<text x="690" y="72" text-anchor="middle">RC · 1 kΩ</text><text x="580" y="106" text-anchor="middle" fill="#0b1628" font-weight="700">A</text><text x="580" y="137" text-anchor="middle">IC</text>
+<text x="420" y="165" text-anchor="middle">B</text><text x="542" y="157">C</text><text x="542" y="325">E</text>
+<text x="300" y="296" text-anchor="middle" fill="#0b1628" font-weight="700">V</text><text x="300" y="332" text-anchor="middle" fill="#f6b94a">VBE</text>
+<text x="700" y="266" text-anchor="middle" fill="#0b1628" font-weight="700">V</text><text x="733" y="266" fill="#f6b94a">VCE</text>
+<text x="450" y="28" text-anchor="middle" id="diagramMode">COMMON-EMITTER · NPN BJT</text>
+<text x="450" y="455" text-anchor="middle">COMMON EMITTER RETURN · 0 V</text>
 </g></svg></div>
 <div class="readouts"><div class="readout"><span>Base current, IB</span><b id="ibRead">0.0 µA</b></div><div class="readout"><span>Collector current, IC</span><b id="icRead">0.00 mA</b></div><div class="readout"><span>Collector voltage, VCE</span><b id="vceRead">0.00 V</b></div></div>
 <div class="metrics"><div class="metric"><span>Current gain, β = IC / IB</span><b id="betaRead">—</b></div><div class="metric"><span>Operating region</span><b id="regionRead">Cutoff</b></div></div>
