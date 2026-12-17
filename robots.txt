@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://psc-live.github.io/psc-virtual-laboratory/sitemap.xml
