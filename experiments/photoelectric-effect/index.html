@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1628">
+<meta name="description" content="Interactive photoelectric effect experiment. Explore threshold frequency, work function, stopping potential, photocurrent and estimate Planck's constant from Einstein's photoelectric equation.">
+<meta property="og:type" content="website"><meta property="og:title" content="Photoelectric Effect | PSC Virtual Laboratory"><meta property="og:description" content="Investigate Einstein's photoelectric equation, threshold frequency and stopping potential in an interactive virtual experiment.">
+<link rel="canonical" href="https://psc-live.github.io/psc-virtual-laboratory/experiments/photoelectric-effect/">
+<title>Photoelectric Effect | PSC Virtual Laboratory</title>
+<link rel="icon" type="image/png" href="../../psc-logo-transparent.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b1628;--cyan:#00c2d1;--ice:#a8f3f2;--ink:#142a40;--muted:#657b8d;--paper:#f2f7fa;--line:#dce7ed;--orange:#e99a19;--green:#0b947c}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,Arial,sans-serif}button,input,select{font:inherit}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+header{background:var(--navy);color:#fff;padding:14px max(4%,calc((100% - 1380px)/2));display:flex;align-items:center;justify-content:space-between;gap:15px;border-bottom:1px solid #24445b}.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:white}.brand img{width:48px;height:48px;object-fit:contain;background:white;border-radius:50%;padding:2px}.brand strong{display:block;font-size:13px;letter-spacing:.06em}.brand small{display:block;color:var(--ice);font-size:9px;letter-spacing:.15em;margin-top:5px}.back{color:var(--ice);font-size:12px;text-decoration:none}
+.hero{background:linear-gradient(115deg,#0b1a2e,#123a50);color:white;padding:39px max(4%,calc((100% - 1380px)/2))}.eyebrow,.meta{font:600 10px "IBM Plex Mono",monospace;letter-spacing:.17em;color:#45d9e3;text-transform:uppercase}.hero h1{font-size:clamp(30px,4vw,46px);letter-spacing:-.045em;margin:12px 0}.hero p{color:#c4d7e2;line-height:1.75;max-width:900px;font-size:14px;margin:0}.formula{display:inline-block;margin-top:15px;padding:11px 15px;border:1px solid #3b7181;border-radius:7px;background:#09243a;color:#c4fbf7;font:16px "IBM Plex Mono",monospace}
+.wrap{width:min(1380px,92%);margin:25px auto 55px}.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(310px,.9fr);gap:18px;align-items:start}.panel{background:white;border:1px solid var(--line);border-radius:11px;overflow:hidden;box-shadow:0 9px 28px #0b16280a;margin-bottom:17px}.panel-head{padding:15px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}.panel-head strong{font-size:13px;color:var(--navy)}.panel-head span{font:9px "IBM Plex Mono",monospace;color:#8294a2;letter-spacing:.08em}
+.apparatus{padding:14px;background:linear-gradient(135deg,#0b1728,#14364b)}.apparatus svg{display:block;width:100%;height:auto}.apparatus-note{font-size:10px;color:#a9c4d1;line-height:1.6;padding:0 17px 15px;background:#14364b}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line)}.metric{background:#f9fcfd;padding:13px 15px;min-width:0}.metric small{display:block;color:#718596;font-size:9px}.metric strong{display:block;color:var(--navy);font:600 17px "IBM Plex Mono",monospace;margin:7px 0 3px;overflow-wrap:anywhere}.metric em{font-style:normal;color:#8a9aa6;font-size:9px}
+.controls{padding:17px 19px}.control{margin-bottom:17px}.control-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}.control label{font-size:11px;font-weight:700;color:#304b60}.value{font:600 11px "IBM Plex Mono",monospace;color:#007f8e}.control input[type=range]{width:100%;accent-color:#00aebd}.limits{display:flex;justify-content:space-between;color:#8b9ba7;font:9px "IBM Plex Mono",monospace;margin-top:4px}.select label{font-size:11px;font-weight:700}.select select{display:block;width:100%;padding:10px;margin-top:7px;border:1px solid #d4e0e7;border-radius:6px;background:white;color:#19344a;font-size:11px}.hint{font-size:10px;color:#81919d;line-height:1.55;margin:7px 0 0}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.btn{border:0;border-radius:6px;padding:10px 13px;font-size:10px;font-weight:700;cursor:pointer}.primary{background:var(--navy);color:#fff}.secondary{background:#edf3f6;color:#385166;border:1px solid #d8e3e9}.btn:disabled{opacity:.45;cursor:not-allowed}
+.chartbox{padding:13px 16px 16px}.chartbox canvas{width:100%;height:270px;display:block}.chart-note{font-size:10px;line-height:1.6;color:#7c8e9b;margin-top:8px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:530px}th,td{text-align:right;padding:10px 12px;border-bottom:1px solid #edf1f4;font-size:10px;white-space:nowrap}th{background:#f5f9fb;color:#607789;font:600 9px "IBM Plex Mono",monospace}td:first-child,th:first-child{text-align:left}td{color:#3e5669;font-family:"IBM Plex Mono",monospace}.empty{text-align:center!important;padding:22px;color:#8a9aa6;font:11px Inter,sans-serif}.table-actions{display:flex;justify-content:flex-end;gap:8px;padding:11px 14px}
+.lower{display:grid;grid-template-columns:1fr 1fr;gap:17px}.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:17px}.info{background:white;border:1px solid var(--line);border-radius:9px;padding:18px}.info h3{font-size:12px;color:var(--navy);margin:0 0 9px}.info p,.info li{font-size:10px;line-height:1.75;color:#63798a}.info ul,.info ol{padding-left:17px;margin:8px 0}.eq{background:#f1f8fa;border-left:3px solid var(--cyan);padding:11px;font:12px "IBM Plex Mono",monospace;color:#16465a;margin:10px 0;overflow-wrap:anywhere}.quiz{padding:16px 18px}.quiz p{font-size:11px;font-weight:600}.answers{display:flex;flex-wrap:wrap;gap:8px}.answers button{background:#f2f7fa;border:1px solid #dbe6ec;border-radius:6px;padding:9px 11px;font-size:10px;color:#385166;cursor:pointer}.feedback{font-size:10px;margin-top:10px;min-height:16px;color:var(--green)}
+footer{background:#071322;color:#9bb0bf;padding:23px 4%;text-align:center;font-size:10px}footer a{color:#a8f3f2;text-decoration:none}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.lower{grid-template-columns:1fr}.info-grid{grid-template-columns:1fr 1fr}}@media(max-width:540px){header{padding:10px 4%}.brand img{width:41px;height:41px}.brand strong{font-size:10px}.brand small{font-size:7px}.back{font-size:10px}.hero{padding-top:30px}.wrap{width:94%;margin-top:15px}.metrics{grid-template-columns:1fr 1fr}.metric:last-child{grid-column:span 2}.metric strong{font-size:15px}.controls{padding:15px}.info-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="../../index.html"><img src="../../psc-logo-transparent.png" alt="PSC logo"><span><strong>PSC VIRTUAL LABORATORY</strong><small>PHYSICAL SCIENCES CONSULTORIUM</small></span></a><a class="back" href="../../index.html">← All experiments</a></header>
+<section class="hero"><div class="eyebrow">Experiment 014 · Modern physics</div><h1>Photoelectric Effect</h1><p>Investigate how light ejects electrons from a metal surface. Vary the wavelength and intensity of incident light, explore the threshold frequency and stopping potential, and use Einstein's photoelectric equation to estimate Planck's constant.</p><div class="formula">hν = φ + K<sub>max</sub> &nbsp; · &nbsp; eV<sub>s</sub> = K<sub>max</sub></div></section>
+<main class="wrap">
+<div class="layout"><div>
+<section class="panel"><div class="panel-head"><strong>Photoelectric tube · experimental arrangement</strong><span>ILLUSTRATIVE SCHEMATIC</span></div>
+<div class="apparatus"><svg viewBox="0 0 760 360" role="img" aria-label="Light source shines on a photosensitive cathode inside an evacuated tube. Emitted electrons travel to the anode. A variable voltage supply and microammeter measure photocurrent.">
+<defs><linearGradient id="tube" x1="0" x2="1"><stop stop-color="#8be7ec" stop-opacity=".08"/><stop offset=".5" stop-color="#a8f3f2" stop-opacity=".2"/><stop offset="1" stop-color="#8be7ec" stop-opacity=".06"/></linearGradient><marker id="arr" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="#f5bd4f"/></marker></defs>
+<rect x="190" y="90" width="420" height="190" rx="90" fill="url(#tube)" stroke="#8ccbd6" stroke-width="3"/><text x="400" y="118" text-anchor="middle" fill="#bfeaf0" font-size="12">EVACUATED PHOTOELECTRIC TUBE</text>
+<path d="M220 145Q190 185 220 225" stroke="#f2a84a" stroke-width="13" fill="none" stroke-linecap="round"/><text x="207" y="253" fill="#f7c978" font-size="12" text-anchor="middle">Cathode</text>
+<path d="M565 145V225" stroke="#8ee5eb" stroke-width="12" stroke-linecap="round"/><text x="570" y="253" fill="#a8f3f2" font-size="12" text-anchor="middle">Anode</text>
+<g stroke="#f5bd4f" stroke-width="2.5" marker-end="url(#arr)"><path d="M240 170L310 160"/><path d="M240 190L355 190"/><path d="M240 210L430 220"/></g><g fill="#f5bd4f"><circle cx="270" cy="166" r="4"/><circle cx="310" cy="185" r="4"/><circle cx="390" cy="215" r="4"/></g>
+<g stroke="#44d8e2" stroke-width="3" fill="none"><path d="M35 155L95 155L145 155"/><path d="M35 180L95 180L145 180"/><path d="M35 205L95 205L145 205"/></g><text x="90" y="125" fill="#a8f3f2" font-size="13" text-anchor="middle">Incident light</text><text x="90" y="235" fill="#9fc1d0" font-size="10" text-anchor="middle">ν, intensity</text>
+<path d="M220 225V310H280" stroke="#d7e8ee" stroke-width="2" fill="none"/><path d="M565 225V310H500" stroke="#d7e8ee" stroke-width="2" fill="none"/><rect x="280" y="288" width="220" height="48" rx="7" fill="#10283d" stroke="#6f9eae"/><text x="390" y="307" text-anchor="middle" fill="#bfeaf0" font-size="11">VARIABLE BIAS + MICROAMMETER</text><text x="390" y="324" text-anchor="middle" fill="#7be6ec" font-size="11" id="svgCurrent">I = — μA</text>
+<text x="390" y="65" text-anchor="middle" fill="#79dce4" font-size="11" letter-spacing="2">PSC // MODERN PHYSICS LAB</text>
+</svg></div><div class="apparatus-note">Conceptual schematic, not a circuit wiring diagram. The metal cathode emits photoelectrons when photon energy exceeds its work function; the anode collects them.</div>
+<div class="metrics"><div class="metric"><small>Maximum kinetic energy</small><strong id="kMetric">—</strong><em>eV</em></div><div class="metric"><small>Stopping potential</small><strong id="vMetric">—</strong><em>V</em></div><div class="metric"><small>Threshold wavelength</small><strong id="thresholdMetric">—</strong><em>nm</em></div><div class="metric"><small>Photon energy</small><strong id="photonMetric">—</strong><em>eV</em></div><div class="metric"><small>Photocurrent</small><strong id="currentMetric">—</strong><em>μA · model</em></div><div class="metric"><small>Emission status</small><strong id="statusMetric">—</strong><em>at selected frequency</em></div></div></section>
+<section class="panel"><div class="panel-head"><strong>Stopping potential vs frequency</strong><span>EINSTEIN RELATION</span></div><div class="chartbox"><canvas id="chart" aria-label="Graph of stopping potential against incident light frequency"></canvas><div class="chart-note" id="fitNote">Record at least two above-threshold frequencies. Linear fit slope = h/e; intercept = −φ/e.</div></div></section>
+<section class="panel"><div class="panel-head"><strong>Observation table</strong><span>EXPERIMENTAL READINGS</span></div><div class="table-wrap"><table><thead><tr><th>#</th><th>λ (nm)</th><th>ν (10¹⁴ Hz)</th><th>Intensity (%)</th><th>Vₛ (V)</th><th>Kmax (eV)</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="empty">No readings recorded yet.</td></tr></tbody></table></div><div class="table-actions"><button class="btn secondary" id="clear">Clear table</button><button class="btn primary" id="csv">Export CSV</button></div></section>
+</div>
+<aside>
+<section class="panel"><div class="panel-head"><strong>Experimental controls</strong><span>ADJUST PARAMETERS</span></div><div class="controls">
+<div class="control"><div class="control-top"><label for="wavelength">Incident wavelength, λ</label><output class="value" id="wavelengthOut">400 nm</output></div><input id="wavelength" type="range" min="180" max="750" step="1" value="400"><div class="limits"><span>180 nm · UV</span><span>750 nm · red</span></div></div>
+<div class="control"><div class="control-top"><label for="intensity">Light intensity</label><output class="value" id="intensityOut">60%</output></div><input id="intensity" type="range" min="0" max="100" step="1" value="60"><div class="limits"><span>0%</span><span>100%</span></div></div>
+<div class="select"><label for="metal">Cathode material</label><select id="metal"><option value="2.28">Cesium · 2.28 eV</option><option value="2.14">Potassium · 2.14 eV</option><option value="2.30">Sodium · 2.30 eV</option><option value="4.30" selected>Zinc · 4.30 eV</option><option value="4.70">Copper · 4.70 eV</option></select><p class="hint">Work functions are representative values for this idealised model; actual values depend on surface condition.</p></div>
+<div class="control"><div class="control-top"><label for="bias">Anode retarding potential</label><output class="value" id="biasOut">0.0 V</output></div><input id="bias" type="range" min="-5" max="2" step=".05" value="0"><div class="limits"><span>−5 V · retarding</span><span>+2 V · accelerating</span></div><p class="hint">Negative bias opposes photoelectrons. At the stopping potential, the idealised photocurrent falls to zero.</p></div>
+<div class="actions"><button class="btn primary" id="record">Record reading</button><button class="btn secondary" id="reset">Reset controls</button></div>
+</div></section>
+<section class="panel"><div class="panel-head"><strong>Live analysis</strong><span>MODEL INTERPRETATION</span></div><div class="controls"><div class="eq" id="equation">hν = φ + Kmax</div><p class="hint" id="explain">Choose a wavelength and metal to explore photoelectron emission.</p><div class="eq" id="thresholdEq">ν₀ = φ / h</div><p class="hint">Intensity changes the number of emitted electrons (photocurrent), not the maximum kinetic energy, provided the frequency is above threshold.</p></div></section>
+<section class="panel"><div class="panel-head"><strong>Estimate Planck's constant</strong><span>FROM YOUR DATA</span></div><div class="controls"><div class="metric"><small>Fitted Planck constant</small><strong id="hFit">—</strong><em>J·s</em></div><p class="hint" id="hNote">Record at least two readings with different above-threshold frequencies to calculate a linear regression.</p></div></section>
+</aside></div>
+<div class="info-grid">
+<section class="info"><h3>1. Theory</h3><p>Einstein proposed that light transfers energy in discrete photons. A photon of frequency ν has energy hν. A portion φ is required to liberate an electron; the remainder becomes the electron's maximum kinetic energy.</p><div class="eq">Kmax = hν − φ = eVₛ</div><p>Here h is Planck's constant, φ is the metal work function and Vₛ is the stopping potential. Emission occurs only when ν ≥ ν₀ = φ/h.</p></section>
+<section class="info"><h3>2. Procedure</h3><ol><li>Select a cathode material.</li><li>Set the incident wavelength and intensity.</li><li>Observe whether photoemission occurs and note Kmax and Vₛ.</li><li>Vary the retarding potential and observe photocurrent.</li><li>Record readings for several above-threshold frequencies.</li><li>Plot Vₛ against ν and estimate h from the slope.</li></ol></section>
+<section class="info"><h3>3. Assumptions & limitations</h3><ul><li>Ideal single-frequency monochromatic light.</li><li>One-photon photoemission; no multiphoton processes.</li><li>Fixed representative work function; surface effects ignored.</li><li>Photocurrent model uses a simplified linear collection curve under retarding bias, not a measured electron-energy distribution.</li><li>Space-charge effects, contact potentials, dark current and detector noise are omitted.</li></ul></section>
+</div>
+<section class="panel" style="margin-top:17px"><div class="panel-head"><strong>Knowledge check</strong><span>CONCEPTUAL ASSESSMENT</span></div><div class="quiz"><p>What happens to the maximum kinetic energy of photoelectrons when light intensity increases while frequency remains above threshold?</p><div class="answers"><button data-answer="a">It increases</button><button data-answer="b">It remains unchanged</button><button data-answer="c">It decreases</button></div><div class="feedback" id="feedback"></div></div></section>
+</main>
+<footer>PSC Virtual Laboratory · Physical Sciences Consultorium · <a href="../../index.html">Return to experiment catalogue</a></footer>
+<script>
+(()=> {
+'use strict';
+const $=id=>document.getElementById(id);
+const e=1.602176634e-19,h=6.62607015e-34,c=299792458;
+const state={rows:[]};
+const wavelength=$('wavelength'),intensity=$('intensity'),metal=$('metal'),bias=$('bias');
+const fmt=(x,n=3)=>Number.isFinite(x)?x.toFixed(n):'—';
+function model(){
+ const lam=+wavelength.value*1e-9,phi=+metal.value,I=+intensity.value/100,V=+bias.value;
+ const nu=c/lam,photon=h*nu/e,ke=Math.max(0,photon-phi),emits=photon>=phi;
+ const vs=emits?ke:0,threshold= h*c/(phi*e)*1e9;
+ const isat=I*100;
+ // Idealised monoenergetic-electron collection curve: linear suppression under retarding bias.
+ const current=!emits?0:V>=0?isat:isat*Math.max(0,1+V/vs);
+ return {lam:lam*1e9,phi,I,nu,photon,ke,emits,vs,threshold,V,current};
+}
+function drawChart(){
+ const canvas=$('chart'),rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+ canvas.width=Math.max(320,rect.width)*dpr;canvas.height=270*dpr;
+ const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
+ const W=canvas.width/dpr,H=270,L=62,R=18,T=18,B=43,pw=W-L-R,ph=H-T-B;
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+ const pts=state.rows.filter(r=>r.emits).map(r=>({x:r.nu/1e14,y:r.vs}));
+ const xmax=Math.max(8,...pts.map(p=>p.x))*1.08,ymax=Math.max(2,...pts.map(p=>p.y))*1.18;
+ ctx.strokeStyle='#e7eef2';ctx.lineWidth=1;ctx.fillStyle='#718596';ctx.font='10px Inter';
+ for(let i=0;i<=4;i++){let x=L+pw*i/4,y=T+ph*i/4;ctx.beginPath();ctx.moveTo(x,T);ctx.lineTo(x,T+ph);ctx.stroke();ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(L+pw,y);ctx.stroke();ctx.fillText((xmax*i/4).toFixed(1),x-9,H-22);ctx.fillText((ymax*(4-i)/4).toFixed(1),12,y+3);}
+ ctx.strokeStyle='#476174';ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,T+ph);ctx.lineTo(L+pw,T+ph);ctx.stroke();
+ ctx.fillStyle='#29465c';ctx.font='11px Inter';ctx.fillText('Frequency (10¹⁴ Hz)',W/2-53,H-5);
+ ctx.save();ctx.translate(14,H/2+35);ctx.rotate(-Math.PI/2);ctx.fillText('Stopping potential (V)',0,0);ctx.restore();
+ if(pts.length>=2){
+ const mx=pts.reduce((a,p)=>a+p.x,0)/pts.length,my=pts.reduce((a,p)=>a+p.y,0)/pts.length;
+ const slope=pts.reduce((a,p)=>a+(p.x-mx)*(p.y-my),0)/pts.reduce((a,p)=>a+(p.x-mx)**2,0),inter=my-slope*mx;
+ ctx.strokeStyle='#00a8b7';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(L,T+ph-Math.max(0,inter)*ph/ymax);ctx.lineTo(L+pw,T+ph-Math.max(0,slope*xmax+inter)*ph/ymax);ctx.stroke();
+ }
+ pts.forEach(p=>{ctx.fillStyle='#e99a19';ctx.beginPath();ctx.arc(L+p.x/xmax*pw,T+ph-p.y/ymax*ph,4.5,0,Math.PI*2);ctx.fill();});
+ $('fitNote').textContent=pts.length>=2?'Measured above-threshold points and least-squares linear fit. Ideal slope = h/e. Below-threshold readings are excluded.':'Record at least two above-threshold frequencies. Linear fit slope = h/e; intercept = −φ/e.';
+}
+function regression(){
+ const p=state.rows.filter(r=>r.emits).map(r=>({x:r.nu,y:r.vs}));
+ if(p.length<2)return null;
+ const mx=p.reduce((s,a)=>s+a.x,0)/p.length,my=p.reduce((s,a)=>s+a.y,0)/p.length;
+ const den=p.reduce((s,a)=>s+(a.x-mx)**2,0);if(!den)return null;
+ const slope=p.reduce((s,a)=>s+(a.x-mx)*(a.y-my),0)/den;
+ return slope*e;
+}
+function render(){
+ const m=model();$('wavelengthOut').textContent=m.lam.toFixed(0)+' nm';$('intensityOut').textContent=(m.I*100).toFixed(0)+'%';$('biasOut').textContent=m.V.toFixed(2)+' V';
+ $('kMetric').textContent=fmt(m.ke,3);$('vMetric').textContent=fmt(m.vs,3);$('thresholdMetric').textContent=fmt(m.threshold,1);$('photonMetric').textContent=fmt(m.photon,3);$('currentMetric').textContent=fmt(m.current,2);$('statusMetric').textContent=m.emits?'EMISSION':'NO EMISSION';
+ $('svgCurrent').textContent='I = '+fmt(m.current,2)+' μA';$('equation').textContent=m.emits?'Kmax = hν − φ = '+fmt(m.ke,3)+' eV':'hν < φ · no photoemission';
+ $('thresholdEq').textContent='λ₀ = hc / φ = '+fmt(m.threshold,1)+' nm';
+ $('explain').textContent=m.emits?'Photon energy exceeds the work function. Increasing intensity changes photocurrent, while maximum kinetic energy is set by frequency.':'Photon energy is below the work function. Increasing intensity alone cannot produce photoelectrons in this one-photon model.';
+ $('hFit').textContent=regression()?regression().toExponential(4):'—';
+ $('hNote').textContent=regression()?'Compare the fitted value with the accepted value 6.62607015 × 10⁻³⁴ J·s.':'Record at least two readings at distinct above-threshold frequencies.';
+ drawChart();
+}
+function renderRows(){
+ $('rows').innerHTML=state.rows.length?state.rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+r.lam.toFixed(0)+'</td><td>'+(r.nu/1e14).toFixed(3)+'</td><td>'+(r.I*100).toFixed(0)+'</td><td>'+(r.emits?r.vs.toFixed(3):'No emission')+'</td><td>'+(r.emits?r.ke.toFixed(3):'—')+'</td></tr>').join(''):'<tr><td colspan="6" class="empty">No readings recorded yet.</td></tr>';
+}
+[wavelength,intensity,metal,bias].forEach(el=>el.addEventListener('input',render));
+$('record').addEventListener('click',()=>{const m=model();state.rows.push(m);renderRows();render();});
+$('clear').addEventListener('click',()=>{state.rows=[];renderRows();render();});
+$('reset').addEventListener('click',()=>{wavelength.value=400;intensity.value=60;metal.value=4.30;bias.value=0;render();});
+$('csv').addEventListener('click',()=>{if(!state.rows.length)return;const lines=[['Reading','Wavelength_nm','Frequency_Hz','Intensity_percent','Work_function_eV','Emission','Stopping_potential_V','Kmax_eV'],...state.rows.map((r,i)=>[i+1,r.lam,r.nu,r.I*100,r.phi,r.emits?'yes':'no',r.emits?r.vs:'',r.emits?r.ke:''])];const csv=lines.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='psc-photoelectric-effect-observations.csv';a.click();URL.revokeObjectURL(a.href);});
+$('answers').addEventListener?.('click',()=>{});
+document.querySelectorAll('[data-answer]').forEach(b=>b.addEventListener('click',()=>{$('feedback').textContent=b.dataset.answer==='b'?'Correct. Maximum kinetic energy depends on frequency, not intensity.':'Not quite. Intensity changes the number of emitted electrons, not their maximum kinetic energy.';}));
+window.addEventListener('resize',drawChart);
+render();renderRows();
+})();
+</script>
+</body></html>
