@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1628">
+<meta name="description" content="Interactive Anderson Bridge experiment: determine the self-inductance and resistance of an unknown coil using a standard capacitor and AC bridge balance.">
+<link rel="canonical" href="https://psc-live.github.io/psc-virtual-laboratory/experiments/anderson-bridge/">
+<meta property="og:title" content="Anderson Bridge | PSC Virtual Laboratory">
+<meta property="og:description" content="Measure unknown coil inductance using the Anderson Bridge. Explore circuit balance, null detection and AC bridge theory.">
+<meta property="og:type" content="website">
+<title>Anderson Bridge | PSC Virtual Laboratory</title>
+<link rel="icon" href="../../psc-logo-transparent.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--n:#0b1628;--n2:#123149;--c:#00c2d1;--cyan:#63e3e9;--ink:#142a40;--muted:#657b8d;--paper:#f2f7fa;--line:#dce7ed;--orange:#e99a19;--green:#087f70;--red:#b85d4d}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,Arial,sans-serif}button,input{font:inherit}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+header{background:var(--n);color:#fff;padding:13px max(4%,calc((100% - 1380px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}header a{color:#a8f3f2;text-decoration:none;font-size:12px}.brand{display:flex;align-items:center;gap:11px}.brand img{width:44px;height:44px;background:#fff;border-radius:50%;padding:2px}.brand strong,.brand small{display:block}.brand strong{font-size:12px;letter-spacing:.04em}.brand small{font-size:9px;letter-spacing:.12em;color:#a8f3f2;margin-top:4px}
+.hero{background:linear-gradient(115deg,#0b1a2e,#123a50);color:#fff;padding:38px max(4%,calc((100% - 1380px)/2)) 42px}.eyebrow{font:600 10px "IBM Plex Mono",monospace;letter-spacing:.17em;color:#45d9e3}.hero h1{font-size:clamp(30px,4vw,46px);letter-spacing:-.04em;margin:12px 0}.hero p{max-width:820px;color:#c4d7e2;font-size:14px;line-height:1.8;margin:0}
+main{width:min(1380px,92%);margin:26px auto 55px}.workspace{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(310px,.8fr);gap:17px;align-items:start}.stack{display:grid;gap:17px}.panel{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}.panelhead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 18px;border-bottom:1px solid #e8eff3}.panelhead strong{font-size:13px;color:var(--n)}.panelhead span{font:600 9px "IBM Plex Mono",monospace;letter-spacing:.12em;color:#008e9e;text-align:right}
+.circuit-wrap{padding:12px;background:#f8fbfc}.circuit{width:100%;height:auto;display:block;background:#f8fbfc;border:1px solid #e4edf1;border-radius:7px}.wire{stroke:#24465b;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}.part{fill:#fff;stroke:#087f8d;stroke-width:2}.parttext{font:600 12px Inter;fill:#17364d}.smalltext{font:10px Inter;fill:#61798b}.node{fill:#17364d}.detector{fill:#fff4df;stroke:#d28a16;stroke-width:2}.detector-needle{stroke:#b8750d;stroke-width:2;transform-origin:390px 118px}.svgvalue{font:600 10px "IBM Plex Mono";fill:#007f8c}.circuit-caption{padding:0 14px 13px;color:#718493;font-size:10px;line-height:1.55}
+.readouts{padding:15px 17px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.metric{padding:11px;background:#f2f7f9;border:1px solid #e4edf1;border-radius:7px;min-width:0}.metric small{display:block;color:#718493;font-size:9px;line-height:1.4}.metric strong{display:block;color:var(--n);font:600 16px "IBM Plex Mono";margin-top:6px;overflow-wrap:anywhere}.metric em{display:block;color:#8294a1;font-size:9px;font-style:normal;margin-top:3px}
+.controls{padding:16px 18px}.control{margin-bottom:18px}.controltop{display:flex;justify-content:space-between;gap:10px;align-items:center}.control label{font-size:11px;font-weight:600;color:#29445a}.val{font:600 11px "IBM Plex Mono";color:#007f8c;white-space:nowrap}input[type=range]{width:100%;accent-color:#00aebd;margin:11px 0 4px;cursor:pointer}.limits{display:flex;justify-content:space-between;color:#91a1ac;font:9px "IBM Plex Mono"}.help{font-size:10px;line-height:1.6;color:#718493;margin:7px 0 0}
+.actions,.tableactions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.btn{border:0;border-radius:6px;padding:11px 14px;font-size:10px;font-weight:700;cursor:pointer}.primary{background:var(--n);color:#fff}.accent{background:var(--c);color:var(--n)}.secondary{background:#edf3f6;color:#345267;border:1px solid #dce7ed}.btn:disabled{opacity:.45;cursor:not-allowed}
+.balance-status{margin:0 18px 16px;padding:12px 13px;border-radius:7px;background:#f4f7f9;border:1px solid #e3ebef;font-size:10px;line-height:1.6;color:#607789}.balance-status.good{background:#eaf7f3;border-color:#c6e8dc;color:#176b5c}.balance-status.warn{background:#fff7e9;border-color:#f1dfba;color:#896019}
+.detector-row{display:flex;align-items:center;gap:12px;padding:0 18px 16px}.detector-readout{flex:1}.detector-readout strong{display:block;font:600 19px "IBM Plex Mono";color:var(--n)}.detector-readout span{display:block;font-size:9px;color:#718493;margin-top:3px}.meter-track{height:8px;border-radius:10px;background:#e7eef2;overflow:hidden;margin-top:8px}.meter-fill{height:100%;width:100%;background:var(--orange);border-radius:10px;transition:width .15s}
+.lower{display:grid;grid-template-columns:1.1fr .9fr;gap:17px;margin-top:17px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:560px}th,td{padding:10px 12px;border-bottom:1px solid #e9eff3;text-align:right;font-size:10px;white-space:nowrap}th{font:600 9px "IBM Plex Mono";color:#6b8191;background:#f7fafb}td:first-child,th:first-child{text-align:center}.empty{text-align:center!important;color:#8a9aa5;padding:22px}.tableactions{padding:12px 15px;margin:0}.chartwrap{padding:12px 15px 15px}canvas{width:100%;height:245px;display:block}.chartnote{font-size:10px;color:#718493;line-height:1.6}
+.infogrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:17px}.info{background:#fff;border:1px solid var(--line);border-radius:9px;padding:18px}.info h3{font-size:12px;color:var(--n);margin:0 0 10px}.info p,.info li{font-size:10px;line-height:1.75;color:#667d8e}.info ul,.info ol{padding-left:17px;margin:8px 0}.eq{background:#f0f7f9;border-left:3px solid var(--c);padding:10px 12px;margin:10px 0;font:600 12px "IBM Plex Mono";color:#123149;overflow-wrap:anywhere}.quiz{padding:17px 18px}.quiz p{font-size:11px;font-weight:600}.answers{display:grid;gap:8px}.answers button{text-align:left;border:1px solid #dce7ed;background:#f8fbfc;padding:11px;border-radius:6px;font-size:10px;color:#345267;cursor:pointer}.answers button:hover{border-color:#00aebd}.feedback{font-size:10px;margin-top:10px;min-height:16px;line-height:1.6}
+footer{background:#071322;color:#9bb0bf;text-align:center;padding:22px;font-size:10px}footer a{color:#a8f3f2}
+@media(max-width:900px){.workspace{grid-template-columns:1fr}.lower{grid-template-columns:1fr}.infogrid{grid-template-columns:1fr 1fr}}
+@media(max-width:580px){header{padding:11px 4%}.brand strong{font-size:10px}.brand small{font-size:7px}.hero{padding:30px 5%}.hero p{font-size:12px}main{width:94%;margin-top:15px}.readouts{grid-template-columns:repeat(2,minmax(0,1fr));padding:11px}.panelhead{padding:13px}.controls{padding:14px}.infogrid{grid-template-columns:1fr}.circuit-wrap{padding:5px}.circuit-caption{padding:0 8px 10px}canvas{height:220px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="../../index.html"><img src="../../psc-logo-transparent.png" alt="PSC logo"><span><strong>PSC VIRTUAL LABORATORY</strong><small>PHYSICAL SCIENCES CONSULTORIUM</small></span></a><a href="../../index.html#experiments">← All experiments</a></header>
+<section class="hero"><div class="eyebrow">LEVEL 03 · ELECTRICITY &amp; MAGNETISM</div><h1>Anderson Bridge</h1><p>Determine the self-inductance and effective series resistance of an unknown coil using a fixed standard capacitor, non-inductive resistors and the null-balance principle of an AC bridge.</p></section>
+<main>
+<div class="workspace">
+<div class="stack">
+<section class="panel"><div class="panelhead"><strong>Anderson Bridge · AC network</strong><span>CANONICAL SIX-ARM TOPOLOGY</span></div>
+<div class="circuit-wrap">
+<svg class="circuit" viewBox="0 0 760 360" role="img" aria-label="Anderson bridge circuit. AC source is connected between A and C. Unknown coil and series resistance occupy A-B. R3 connects B-C, R2 connects A-D, R4 connects D-C. Auxiliary resistor r connects D-E and standard capacitor C connects E-C. Null detector connects B-E.">
+<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#dce8ed" stroke-width=".7"/></pattern></defs><rect width="760" height="360" fill="url(#grid)"/>
+<!-- Main bridge diamond A-B-C-D-A -->
+<path class="wire" d="M115 178H180 M300 178H610 M115 178L300 70H610L300 290H115Z"/>
+<!-- Source on A-C baseline -->
+<path class="wire" d="M115 178V265H610V178"/><circle class="part" cx="362" cy="265" r="25"/><path d="M346 265c5-12 11-12 16 0s11 12 16 0" fill="none" stroke="#087f8d" stroke-width="2"/>
+<!-- Unknown coil and R1 series A-B -->
+<path class="wire" d="M180 178c0-17 22-17 22 0s22 17 22 0 22-17 22 0 22 17 22 0M180 178H180"/>
+<path class="wire" d="M180 178L300 70"/>
+<!-- R3 arm B-C -->
+<path class="wire" d="M300 70H370l8-11 12 22 12-22 12 22 12-22 8 11H610"/>
+<!-- R2 arm A-D -->
+<path class="wire" d="M115 178L190 247l-7 10 22 2-7 11 22 2-7 11 22 2 7-5L300 290"/>
+<!-- R4 arm D-C -->
+<path class="wire" d="M300 290H370l8-11 12 22 12-22 12 22 12-22 8 11H610"/>
+<!-- Auxiliary r branch D-E and capacitor E-C -->
+<path class="wire" d="M300 290V222H435"/><path class="wire" d="M435 222l8-10 12 20 12-20 12 20 8-10H520V178L610 178"/>
+<path d="M520 154V202 M536 154V202" stroke="#087f8d" stroke-width="4" stroke-linecap="round"/><path class="wire" d="M536 178H610"/>
+<!-- Detector B-E -->
+<path class="wire" d="M300 70V105H420"/><circle class="detector" cx="450" cy="105" r="24"/><path d="M450 105l10-11" class="detector-needle" id="needle"/><path class="wire" d="M474 105H520V222"/>
+<!-- Nodes -->
+<circle class="node" cx="115" cy="178" r="5"/><circle class="node" cx="300" cy="70" r="5"/><circle class="node" cx="610" cy="178" r="5"/><circle class="node" cx="300" cy="290" r="5"/><circle class="node" cx="520" cy="222" r="4"/>
+<g class="parttext"><text x="98" y="160">A</text><text x="286" y="48">B</text><text x="625" y="182">C</text><text x="286" y="316">D</text><text x="525" y="239">E</text></g>
+<g class="smalltext"><text x="200" y="126">Unknown coil (Lₓ, Rₓ)</text><text x="200" y="141">+ series trim R₁</text><text x="475" y="52">R₃</text><text x="174" y="325">R₂</text><text x="474" y="325">R₄</text><text x="370" y="246">r</text><text x="542" y="150">C</text><text x="450" y="73" text-anchor="middle">NULL DETECTOR</text><text x="362" y="307" text-anchor="middle">AC SOURCE</text><text x="18" y="24">PSC // AC BRIDGE LAB</text></g>
+<g class="svgvalue"><text id="svgR2" x="150" y="220">R₂ = 120 Ω</text><text id="svgr" x="370" y="265">r = 54 Ω</text><text id="svgC" x="550" y="130">C = 1.0 µF</text><text id="svgf" x="610" y="340" text-anchor="end">f = 1 kHz</text></g>
+</svg>
+</div><div class="circuit-caption">Schematic uses the Anderson arrangement: source A–C; detector B–E; unknown series RL arm A–B; resistive arms R₂ (A–D), R₃ (B–C), R₄ (D–C); auxiliary resistor r (D–E); standard capacitor C (E–C). The schematic is not a generic four-arm Wheatstone bridge.</div>
+<div class="readouts">
+<div class="metric"><small>Detector voltage</small><strong id="detectorV">—</strong><em>|Vᴮ − Vᴱ| · mV</em></div><div class="metric"><small>Balance state</small><strong id="balanceRead">Unbalanced</strong><em>null detector</em></div><div class="metric"><small>Calculated Lₓ</small><strong id="inductanceRead">—</strong><em>from balance settings</em></div><div class="metric"><small>Calculated Rₓ</small><strong id="coilResistanceRead">—</strong><em>effective series resistance</em></div>
+</div></section>
+<section class="panel"><div class="panelhead"><strong>Null detector response</strong><span>COMPLEX AC IMBALANCE</span></div><div class="detector-row"><div class="detector-readout"><strong id="detectorMagnitude">—</strong><span>Detector voltage magnitude · RMS</span><div class="meter-track"><div class="meter-fill" id="meterFill"></div></div></div><div class="detector-readout"><strong id="detectorPhase">—</strong><span>Detector phase relative to source</span></div></div><div class="balance-status" id="balanceStatus" role="status">Adjust R₂ and r to minimise the detector voltage. At balance, the detector voltage approaches zero.</div></section>
+<section class="panel"><div class="panelhead"><strong>Balance response</strong><span>DETECTOR VOLTAGE VS AUXILIARY RESISTANCE</span></div><div class="chartwrap"><canvas id="balanceChart" aria-label="Graph of detector voltage magnitude against auxiliary resistance"></canvas><div class="chartnote" id="chartNote">The curve is recalculated from the complex AC bridge network for the selected circuit settings.</div></div></section>
+</div>
+<aside class="stack">
+<section class="panel"><div class="panelhead"><strong>Unknown coil and source</strong><span>REFERENCE MODEL</span></div><div class="controls">
+<div class="control"><div class="controltop"><label for="coilL">Unknown inductance Lₓ</label><output class="val" id="coilLOut">180 mH</output></div><input id="coilL" type="range" min="50" max="600" step="5" value="180"><div class="limits"><span>50 mH</span><span>600 mH</span></div></div>
+<div class="control"><div class="controltop"><label for="coilR">Coil series resistance Rₓ</label><output class="val" id="coilROut">120 Ω</output></div><input id="coilR" type="range" min="20" max="500" step="5" value="120"><div class="limits"><span>20 Ω</span><span>500 Ω</span></div></div>
+<div class="control"><div class="controltop"><label for="sourceV">AC source voltage (rms)</label><output class="val" id="sourceVOut">10 V</output></div><input id="sourceV" type="range" min="1" max="20" step=".5" value="10"><div class="limits"><span>1 V</span><span>20 V</span></div></div>
+<div class="control"><div class="controltop"><label for="frequency">Source frequency</label><output class="val" id="frequencyOut">1000 Hz</output></div><input id="frequency" type="range" min="100" max="5000" step="50" value="1000"><div class="limits"><span>100 Hz</span><span>5 kHz</span></div></div>
+<div class="control"><div class="controltop"><label for="capacitance">Standard capacitor C</label><output class="val" id="capacitanceOut">1.0 µF</output></div><input id="capacitance" type="range" min=".2" max="5" step=".1" value="1"><div class="limits"><span>0.2 µF</span><span>5 µF</span></div><p class="help">The capacitor is fixed during a balance run; choose its value before balancing.</p></div>
+</div></section>
+<section class="panel"><div class="panelhead"><strong>Bridge balance controls</strong><span>ADJUSTABLE RESISTANCES</span></div><div class="controls">
+<div class="control"><div class="controltop"><label for="R2">Resistance R₂</label><output class="val" id="R2Out">120 Ω</output></div><input id="R2" type="range" min="20" max="500" step="1" value="120"><div class="limits"><span>20 Ω</span><span>500 Ω</span></div><p class="help">Primary resistance adjustment. At balance it determines the coil's series resistance.</p></div>
+<div class="control"><div class="controltop"><label for="r">Auxiliary resistance r</label><output class="val" id="rOut">54 Ω</output></div><input id="r" type="range" min="0" max="1000" step="1" value="54"><div class="limits"><span>0 Ω</span><span>1000 Ω</span></div><p class="help">Fine adjustment for the inductive balance. Keep R₃ and R₄ fixed during a trial.</p></div>
+<div class="actions"><button class="btn accent" id="autoBalance">Find theoretical balance</button><button class="btn secondary" id="reset">Reset controls ↺</button></div>
+<p class="help">R₃ = 1.00 kΩ and R₄ = 1.00 kΩ are fixed non-inductive arms in this model. Use the sliders to balance manually or use the theoretical setting as a check.</p>
+</div></section>
+<section class="panel"><div class="panelhead"><strong>Calculated balance values</strong><span>NULL CONDITION</span></div><div class="controls">
+<div class="metric"><small>Reference inductance</small><strong id="referenceL">180.0 mH</strong><em>hidden model parameter, shown for comparison</em></div>
+<div class="metric" style="margin-top:9px"><small>Inductance error</small><strong id="errorL">—</strong><em>relative to reference coil</em></div>
+<div class="metric" style="margin-top:9px"><small>Reference coil resistance</small><strong id="referenceR">120 Ω</strong><em>model input</em></div>
+<div class="metric" style="margin-top:9px"><small>Resistance error</small><strong id="errorR">—</strong><em>relative to reference coil</em></div>
+</div></section>
+</aside>
+</div>
+<div class="lower">
+<section class="panel"><div class="panelhead"><strong>Observation table</strong><span id="count">0 READINGS</span></div><div class="tablewrap"><table><thead><tr><th>Trial</th><th>R₂ (Ω)</th><th>r (Ω)</th><th>Detector (mV)</th><th>Lₓ (mH)</th><th>Rₓ (Ω)</th><th>Error L (%)</th></tr></thead><tbody id="rows"><tr><td class="empty" colspan="7">No observations recorded yet.</td></tr></tbody></table></div><div class="tableactions"><button class="btn secondary" id="record">＋ Record balance</button><button class="btn secondary" id="csv" disabled>↓ Export CSV</button><button class="btn secondary" id="clear" disabled>Clear data</button></div></section>
+<section class="panel"><div class="panelhead"><strong>Procedure and investigation</strong><span>GUIDED EXPERIMENT</span></div><div class="controls"><ol style="padding-left:17px;margin:0;color:#63798b;font-size:10px;line-height:1.9"><li>Set the unknown coil, source frequency and standard capacitor.</li><li>Keep R₃ and R₄ fixed; adjust R₂ to approach resistance balance.</li><li>Adjust auxiliary resistance r to minimise the detector response.</li><li>Fine-tune R₂ and r alternately until a null is obtained.</li><li>Calculate Lₓ and Rₓ from the balance settings.</li><li>Repeat with a different standard capacitance and compare the result.</li><li>Record observations and export the data for analysis.</li></ol><p class="help">Use “Find theoretical balance” to check the expected null point after manual exploration.</p></div></section>
+</div>
+<div class="infogrid">
+<section class="info"><h3>01 / Aim and apparatus</h3><p>To determine the self-inductance and effective series resistance of an unknown coil using an Anderson Bridge.</p><ul><li>Unknown coil represented by Lₓ in series with Rₓ</li><li>Fixed standard capacitor C</li><li>Non-inductive resistors R₂, R₃ and R₄</li><li>Auxiliary variable resistor r</li><li>Sinusoidal AC source and null detector</li></ul></section>
+<section class="info"><h3>02 / Principle</h3><p>Anderson Bridge is a modification of the Maxwell inductance-capacitance bridge. It measures an unknown self-inductance in terms of a standard capacitor and resistances. At balance, the detector branch carries no current and the potentials at B and E are equal.</p><div class="eq">Vᴮ − Vᴱ = 0</div><p>Balance is independent of source amplitude and, for ideal components, the derived balance equations do not explicitly depend on frequency.</p></section>
+<section class="info"><h3>03 / Balance equations</h3><p>For the topology shown above, with the unknown coil in A–B and the detector connected between B and E:</p><div class="eq">Rₓ = (R₂R₃ / R₄)</div><div class="eq">Lₓ = C(R₂R₃ / R₄) [R₄ + r(1 + R₄/R₂)]</div><p>Equivalent form: Lₓ = C(R₃/R₄)[R₂R₄ + r(R₂ + R₄)]. All resistances are in Ω and C in F; Lₓ is in H.</p></section>
+</div>
+<div class="infogrid">
+<section class="info"><h3>04 / Model and assumptions</h3><ul><li>Sinusoidal steady-state AC; displayed source and detector values are RMS phasor quantities.</li><li>Unknown coil is modelled as an ideal inductance in series with a constant resistance.</li><li>R₂, R₃, R₄ and r are ideal, non-inductive resistors.</li><li>Standard capacitor is ideal and lossless.</li><li>Detector is high impedance and does not load the bridge.</li><li>Wires and source internal impedance are neglected.</li></ul></section>
+<section class="info"><h3>05 / Advantages and limitations</h3><p><strong>Advantages:</strong> uses a fixed standard capacitor; provides independent resistance and inductance balance adjustments; useful over a broad range of inductance values.</p><p><strong>Limitations:</strong> more complex wiring than a Maxwell bridge; stray capacitance and imperfect shielding can affect precision. Real coil parameters may vary with frequency, temperature and magnetic-core conditions.</p></section>
+<section class="info"><h3>06 / Scientific interpretation</h3><p>The balance equations give the coil's effective series resistance and self-inductance at the operating conditions. A near-zero detector magnitude indicates a null; it is not a direct measurement of the coil current. In this virtual experiment, the unknown reference values are model inputs, not laboratory measurements.</p></section>
+</div>
+<section class="panel" style="margin-top:17px"><div class="panelhead"><strong>Knowledge check</strong><span>TEST YOUR UNDERSTANDING</span></div><div class="quiz"><p>What is the defining condition at balance in an Anderson Bridge?</p><div class="answers"><button data-a="a">The potential difference between the detector terminals is zero.</button><button data-a="b">The capacitor current is zero.</button><button data-a="c">The source current is zero.</button></div><div class="feedback" id="feedback" role="status" aria-live="polite"></div></div></section>
+</main>
+<footer>PSC Virtual Laboratory · Physical Sciences Consultorium · <a href="../../index.html">Laboratory home</a></footer>
+<script>
+(()=>{"use strict";
+const $=id=>document.getElementById(id), fixed={R3:1000,R4:1000}, readings=[];
+const get=id=>$(id).valueAsNumber, fmt=(v,n=2)=>Number(v).toFixed(n);
+const params=()=>({L:get("coilL")/1000,Rx:get("coilR"),V:get("sourceV"),f:get("frequency"),C:get("capacitance")*1e-6,R2:get("R2"),r:get("r"),R3:fixed.R3,R4:fixed.R4});
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1]], sub=(a,b)=>[a[0]-b[0],a[1]-b[1]], mul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]], div=(a,b)=>{const d=b[0]*b[0]+b[1]*b[1];return[(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d]}, mag=a=>Math.hypot(a[0],a[1]);
+function solve(A,b){const n=b.length,M=A.map((row,i)=>row.map(v=>v.slice()).concat([b[i].slice()]));for(let k=0;k<n;k++){let p=k;for(let i=k+1;i<n;i++)if(mag(M[i][k])>mag(M[p][k]))p=i;if(mag(M[p][k])<1e-18)throw Error("Singular bridge network");[M[k],M[p]]=[M[p],M[k]];const pivot=M[k][k];for(let j=k;j<=n;j++)M[k][j]=div(M[k][j],pivot);for(let i=0;i<n;i++){if(i===k)continue;const f=M[i][k];for(let j=k;j<=n;j++)M[i][j]=sub(M[i][j],mul(f,M[k][j]));}}return M.map(row=>row[n]);}
+function network(p){const w=2*Math.PI*p.f,Zx=[p.Rx,p.L*w],Yx=div([1,0],Zx),Y3=[1/p.R3,0],Y2=[1/p.R2,0],Y4=[1/p.R4,0],Yr=[1/p.r||0,0],Yc=[0,w*p.C]; // r=0 is treated as an open branch limit
+const yre=p.r>0?Yr:[0,0];
+const A=[[add(add(Yx,Y3),[0,0]),[0,0],[-Yx[0],-Yx[1]]],
+[[0,0],add(add(add(Y2,Y4),yre),Yc),[-yre[0],-yre[1]]],
+[[-Yx[0],-Yx[1]],[-yre[0],-yre[1]],add(add(Yx,yre),Yc)]];
+// Unknown node order B,D,E; source node A=V, C=0.
+// B: (B-A)Yx + B Y3 + detector ignored =0
+// D: (D-A)Y2 + D Y4 + (D-E)Yr =0
+// E: (E-D)Yr + E Yc =0; detector branch open.
+const rhs=[mul(Yx,[p.V,0]),mul(Y2,[p.V,0]),[0,0]];
+const [B,D,E]=solve(A,rhs);return{B,D,E,det:sub(B,E),w};}
+function theoretical(p){const Rx=p.R2*p.R3/p.R4;const L=p.C*(p.R3/p.R4)*(p.R2*p.R4+p.r*(p.R2+p.R4));return{Rx,L};}
+function calc(p){const net=network(p),t=theoretical(p),d=mag(net.det),phase=Math.atan2(net.det[1],net.det[0])*180/Math.PI;return{...net,...t,detector:d,phase};}
+function fmtL(v){return v>=1?fmt(v,4)+" H":fmt(v*1000,2)+" mH";}
+function update(){const p=params(),c=calc(p),errL=Math.abs(c.L-p.L)/p.L*100,errR=Math.abs(c.Rx-p.Rx)/p.Rx*100,balanced=c.det<0.001;
+$("coilLOut").textContent=fmt(p.L*1000,0)+" mH";$("coilROut").textContent=fmt(p.Rx,0)+" Ω";$("sourceVOut").textContent=fmt(p.V,1)+" V";$("frequencyOut").textContent=fmt(p.f,0)+" Hz";$("capacitanceOut").textContent=fmt(p.C*1e6,1)+" µF";$("R2Out").textContent=fmt(p.R2,0)+" Ω";$("rOut").textContent=fmt(p.r,0)+" Ω";
+$("svgR2").textContent="R₂ = "+fmt(p.R2,0)+" Ω";$("svgr").textContent="r = "+fmt(p.r,0)+" Ω";$("svgC").textContent="C = "+fmt(p.C*1e6,1)+" µF";$("svgf").textContent="f = "+fmt(p.f,0)+" Hz";
+$("detectorV").textContent=fmt(c.detector*1000,4);$("balanceRead").textContent=balanced?"Near null":"Unbalanced";$("balanceRead").style.color=balanced?"#087f70":"#b8750d";$("inductanceRead").textContent=fmtL(c.L);$("coilResistanceRead").textContent=fmt(c.Rx,2)+" Ω";
+$("detectorMagnitude").textContent=fmt(c.detector*1000,4)+" mV";$("detectorPhase").textContent=fmt(c.phase,1)+"°";$("meterFill").style.width=Math.min(100,c.detector/p.V*100*5)+"%";
+$("referenceL").textContent=fmt(p.L*1000,1)+" mH";$("referenceR").textContent=fmt(p.Rx,0)+" Ω";$("errorL").textContent=fmt(errL,3)+"%";$("errorR").textContent=fmt(errR,3)+"%";
+$("balanceStatus").className="balance-status "+(balanced?"good":c.detector/p.V<.01?"warn":"");$("balanceStatus").textContent=balanced?"Bridge is at null within the 1 mV RMS criterion. The detector terminals are at nearly equal potential.":c.detector/p.V<.01?"Close to balance. Fine-tune R₂ and r alternately to reduce the remaining AC detector voltage.":"Bridge is unbalanced. Adjust R₂ to correct the resistive component and r to correct the inductive component.";
+$("needle").setAttribute("transform","rotate("+Math.max(-42,Math.min(42,c.phase*.35))+" 450 105)");
+drawChart(p);return c;}
+function drawChart(p){const cv=$("balanceChart"),ctx=cv.getContext("2d"),w=Math.max(280,cv.clientWidth),h=245,dpr=window.devicePixelRatio||1;cv.width=w*dpr;cv.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);const L=48,R=14,T=15,B=37,pw=w-L-R,ph=h-T-B,rmax=1000,vals=[];for(let i=0;i<=160;i++){const r=rmax*i/160;vals.push({r,d:calc({...p,r}).detector*1000});}const ymax=Math.max(1,...vals.map(v=>v.d))*1.08,x=v=>L+v/rmax*pw,y=v=>T+ph-v/ymax*ph;ctx.font="10px Inter";ctx.fillStyle="#718696";ctx.strokeStyle="#e3ebf0";for(let i=0;i<=4;i++){const xx=L+pw*i/4;ctx.beginPath();ctx.moveTo(xx,T);ctx.lineTo(xx,T+ph);ctx.stroke();ctx.textAlign="center";ctx.fillText(fmt(rmax*i/4,0),xx,T+ph+15);const yy=T+ph-ph*i/4;ctx.beginPath();ctx.moveTo(L,yy);ctx.lineTo(w-R,yy);ctx.stroke();ctx.textAlign="right";ctx.fillText(fmt(ymax*i/4,2),L-6,yy+3);}ctx.strokeStyle="#607b8e";ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,T+ph);ctx.lineTo(w-R,T+ph);ctx.stroke();ctx.strokeStyle="#00aebd";ctx.lineWidth=2.4;ctx.beginPath();vals.forEach((v,i)=>i?ctx.lineTo(x(v.r),y(v.d)):ctx.moveTo(x(v.r),y(v.d)));ctx.stroke();ctx.strokeStyle="#e99a19";ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(x(p.r),T);ctx.lineTo(x(p.r),T+ph);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle="#536d80";ctx.textAlign="center";ctx.fillText("Auxiliary resistance r (Ω)",L+pw/2,h-3);ctx.save();ctx.translate(11,T+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText("Detector voltage (mV)",0,0);ctx.restore();$("chartNote").textContent="At the selected R₂ = "+fmt(p.R2,0)+" Ω, detector response is plotted against r. The minimum is the inductive-balance setting; a simultaneous null also requires the correct R₂.";}
+function render(){ $("count").textContent=readings.length+" READING"+(readings.length===1?"":"S");$("csv").disabled=$("clear").disabled=!readings.length;$("rows").innerHTML=readings.length?readings.map((d,i)=>"<tr><td>"+(i+1)+"</td><td>"+fmt(d.R2,1)+"</td><td>"+fmt(d.r,1)+"</td><td>"+fmt(d.detector*1000,4)+"</td><td>"+fmt(d.L*1000,3)+"</td><td>"+fmt(d.Rx,2)+"</td><td>"+fmt(d.errL,3)+"</td></tr>").join(""):'<tr><td class="empty" colspan="7">No observations recorded yet.</td></tr>';}
+function autoBalance(){const p=params(),R2=p.Rx*p.R4/p.R3,r=(p.L*p.R4/(p.C*p.R3)-R2*p.R4)/(R2+p.R4);$("R2").value=Math.max(20,Math.min(500,R2));$("r").value=Math.max(0,Math.min(1000,r));update();}
+["coilL","coilR","sourceV","frequency","capacitance","R2","r"].forEach(id=>$(id).addEventListener("input",update));
+$("autoBalance").addEventListener("click",autoBalance);
+$("reset").addEventListener("click",()=>{Object.entries({coilL:180,coilR:120,sourceV:10,frequency:1000,capacitance:1,R2:120,r:54}).forEach(([id,v])=>$(id).value=v);update();});
+$("record").addEventListener("click",()=>{const p=params(),c=calc(p);readings.push({...c,R2:p.R2,r:p.r,errL:Math.abs(c.L-p.L)/p.L*100});render();});
+$("clear").addEventListener("click",()=>{readings.length=0;render();});
+$("csv").addEventListener("click",()=>{if(!readings.length)return;const lines=["Trial,R2_ohm,r_ohm,Detector_mV,Calculated_L_H,Calculated_R_ohm,Reference_L_H,Reference_R_ohm,Inductance_error_percent"];readings.forEach((d,i)=>lines.push([i+1,d.R2,d.r,d.detector*1000,d.L,d.Rx,d.Lref,d.Rref,d.errL].map(v=>Number(v).toFixed(8)).join(",")));const blob=new Blob([lines.join("\n")],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="PSC-Anderson-Bridge-observations.csv";a.click();URL.revokeObjectURL(url);});
+document.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>{$("feedback").textContent=b.dataset.a==="a"?"Correct. At balance, the detector terminals are at equal potential and detector current is zero.":"Not quite. The source continues to drive the bridge; the null condition applies to the detector branch."; $("feedback").style.color=b.dataset.a==="a"?"#087f70":"#a76812";}));
+window.addEventListener("resize",()=>drawChart(params()));
+// Independent reference check: chosen settings should produce a near-null bridge and recover the known coil values.
+const p0=params(),c0=calc(p0);if(Math.abs(c0.Rx-p0.Rx)>1e-8||Math.abs(c0.L-p0.L)>1e-8||c0.detector>0.002)throw new Error("Anderson bridge reference-balance check failed: "+JSON.stringify({Rx:c0.Rx,L:c0.L,detector:c0.detector}));
+update();render();
+})(); 
+</script>
+</body></html>
