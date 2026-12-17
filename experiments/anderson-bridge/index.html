@@ -54,7 +54,7 @@ footer{background:#071322;color:#9bb0bf;text-align:center;padding:22px;font-size
 <g transform="translate(463 240) rotate(-20)"><path class="wire" d="M-65 0H-48l8-10 12 20 12-20 12 20 12-20 8 10H65"/></g>
 <!-- Auxiliary branch D-E with r, then standard capacitor E-C -->
 <path class="wire" d="M300 300V248H365"/><path class="wire" d="M365 248l8-10 12 20 12-20 12 20 8-10H505"/>
-<path class="wire" d="M505 248V180H625"/><path d="M490 164V196 M506 164V196" stroke="#087f8d" stroke-width="4" stroke-linecap="round"/>
+<path class="wire" d="M505 248V180H490 M506 180H625"/><path d="M490 164V196 M506 164V196" stroke="#087f8d" stroke-width="4" stroke-linecap="round"/>
 <!-- Null detector branch B-E -->
 <path class="wire" d="M300 65V95H395"/><circle class="detector" cx="430" cy="95" r="24"/><path d="M430 95l10-11" class="detector-needle" id="needle"/><path class="wire" d="M454 95H505V248"/>
 <!-- Source branch A-C, below diamond -->
@@ -80,7 +80,7 @@ footer{background:#071322;color:#9bb0bf;text-align:center;padding:22px;font-size
 </div></section>
 <section class="panel"><div class="panelhead"><strong>Bridge balance controls</strong><span>ADJUSTABLE RESISTANCES</span></div><div class="controls">
 <div class="control"><div class="controltop"><label for="R2">Resistance R₂</label><output class="val" id="R2Out">120 Ω</output></div><input id="R2" type="range" min="20" max="500" step="1" value="120"><div class="limits"><span>20 Ω</span><span>500 Ω</span></div><p class="help">Primary resistance adjustment. At balance it determines the coil's series resistance.</p></div>
-<div class="control"><div class="controltop"><label for="r">Auxiliary resistance r</label><output class="val" id="rOut">53.6 Ω</output></div><input id="r" type="range" min="0" max="1000" step="0.1" value="53.6"><div class="limits"><span>0 Ω</span><span>1000 Ω</span></div><p class="help">Fine adjustment for the inductive balance. Keep R₃ and R₄ fixed during a trial.</p></div>
+<div class="control"><div class="controltop"><label for="r">Auxiliary resistance r</label><output class="val" id="rOut">53.6 Ω</output></div><input id="r" type="range" min="1" max="1000" step="0.1" value="53.6"><div class="limits"><span>0 Ω</span><span>1000 Ω</span></div><p class="help">Fine adjustment for the inductive balance. Keep R₃ and R₄ fixed during a trial.</p></div>
 <div class="actions"><button class="btn accent" id="autoBalance">Find theoretical balance</button><button class="btn secondary" id="reset">Reset controls ↺</button></div>
 <p class="help">R₃ = 1.00 kΩ and R₄ = 1.00 kΩ are fixed non-inductive arms in this model. Use the sliders to balance manually or use the theoretical setting as a check.</p>
 </div></section>
