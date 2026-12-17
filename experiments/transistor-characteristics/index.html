@@ -11,7 +11,43 @@
 <main class="wrap"><section class="intro"><div class="eyebrow">Semiconductor Devices · Experiment 020 · Level 03</div><h1>Semiconductor Transistor Characteristics</h1><p>Investigate the input and output characteristics of an NPN bipolar junction transistor in the common-emitter (CE) configuration. Explore base control, collector response, current gain and the cutoff, active and saturation operating regions.</p></section>
 <div class="grid">
 <section class="panel"><div class="head"><strong>Common-emitter circuit and live response</strong><span class="meta" id="state">BIAS OFF</span></div><div class="body">
-<div class="stage"><svg viewBox="0 0 640 280" role="img" aria-label="NPN transistor in common-emitter configuration with base and collector supplies"><g stroke="#8debf0" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M100 135H250M100 135V65M100 65H250M390 65H525V135M390 135H525V65M320 185V230H100V135"/><path d="M250 135L320 105L320 165Z" stroke="#fff"/><path d="M320 135H390M320 105L350 65M320 165L350 205"/><path d="M338 196l12 9-2-15" stroke="#fff"/></g><g fill="#fff"><circle cx="100" cy="135" r="5"/><circle cx="525" cy="65" r="5"/><circle cx="320" cy="230" r="5"/></g><g class="caption"><text x="100" y="42" text-anchor="middle">BASE BIAS</text><text x="100" y="163" text-anchor="middle">VBB</text><text x="475" y="42" text-anchor="middle">COLLECTOR SUPPLY</text><text x="525" y="163" text-anchor="middle">VCC</text><text x="320" y="255" text-anchor="middle">COMMON EMITTER</text><text x="273" y="119" text-anchor="end">B</text><text x="361" y="57">C</text><text x="360" y="216">E</text><text x="320" y="18" text-anchor="middle" id="diagramMode">COMMON-EMITTER · NPN</text></g></svg></div>
+<div class="stage"><svg viewBox="0 0 760 360" role="img" aria-label="Common-emitter NPN transistor test circuit showing separate base and collector supplies, base resistor RB, collector load resistor RC, base and collector ammeters, emitter common and voltmeter connections">
+<defs><marker id="arrowNPN" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="#fff" stroke-width="1.2"/></marker></defs>
+<g stroke="#8debf0" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<!-- Base-bias branch and series resistor -->
+<path d="M70 175H120M70 175V95M70 95H135M215 95H285V175H350"/>
+<path d="M135 95l8-10 12 20 12-20 12 20 12-20 12 20 12-10" />
+<!-- Collector supply and load branch -->
+<path d="M690 175V75H635M555 75H505V120L455 150"/>
+<path d="M635 75l-8-10-12 20-12-20-12 20-12-20-12 10"/>
+<!-- transistor symbol -->
+<path d="M350 135V225" stroke="#fff" stroke-width="4"/>
+<path d="M350 155L455 105M350 205L455 255" stroke="#fff" stroke-width="4"/>
+<path d="M425 240L455 255L441 225" stroke="#fff" stroke-width="2.5"/>
+<!-- collector/emitter circuit wiring -->
+<path d="M455 105L505 120M455 255V295H690V175M70 175V295H350V225" opacity=".9"/>
+<!-- emitter common node -->
+<path d="M455 295V315M435 315H475M441 324H469M449 333H461" stroke="#fff" stroke-width="2.5"/>
+<!-- meters -->
+<circle cx="285" cy="175" r="20" stroke="#fff"/><circle cx="505" cy="120" r="20" stroke="#fff"/>
+<circle cx="535" cy="265" r="18" stroke="#fff" opacity=".85"/>
+<!-- base and collector supply symbols -->
+<path d="M54 135H86M60 145H80" stroke="#fff" stroke-width="2.5"/>
+<path d="M674 115H706M680 125H700" stroke="#fff" stroke-width="2.5"/>
+<!-- VBE / VCE voltmeter lead indicators -->
+<path d="M320 175V255H350M535 245V255H455" stroke="#e99a19" stroke-width="2" stroke-dasharray="5 5"/>
+</g>
+<g fill="#fff"><circle cx="350" cy="175" r="4"/><circle cx="455" cy="105" r="4"/><circle cx="455" cy="255" r="4"/><circle cx="455" cy="295" r="4"/></g>
+<g class="caption">
+<text x="70" y="52" text-anchor="middle">BASE SUPPLY</text><text x="70" y="195" text-anchor="middle">+VBB</text>
+<text x="175" y="65" text-anchor="middle">RB</text><text x="285" y="181" text-anchor="middle" fill="#0b1628" font-weight="700">A</text><text x="285" y="215" text-anchor="middle">IB</text>
+<text x="690" y="38" text-anchor="middle">COLLECTOR SUPPLY</text><text x="690" y="195" text-anchor="middle">+VCC</text><text x="595" y="48" text-anchor="middle">RC</text>
+<text x="505" y="126" text-anchor="middle" fill="#0b1628" font-weight="700">A</text><text x="505" y="158" text-anchor="middle">IC</text>
+<text x="350" y="119" text-anchor="middle">B</text><text x="467" y="96">C</text><text x="467" y="274">E</text>
+<text x="535" y="271" text-anchor="middle" fill="#0b1628" font-weight="700">V</text><text x="568" y="289">VCE</text>
+<text x="350" y="350" text-anchor="middle">COMMON / 0 V</text><text x="380" y="25" text-anchor="middle" id="diagramMode">COMMON-EMITTER · NPN BJT</text>
+<text x="322" y="245" text-anchor="end" fill="#f6b94a">VBE</text>
+</g></svg></div>
 <div class="readouts"><div class="readout"><span>Base current, IB</span><b id="ibRead">0.0 µA</b></div><div class="readout"><span>Collector current, IC</span><b id="icRead">0.00 mA</b></div><div class="readout"><span>Collector voltage, VCE</span><b id="vceRead">0.00 V</b></div></div>
 <div class="metrics"><div class="metric"><span>Current gain, β = IC / IB</span><b id="betaRead">—</b></div><div class="metric"><span>Operating region</span><b id="regionRead">Cutoff</b></div></div>
 <p class="note">The diagram represents the CE test configuration. Readouts and curves are generated by the stated pedagogical transistor model; they are not measurements from a physical device.</p></div></section>
