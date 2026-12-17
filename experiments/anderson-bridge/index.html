@@ -151,13 +151,13 @@ const add=(a,b)=>[a[0]+b[0],a[1]+b[1]], sub=(a,b)=>[a[0]-b[0],a[1]-b[1]], mul=(a
 function solve(A,b){const n=b.length,M=A.map((row,i)=>row.map(v=>v.slice()).concat([b[i].slice()]));for(let k=0;k<n;k++){let p=k;for(let i=k+1;i<n;i++)if(mag(M[i][k])>mag(M[p][k]))p=i;if(mag(M[p][k])<1e-18)throw Error("Singular bridge network");[M[k],M[p]]=[M[p],M[k]];const pivot=M[k][k];for(let j=k;j<=n;j++)M[k][j]=div(M[k][j],pivot);for(let i=0;i<n;i++){if(i===k)continue;const f=M[i][k];for(let j=k;j<=n;j++)M[i][j]=sub(M[i][j],mul(f,M[k][j]));}}return M.map(row=>row[n]);}
 function network(p){const w=2*Math.PI*p.f,Zx=[p.Rx,p.L*w],Yx=div([1,0],Zx),Y3=[1/p.R3,0],Y2=[1/p.R2,0],Y4=[1/p.R4,0],Yr=[1/p.r||0,0],Yc=[0,w*p.C]; // r=0 is treated as an open branch limit
 const yre=p.r>0?Yr:[0,0];
-const A=[[add(add(Yx,Y3),[0,0]),[0,0],[-Yx[0],-Yx[1]]],
-[[0,0],add(add(add(Y2,Y4),yre),Yc),[-yre[0],-yre[1]]],
-[[-Yx[0],-Yx[1]],[-yre[0],-yre[1]],add(add(Yx,yre),Yc)]];
+const A=[[add(Yx,Y3),[0,0],[0,0]],
+[[0,0],add(add(Y2,Y4),yre),[-yre[0],-yre[1]]],
+[[0,0],[-yre[0],-yre[1]],add(yre,Yc)]];
 // Unknown node order B,D,E; source node A=V, C=0.
-// B: (B-A)Yx + B Y3 + detector ignored =0
-// D: (D-A)Y2 + D Y4 + (D-E)Yr =0
-// E: (E-D)Yr + E Yc =0; detector branch open.
+// B: (B-A)Yx + B Y3 = 0; detector branch is open-circuit for the Thevenin voltage.
+// D: (D-A)Y2 + D Y4 + (D-E)Yr = 0.
+// E: (E-D)Yr + E Yc = 0. The detector reads V_B - V_E.
 const rhs=[mul(Yx,[p.V,0]),mul(Y2,[p.V,0]),[0,0]];
 const [B,D,E]=solve(A,rhs);return{B,D,E,det:sub(B,E),w};}
 function theoretical(p){const Rx=p.R2*p.R3/p.R4;const L=p.C*(p.R3/p.R4)*(p.R2*p.R4+p.r*(p.R2+p.R4));return{Rx,L};}
