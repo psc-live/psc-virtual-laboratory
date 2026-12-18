@@ -436,12 +436,15 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
     attempts++;
     if (window.goatcounter && window.goatcounter.visit_count) {
       clearInterval(timer);
+      const counter = document.getElementById("psc-visitor-counter");
+      counter.textContent = "";
       window.goatcounter.visit_count({
         append: "#psc-visitor-counter",
         no_branding: true,
+        attr: {width: "150", height: "60", title: "PSC Virtual Laboratory visitor count"},
         style: `
-          div { border: 1px solid rgba(57,220,230,.45); border-radius: 8px; background: rgba(255,255,255,.04); color: #ffffff; padding: 8px 14px; font: inherit; }
-          #gcvc-for { color: #a8f3f2; font-size: 12px; }
+          div { box-sizing: border-box; width: 150px; height: 60px; border: 1px solid rgba(57,220,230,.45); border-radius: 8px; background: transparent; color: #ffffff; padding: 5px 8px; font-family: Arial, sans-serif; }
+          #gcvc-for { color: #a8f3f2; font-size: 11px; }
           #gcvc-views { color: #ffffff; font-size: 20px; font-weight: 800; }
           #gcvc-by { display: none; }
         `
