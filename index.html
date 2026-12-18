@@ -174,9 +174,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .visitor-counter{padding:30px 20px 34px;background:linear-gradient(135deg,#0b1628,#102239);text-align:center;border-top:1px solid rgba(57,220,230,.16)}
 .visitor-counter-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
 .visitor-counter-label{color:#a8f3f2;font-size:.76rem;font-weight:800;letter-spacing:.16em}
-#psc-visitor-counter{display:inline-flex;align-items:center;min-height:34px;color:#fff;font-size:1.05rem;font-weight:800}
-#psc-visitor-counter a{color:#a8f3f2;text-decoration:none}
-#psc-visitor-counter a:hover{text-decoration:underline}
+#psc-visitor-counter{display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:30px;padding:0 9px;border-radius:4px;background:#fff;color:#0b1628;font-size:1rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;box-shadow:0 1px 3px rgba(0,0,0,.18)}
 
 </style>
 <script data-goatcounter="https://psc.goatcounter.com/count"
@@ -431,29 +429,20 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 
 <script>
 (function showPscVisitorCount() {
-  let attempts = 0;
-  const timer = setInterval(function () {
-    attempts++;
-    if (window.goatcounter && window.goatcounter.visit_count) {
-      clearInterval(timer);
-      const counter = document.getElementById("psc-visitor-counter");
-      counter.textContent = "";
-      window.goatcounter.visit_count({
-        append: "#psc-visitor-counter",
-        no_branding: true,
-        attr: {width: "150", height: "60", title: "PSC Virtual Laboratory visitor count"},
-        style: `
-          div { box-sizing: border-box; width: 150px; height: 60px; border: 1px solid rgba(57,220,230,.45); border-radius: 8px; background: transparent; color: #ffffff; padding: 5px 8px; font-family: Arial, sans-serif; }
-          #gcvc-for { color: #a8f3f2; font-size: 11px; }
-          #gcvc-views { color: #ffffff; font-size: 20px; font-weight: 800; }
-          #gcvc-by { display: none; }
-        `
-      });
-    } else if (attempts >= 50) {
-      clearInterval(timer);
-      document.getElementById("psc-visitor-counter").textContent = "Visitor count unavailable";
-    }
-  }, 100);
+  const counter = document.getElementById("psc-visitor-counter");
+  fetch("https://psc.goatcounter.com/counter/" + encodeURIComponent("/psc-virtual-laboratory") + ".json")
+    .then(function (response) {
+      if (!response.ok) throw new Error("Counter request failed");
+      return response.json();
+    })
+    .then(function (data) {
+      counter.textContent = data.count || "0";
+      counter.setAttribute("aria-label", (data.count || "0") + " visits");
+    })
+    .catch(function () {
+      counter.textContent = "—";
+      counter.setAttribute("aria-label", "Visitor count unavailable");
+    });
 })();
 </script>
 
