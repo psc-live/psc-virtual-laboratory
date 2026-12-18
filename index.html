@@ -436,7 +436,16 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
     attempts++;
     if (window.goatcounter && window.goatcounter.visit_count) {
       clearInterval(timer);
-      window.goatcounter.visit_count({append: "#psc-visitor-counter"});
+      window.goatcounter.visit_count({
+        append: "#psc-visitor-counter",
+        no_branding: true,
+        style: `
+          div { border: 1px solid rgba(57,220,230,.45); border-radius: 8px; background: rgba(255,255,255,.04); color: #ffffff; padding: 8px 14px; font: inherit; }
+          #gcvc-for { color: #a8f3f2; font-size: 12px; }
+          #gcvc-views { color: #ffffff; font-size: 20px; font-weight: 800; }
+          #gcvc-by { display: none; }
+        `
+      });
     } else if (attempts >= 50) {
       clearInterval(timer);
       document.getElementById("psc-visitor-counter").textContent = "Visitor count unavailable";
