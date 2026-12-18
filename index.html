@@ -169,6 +169,15 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 }
 @media(max-width:390px){.brand-name{font-size:10px}.brand-parent{font-size:7px}.lab-grid,.experiment-grid{grid-template-columns:1fr}.pathway-grid{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* Public visitor counter */
+.visitor-counter{padding:30px 20px 34px;background:linear-gradient(135deg,#0b1628,#102239);text-align:center;border-top:1px solid rgba(57,220,230,.16)}
+.visitor-counter-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.visitor-counter-label{color:#a8f3f2;font-size:.76rem;font-weight:800;letter-spacing:.16em}
+#psc-visitor-counter{display:inline-flex;align-items:center;min-height:34px;color:#fff;font-size:1.05rem;font-weight:800}
+#psc-visitor-counter a{color:#a8f3f2;text-decoration:none}
+#psc-visitor-counter a:hover{text-decoration:underline}
+
 </style>
 <script data-goatcounter="https://psc.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
@@ -405,6 +414,13 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   </section>
 </main>
 
+<section class="visitor-counter" aria-label="PSC Virtual Laboratory visitor count">
+  <div class="visitor-counter-inner">
+    <span class="visitor-counter-label">VISITORS TO PSC VIRTUAL LABORATORY</span>
+    <div id="psc-visitor-counter" aria-live="polite">Loading visitor count…</div>
+  </div>
+</section>
+
 <footer class="site-footer">
   <div class="footer-inner">
     <div class="footer-brand"><img src="psc-logo-transparent.png" alt=""><div><strong>PSC VIRTUAL LABORATORY</strong><small>AN INITIATIVE OF PHYSICAL SCIENCES CONSULTORIUM</small></div></div>
@@ -412,6 +428,25 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   </div>
   <div class="footer-bottom"><span>Explore. Experiment. Understand.</span><span>© 2026 Physical Sciences Consultorium. All rights reserved.</span></div>
 </footer>
+
+<script>
+(function showPscVisitorCount() {
+  let attempts = 0;
+  const timer = setInterval(function () {
+    attempts++;
+    if (window.goatcounter && window.goatcounter.visit_count) {
+      clearInterval(timer);
+      window.goatcounter.visit_count({
+        append: "#psc-visitor-counter",
+        style: "div { border: 0; background: transparent; color: #ffffff; padding: 0; font: inherit; } #gcvc-for { color: #a8f3f2; } #gcvc-views { color: #ffffff; font-weight: 800; } #gcvc-by { color: #a8f3f2; }"
+      });
+    } else if (attempts >= 50) {
+      clearInterval(timer);
+      document.getElementById("psc-visitor-counter").textContent = "Visitor count unavailable";
+    }
+  }, 100);
+})();
+</script>
 
 <script>
 const menuToggle = document.getElementById("menuToggle");
