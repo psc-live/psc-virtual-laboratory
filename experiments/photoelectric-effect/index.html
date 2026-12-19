@@ -60,7 +60,7 @@ footer{background:#071322;color:#9bb0bf;padding:23px 4%;text-align:center;font-s
 <div class="info-grid">
 <section class="info"><h3>1. Theory</h3><p>Einstein proposed that light transfers energy in discrete photons. A photon of frequency ν has energy hν. A portion φ is required to liberate an electron; the remainder becomes the electron's maximum kinetic energy.</p><div class="eq">Kmax = hν − φ = eVₛ</div><p>Here h is Planck's constant, φ is the metal work function and Vₛ is the stopping potential. Emission occurs only when ν ≥ ν₀ = φ/h.</p></section>
 <section class="info"><h3>2. Procedure</h3><ol><li>Select a cathode material.</li><li>Set the incident wavelength and intensity.</li><li>Observe whether photoemission occurs and note Kmax and Vₛ.</li><li>Vary the retarding potential and observe photocurrent.</li><li>Record readings for several above-threshold frequencies.</li><li>Plot Vₛ against ν and estimate h from the slope.</li></ol></section>
-<section class="info"><h3>3. Assumptions & limitations</h3><ul><li>Ideal single-frequency monochromatic light.</li><li>One-photon photoemission; no multiphoton processes.</li><li>Fixed representative work function; surface effects ignored.</li><li>Photocurrent model uses a simplified linear collection curve under retarding bias, not a measured electron-energy distribution.</li><li>Space-charge effects, contact potentials, dark current and detector noise are omitted.</li></ul></section>
+<section class="info"><h3>3. Assumptions & limitations</h3><ul><li>Ideal single-frequency monochromatic light.</li><li>One-photon photoemission; no multiphoton processes.</li><li>Fixed representative work function; surface effects ignored.</li><li>Photocurrent model uses a simplified linear collection curve under retarding bias, not a measured electron-energy distribution. At exact threshold (Kmax = Vs = 0), full collection at zero or accelerating bias is an explicit idealised convention; any retarding bias stops the electrons.</li><li>Space-charge effects, contact potentials, dark current and detector noise are omitted.</li></ul></section>
 </div>
 <section class="panel" style="margin-top:17px"><div class="panel-head"><strong>Knowledge check</strong><span>CONCEPTUAL ASSESSMENT</span></div><div class="quiz"><p>What happens to the maximum kinetic energy of photoelectrons when light intensity increases while frequency remains above threshold?</p><div class="answers"><button data-answer="a">It increases</button><button data-answer="b">It remains unchanged</button><button data-answer="c">It decreases</button></div><div class="feedback" id="feedback"></div></div></section>
 </main>
@@ -79,7 +79,7 @@ function model(){
  const vs=emits?ke:0,threshold= h*c/(phi*e)*1e9;
  const isat=I*100;
  // Idealised monoenergetic-electron collection curve: linear suppression under retarding bias.
- const current=!emits?0:V>=0?isat:isat*Math.max(0,1+V/vs);
+ const current=!emits?0:vs===0?(V>=0?isat:0):V>=0?isat:isat*Math.max(0,1+V/vs);
  return {lam:lam*1e9,phi,material:metal.options[metal.selectedIndex].text,I,nu,photon,ke,emits,vs,threshold,V,current};
 }
 function drawChart(){
@@ -119,7 +119,7 @@ function render(){
  $('kMetric').textContent=fmt(m.ke,3);$('vMetric').textContent=fmt(m.vs,3);$('thresholdMetric').textContent=fmt(m.threshold,1);$('photonMetric').textContent=fmt(m.photon,3);$('currentMetric').textContent=fmt(m.current,2);$('statusMetric').textContent=m.emits?'EMISSION':'NO EMISSION';
  $('svgCurrent').textContent='I = '+fmt(m.current,2)+' μA';$('equation').textContent=m.emits?'Kmax = hν − φ = '+fmt(m.ke,3)+' eV':'hν < φ · no photoemission';
  $('thresholdEq').textContent='λ₀ = hc / φ = '+fmt(m.threshold,1)+' nm';
- $('explain').textContent=m.emits?'Photon energy exceeds the work function. Increasing intensity changes photocurrent, while maximum kinetic energy is set by frequency.':'Photon energy is below the work function. Increasing intensity alone cannot produce photoelectrons in this one-photon model.';
+ $('explain').textContent=m.emits?'Photon energy meets or exceeds the work function. At exact threshold Kmax and Vs are zero; this idealised model assumes full collection at zero or accelerating bias and zero collection under any retarding bias. Above threshold, intensity changes photocurrent while maximum kinetic energy is set by frequency.':'Photon energy is below the work function. Increasing intensity alone cannot produce photoelectrons in this one-photon model.';
  $('hFit').textContent=regression()?regression().toExponential(4):'—';
  $('hNote').textContent=regression()?'Fit uses '+metal.options[metal.selectedIndex].text+' readings only. Compare with accepted value 6.62607015 × 10⁻³⁴ J·s.':'Select a material and record at least two distinct above-threshold frequencies for that material.';
  drawChart();
