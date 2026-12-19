@@ -238,7 +238,7 @@ td{color:#344e62}
       <div class="panel-head"><span class="panel-title">Length vs period²</span><span class="panel-meta">T² AGAINST L</span></div>
       <div class="chart-wrap">
         <canvas id="periodChart" aria-label="Graph of period squared versus pendulum length"></canvas>
-        <div class="chart-legend"><span class="legend-key"><span class="legend-dot"></span>Recorded observations</span><span class="legend-key"><span class="legend-line"></span>Small-angle theory</span><span class="legend-key"><span style="width:17px;border-top:2px solid #00aebd"></span>Data fit</span></div><div class="chart-fit" id="fitSummary" role="status">Record readings at two or more different lengths to estimate g from the T²–L relationship. Keep the initial angle the same for each trial.</div>
+        <div class="chart-legend"><span class="legend-key"><span class="legend-dot"></span>Recorded observations</span><span class="legend-key"><span class="legend-line"></span>Small-angle theory</span><span class="legend-key"><span style="width:17px;border-top:2px solid #00aebd"></span>Data fit</span></div><div class="chart-fit" id="fitSummary" role="status">Record readings at two or more different lengths using the same initial angle. The fit applies the finite-amplitude period correction.</div>
       </div>
     </section>
   </div>
@@ -462,9 +462,13 @@ td{color:#344e62}
     const plotW = width - left - right, plotH = height - top - bottom;
     const minX = 0, maxX = Math.max(2.1, ...data.map(d => d.length)) * 1.06;
     const distinctLengths = new Set(data.map(d => d.length.toFixed(3))).size;
+    const distinctAngles = new Set(data.map(d => d.angle.toFixed(3))).size;
     const fitNumerator = data.reduce((sum, d) => sum + d.length * d.period * d.period, 0);
     const fitDenominator = data.reduce((sum, d) => sum + d.length * d.length, 0);
-    const fittedSlope = distinctLengths >= 2 && fitDenominator > 0 ? fitNumerator / fitDenominator : null;
+    const fittedSlope = distinctLengths >= 2 && distinctAngles === 1 && fitDenominator > 0 ? fitNumerator / fitDenominator : null;
+    const fitAngle = data.length ? data[0].angle * Math.PI / 180 : 0;
+    const k2 = Math.sin(fitAngle / 2) ** 2;
+    const finiteAngleFactor = 1 + k2 / 4 + 9 * k2 * k2 / 64;
     const theorySlope = 4 * Math.PI * Math.PI / G;
     const maxY = Math.max(4.5, ...data.map(d => d.period * d.period), theorySlope * maxX, fittedSlope === null ? 0 : fittedSlope * maxX) * 1.12;
     const x = value => left + (value - minX) / (maxX - minX) * plotW;
@@ -496,10 +500,12 @@ td{color:#344e62}
     if (fittedSlope !== null) {
       ctx.save(); ctx.strokeStyle = "#00aebd"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(x(0), y(0)); ctx.lineTo(x(maxX), y(fittedSlope * maxX)); ctx.stroke(); ctx.restore();
-      const estimatedG = 4 * Math.PI * Math.PI / fittedSlope;
-      $("fitSummary").innerHTML = "Through-origin fit using " + data.length + " readings at " + distinctLengths + " different lengths: <strong>slope = " + format(fittedSlope, 3) + " s²/m</strong>; estimated <strong>g = " + format(estimatedG, 3) + " m/s²</strong>. Keep the initial angle consistent across trials.";
+      const estimatedG = 4 * Math.PI * Math.PI * finiteAngleFactor * finiteAngleFactor / fittedSlope;
+      $("fitSummary").innerHTML = "Through-origin fit using " + data.length + " readings at " + distinctLengths + " different lengths and a constant initial angle of " + format(data[0].angle, 0) + "°: <strong>slope = " + format(fittedSlope, 3) + " s²/m</strong>; finite-amplitude-corrected <strong>g = " + format(estimatedG, 3) + " m/s²</strong>. The correction uses the displayed period series approximation.";
     } else {
-      $("fitSummary").textContent = "Record readings at two or more different lengths to estimate g from the T²–L relationship. Keep the initial angle the same for each trial.";
+      $("fitSummary").textContent = distinctAngles > 1
+        ? "Gravity estimate withheld: the recorded trials use different initial angles. Use the same initial angle for every trial, then record at least two different lengths."
+        : "Record readings at two or more different lengths using the same initial angle to estimate g. The fit applies the finite-amplitude period correction.";
     }
     data.forEach(d => {
       ctx.beginPath(); ctx.arc(x(d.length), y(d.period * d.period), 5, 0, Math.PI * 2);
