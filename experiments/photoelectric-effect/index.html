@@ -44,7 +44,7 @@ footer{background:#071322;color:#9bb0bf;padding:23px 4%;text-align:center;font-s
 </svg></div><div class="apparatus-note">Conceptual schematic, not a circuit wiring diagram. The metal cathode emits photoelectrons when photon energy exceeds its work function; the anode collects them.</div>
 <div class="metrics"><div class="metric"><small>Maximum kinetic energy</small><strong id="kMetric">—</strong><em>eV</em></div><div class="metric"><small>Stopping potential</small><strong id="vMetric">—</strong><em>V</em></div><div class="metric"><small>Threshold wavelength</small><strong id="thresholdMetric">—</strong><em>nm</em></div><div class="metric"><small>Photon energy</small><strong id="photonMetric">—</strong><em>eV</em></div><div class="metric"><small>Photocurrent</small><strong id="currentMetric">—</strong><em>μA · model</em></div><div class="metric"><small>Emission status</small><strong id="statusMetric">—</strong><em>at selected frequency</em></div></div></section>
 <section class="panel"><div class="panel-head"><strong>Stopping potential vs frequency</strong><span>EINSTEIN RELATION</span></div><div class="chartbox"><canvas id="chart" aria-label="Graph of stopping potential against incident light frequency"></canvas><div class="chart-note" id="fitNote">Record at least two above-threshold frequencies. Linear fit slope = h/e; intercept = −φ/e.</div></div></section>
-<section class="panel"><div class="panel-head"><strong>Observation table</strong><span>EXPERIMENTAL READINGS</span></div><div class="table-wrap"><table><thead><tr><th>#</th><th>λ (nm)</th><th>ν (10¹⁴ Hz)</th><th>Intensity (%)</th><th>Vₛ (V)</th><th>Kmax (eV)</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="empty">No readings recorded yet.</td></tr></tbody></table></div><div class="table-actions"><button class="btn secondary" id="clear">Clear table</button><button class="btn primary" id="csv">Export CSV</button></div></section>
+<section class="panel"><div class="panel-head"><strong>Observation table</strong><span>EXPERIMENTAL READINGS</span></div><div class="table-wrap"><table><thead><tr><th>#</th><th>λ (nm)</th><th>ν (10¹⁴ Hz)</th><th>Intensity (%)</th><th>Material</th><th>Vₛ (V)</th><th>Kmax (eV)</th></tr></thead><tbody id="rows"><tr><td colspan="7" class="empty">No readings recorded yet.</td></tr></tbody></table></div><div class="table-actions"><button class="btn secondary" id="clear">Clear table</button><button class="btn primary" id="csv">Export CSV</button></div></section>
 </div>
 <aside>
 <section class="panel"><div class="panel-head"><strong>Experimental controls</strong><span>ADJUST PARAMETERS</span></div><div class="controls">
@@ -80,7 +80,7 @@ function model(){
  const isat=I*100;
  // Idealised monoenergetic-electron collection curve: linear suppression under retarding bias.
  const current=!emits?0:V>=0?isat:isat*Math.max(0,1+V/vs);
- return {lam:lam*1e9,phi,I,nu,photon,ke,emits,vs,threshold,V,current};
+ return {lam:lam*1e9,phi,material:metal.options[metal.selectedIndex].text,I,nu,photon,ke,emits,vs,threshold,V,current};
 }
 function drawChart(){
  const canvas=$('chart'),rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
@@ -88,7 +88,8 @@ function drawChart(){
  const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
  const W=canvas.width/dpr,H=270,L=62,R=18,T=18,B=43,pw=W-L-R,ph=H-T-B;
  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
- const pts=state.rows.filter(r=>r.emits).map(r=>({x:r.nu/1e14,y:r.vs}));
+ const selectedMaterial=metal.options[metal.selectedIndex].text;
+ const pts=state.rows.filter(r=>r.emits&&r.material===selectedMaterial).map(r=>({x:r.nu/1e14,y:r.vs}));
  const xmax=Math.max(8,...pts.map(p=>p.x))*1.08,ymax=Math.max(2,...pts.map(p=>p.y))*1.18;
  ctx.strokeStyle='#e7eef2';ctx.lineWidth=1;ctx.fillStyle='#718596';ctx.font='10px Inter';
  for(let i=0;i<=4;i++){let x=L+pw*i/4,y=T+ph*i/4;ctx.beginPath();ctx.moveTo(x,T);ctx.lineTo(x,T+ph);ctx.stroke();ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(L+pw,y);ctx.stroke();ctx.fillText((xmax*i/4).toFixed(1),x-9,H-22);ctx.fillText((ymax*(4-i)/4).toFixed(1),12,y+3);}
@@ -101,10 +102,12 @@ function drawChart(){
  ctx.strokeStyle='#00a8b7';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(L,T+ph-Math.max(0,inter)*ph/ymax);ctx.lineTo(L+pw,T+ph-Math.max(0,slope*xmax+inter)*ph/ymax);ctx.stroke();
  }
  pts.forEach(p=>{ctx.fillStyle='#e99a19';ctx.beginPath();ctx.arc(L+p.x/xmax*pw,T+ph-p.y/ymax*ph,4.5,0,Math.PI*2);ctx.fill();});
- $('fitNote').textContent=pts.length>=2?'Measured above-threshold points and least-squares linear fit. Ideal slope = h/e. Below-threshold readings are excluded.':'Record at least two above-threshold frequencies. Linear fit slope = h/e; intercept = −φ/e.';
+ const mixed=state.rows.some(r=>r.emits&&r.material!==selectedMaterial);
+ $('fitNote').textContent=mixed?'Fit shown for '+selectedMaterial+' only. Other materials are excluded because their work functions differ.':pts.length>=2?'Measured above-threshold points for '+selectedMaterial+'; ideal slope = h/e.':'Record at least two above-threshold frequencies for '+selectedMaterial+'. Linear fit slope = h/e; intercept = −φ/e.';
 }
 function regression(){
- const p=state.rows.filter(r=>r.emits).map(r=>({x:r.nu,y:r.vs}));
+ const selectedMaterial=metal.options[metal.selectedIndex].text;
+ const p=state.rows.filter(r=>r.emits&&r.material===selectedMaterial).map(r=>({x:r.nu,y:r.vs}));
  if(p.length<2)return null;
  const mx=p.reduce((s,a)=>s+a.x,0)/p.length,my=p.reduce((s,a)=>s+a.y,0)/p.length;
  const den=p.reduce((s,a)=>s+(a.x-mx)**2,0);if(!den)return null;
@@ -118,17 +121,18 @@ function render(){
  $('thresholdEq').textContent='λ₀ = hc / φ = '+fmt(m.threshold,1)+' nm';
  $('explain').textContent=m.emits?'Photon energy exceeds the work function. Increasing intensity changes photocurrent, while maximum kinetic energy is set by frequency.':'Photon energy is below the work function. Increasing intensity alone cannot produce photoelectrons in this one-photon model.';
  $('hFit').textContent=regression()?regression().toExponential(4):'—';
- $('hNote').textContent=regression()?'Compare the fitted value with the accepted value 6.62607015 × 10⁻³⁴ J·s.':'Record at least two readings at distinct above-threshold frequencies.';
+ $('hNote').textContent=regression()?'Fit uses '+metal.options[metal.selectedIndex].text+' readings only. Compare with accepted value 6.62607015 × 10⁻³⁴ J·s.':'Select a material and record at least two distinct above-threshold frequencies for that material.';
  drawChart();
 }
 function renderRows(){
- $('rows').innerHTML=state.rows.length?state.rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+r.lam.toFixed(0)+'</td><td>'+(r.nu/1e14).toFixed(3)+'</td><td>'+(r.I*100).toFixed(0)+'</td><td>'+(r.emits?r.vs.toFixed(3):'No emission')+'</td><td>'+(r.emits?r.ke.toFixed(3):'—')+'</td></tr>').join(''):'<tr><td colspan="6" class="empty">No readings recorded yet.</td></tr>';
+ $('rows').innerHTML=state.rows.length?state.rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+r.lam.toFixed(0)+'</td><td>'+(r.nu/1e14).toFixed(3)+'</td><td>'+(r.I*100).toFixed(0)+'</td><td>'+r.material+'</td><td>'+(r.emits?r.vs.toFixed(3):'No emission')+'</td><td>'+(r.emits?r.ke.toFixed(3):'—')+'</td></tr>').join(''):'<tr><td colspan="7" class="empty">No readings recorded yet.</td></tr>';
 }
 [wavelength,intensity,metal,bias].forEach(el=>el.addEventListener('input',render));
 $('record').addEventListener('click',()=>{const m=model();state.rows.push(m);renderRows();render();});
 $('clear').addEventListener('click',()=>{state.rows=[];renderRows();render();});
 $('reset').addEventListener('click',()=>{wavelength.value=400;intensity.value=60;metal.value=4.30;bias.value=0;render();});
-$('csv').addEventListener('click',()=>{if(!state.rows.length)return;const lines=[['Reading','Wavelength_nm','Frequency_Hz','Intensity_percent','Work_function_eV','Emission','Stopping_potential_V','Kmax_eV'],...state.rows.map((r,i)=>[i+1,r.lam,r.nu,r.I*100,r.phi,r.emits?'yes':'no',r.emits?r.vs:'',r.emits?r.ke:''])];const csv=lines.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='psc-photoelectric-effect-observations.csv';a.click();URL.revokeObjectURL(a.href);});
+$('csv').addEventListener('click',()=>{if(!state.rows.length)return;const lines=[['Reading','Wavelength_nm','Frequency_Hz','Intensity_percent','Cathode_material','Work_function_eV','Emission','Stopping_potential_V','Kmax_eV'],...state.rows.map((r,i)=>[i+1,r.lam,r.nu,r.I*100,r.material,r.phi,r.emits?'yes':'no',r.emits?r.vs:'',r.emits?r.ke:''])];const csv=lines.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('
+');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='psc-photoelectric-effect-observations.csv';a.click();URL.revokeObjectURL(a.href);});
 document.querySelectorAll('[data-answer]').forEach(b=>b.addEventListener('click',()=>{$('feedback').textContent=b.dataset.answer==='b'?'Correct. Maximum kinetic energy depends on frequency, not intensity.':'Not quite. Intensity changes the number of emitted electrons, not their maximum kinetic energy.';}));
 window.addEventListener('resize',drawChart);
 render();renderRows();
