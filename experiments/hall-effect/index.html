@@ -43,7 +43,7 @@ footer{background:#071322;color:#9bb0bf;padding:25px 4%;text-align:center;font-s
 <text x="370" y="285" text-anchor="middle" fill="#d6edf1" font-size="12">Conducting sample · thickness t</text><text x="370" y="305" text-anchor="middle" fill="#91b9c7" font-size="10">Transverse charge separation produces the Hall electric field</text>
 <path d="M135 215V260M135 260H245M245 260V252" fill="none" stroke="#71dbe2" stroke-dasharray="3 4" opacity=".5"/>
 </svg><div class="visual-caption">Schematic geometry: conventional current flows along the sample; the magnetic field is perpendicular to its plane. Hall-voltage sign follows the selected carrier type and the displayed orientation convention.</div></div>
-<div class="metrics"><div class="metric"><small>Hall voltage</small><strong id="hallVoltage">−62.4 µV</strong><em>Vₕ · signed</em></div><div class="metric"><small>Hall coefficient</small><strong id="hallCoeff">−6.24×10⁻⁴</strong><em>m³ C⁻¹</em></div><div class="metric"><small>Carrier concentration</small><strong id="carrierConc">1.00×10²²</strong><em>m⁻³</em></div></div></section>
+<div class="metrics"><div class="metric"><small>Hall voltage</small><strong id="hallVoltage">—</strong><em>Vₕ · signed</em></div><div class="metric"><small>Hall coefficient</small><strong id="hallCoeff">—</strong><em>m³ C⁻¹</em></div><div class="metric"><small>Carrier concentration</small><strong id="carrierConc">—</strong><em>m⁻³</em></div></div><div class="hint" id="validationStatus" role="status" aria-live="polite" style="padding:0 17px 12px">Initialising scientific reference check…</div></section>
 <section class="panel"><div class="panel-head"><strong>Hall voltage versus magnetic field</strong><span>MODEL RESPONSE</span></div><div class="chartbox"><canvas id="chart" aria-label="Hall voltage versus magnetic field graph"></canvas><div class="chart-note">The line is the ideal single-carrier model for the selected current, thickness and carrier concentration. The marker indicates the present magnetic field.</div></div></section>
 </div>
 <aside>
@@ -96,7 +96,28 @@ function render(){ $("count").textContent=data.length+" READING"+(data.length===
 $("record").addEventListener("click",()=>{data.push(read());render();});$("clear").addEventListener("click",()=>{data=[];render();});$("reset").addEventListener("click",()=>{$("carrier").value="n";$("density").value=22;$("current").value=10;$("field").value=.5;$("thickness").value=.5;update();});controls.forEach(x=>x.addEventListener("input",update));window.addEventListener("resize",()=>draw(read()));
 $("csv").addEventListener("click",()=>{if(!data.length)return;const lines=[["Trial","Carrier_type","Carrier_concentration_m-3","Current_A","Magnetic_field_T","Thickness_m","Hall_voltage_V","Hall_coefficient_m3_C"].join(",")];data.forEach((d,i)=>lines.push([i+1,d.type,d.n,d.I,d.B,d.t,d.VH,d.RH].join(",")));const blob=new Blob([lines.join("\n")],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="PSC-Hall-effect-observations.csv";a.click();URL.revokeObjectURL(url);});
 document.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>{$("feedback").textContent=b.dataset.a==="b"?"Correct. Since Vₕ is proportional to B, reversing the field reverses the Hall-voltage sign.":"Not quite. The Hall voltage is linear in the signed magnetic field, so reversing B reverses its sign."; $("feedback").style.color=b.dataset.a==="b"?"#0b947c":"#a76812";}));
-const d=read();if(Math.abs(d.VH-(-6.241509074e-5))>1e-12)throw new Error("Hall-effect reference calculation check failed");update();render();
+function startupValidation(){
+ const d=read(),expected=-6.241509074e-3,tol=1e-12;
+ if(Math.abs(d.VH-expected)>tol)throw new Error("Default Hall-voltage reference mismatch: expected "+expected+" V, got "+d.VH+" V.");
+ const reversedVH=d.RH*d.I*(-d.B)/d.t;
+ if(Math.abs(reversedVH+d.VH)>tol)throw new Error("Magnetic-field reversal check failed.");
+ const pRH=1/(d.n*e),pVH=pRH*d.I*d.B/d.t;
+ if(Math.abs(pVH+d.VH)>tol)throw new Error("Carrier-sign reversal check failed.");
+}
+try{
+ startupValidation();
+ update();
+ render();
+ $("validationStatus").textContent="Scientific startup checks passed: default reference, magnetic-field reversal and carrier-sign reversal.";
+ $("validationStatus").style.color="#0b947c";
+}catch(err){
+ $("validationStatus").textContent="Scientific startup check failed: "+err.message+" Please report this issue; interactive controls have been disabled.";
+ $("validationStatus").style.color="#b45309";
+ controls.forEach(x=>x.disabled=true);
+ ["record","reset","csv","clear"].forEach(id=>$(id).disabled=true);
+ $("chart").setAttribute("aria-label","Chart unavailable because the scientific startup check failed.");
+ console.error(err);
+}
 })();
 </script>
 </body></html>
