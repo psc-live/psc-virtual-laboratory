@@ -88,7 +88,8 @@ function drawChart(){
  const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
  const W=canvas.width/dpr,H=270,L=62,R=18,T=18,B=43,pw=W-L-R,ph=H-T-B;
  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
- const selectedMaterial=metal.options[metal.selectedIndex].text;\n const pts=state.rows.filter(r=>r.emits&&r.material===selectedMaterial).map(r=>({x:r.nu/1e14,y:r.vs}));
+ const selectedMaterial=metal.options[metal.selectedIndex].text;
+ const pts=state.rows.filter(r=>r.emits&&r.material===selectedMaterial).map(r=>({x:r.nu/1e14,y:r.vs}));
  const xmax=Math.max(8,...pts.map(p=>p.x))*1.08,ymax=Math.max(2,...pts.map(p=>p.y))*1.18;
  ctx.strokeStyle='#e7eef2';ctx.lineWidth=1;ctx.fillStyle='#718596';ctx.font='10px Inter';
  for(let i=0;i<=4;i++){let x=L+pw*i/4,y=T+ph*i/4;ctx.beginPath();ctx.moveTo(x,T);ctx.lineTo(x,T+ph);ctx.stroke();ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(L+pw,y);ctx.stroke();ctx.fillText((xmax*i/4).toFixed(1),x-9,H-22);ctx.fillText((ymax*(4-i)/4).toFixed(1),12,y+3);}
@@ -101,9 +102,11 @@ function drawChart(){
  ctx.strokeStyle='#00a8b7';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(L,T+ph-Math.max(0,inter)*ph/ymax);ctx.lineTo(L+pw,T+ph-Math.max(0,slope*xmax+inter)*ph/ymax);ctx.stroke();
  }
  pts.forEach(p=>{ctx.fillStyle='#e99a19';ctx.beginPath();ctx.arc(L+p.x/xmax*pw,T+ph-p.y/ymax*ph,4.5,0,Math.PI*2);ctx.fill();});
- const mixed=state.rows.some(r=>r.emits&&r.material!==selectedMaterial);\n $('fitNote').textContent=mixed?'Fit shown for '+selectedMaterial+' only. Other materials are excluded because their work functions differ.':pts.length>=2?'Measured above-threshold points for '+selectedMaterial+'; ideal slope = h/e.':'Record at least two above-threshold frequencies for '+selectedMaterial+'. Linear fit slope = h/e; intercept = −φ/e.';
+ const mixed=state.rows.some(r=>r.emits&&r.material!==selectedMaterial);
+ $('fitNote').textContent=mixed?'Fit shown for '+selectedMaterial+' only. Other materials are excluded because their work functions differ.':pts.length>=2?'Measured above-threshold points for '+selectedMaterial+'; ideal slope = h/e.':'Record at least two above-threshold frequencies for '+selectedMaterial+'. Linear fit slope = h/e; intercept = −φ/e.';
 }
-function regression(){\n const selectedMaterial=metal.options[metal.selectedIndex].text;
+function regression(){
+ const selectedMaterial=metal.options[metal.selectedIndex].text;
  const p=state.rows.filter(r=>r.emits&&r.material===selectedMaterial).map(r=>({x:r.nu,y:r.vs}));
  if(p.length<2)return null;
  const mx=p.reduce((s,a)=>s+a.x,0)/p.length,my=p.reduce((s,a)=>s+a.y,0)/p.length;
@@ -122,13 +125,14 @@ function render(){
  drawChart();
 }
 function renderRows(){
- $('rows').innerHTML=state.rows.length?state.rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+r.lam.toFixed(0)+'</td><td>'+(r.nu/1e14).toFixed(3)+'</td><td>'+(r.I*100).toFixed(0)+'</td><td>'+r.material+'</td><td>'+(r.emits?r.vs.toFixed(3):'No emission')+'</td><td>'+(r.emits?r.ke.toFixed(3):'—')+'</td></tr>').join(''):'<tr><td colspan="6" class="empty">No readings recorded yet.</td></tr>';
+ $('rows').innerHTML=state.rows.length?state.rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+r.lam.toFixed(0)+'</td><td>'+(r.nu/1e14).toFixed(3)+'</td><td>'+(r.I*100).toFixed(0)+'</td><td>'+r.material+'</td><td>'+(r.emits?r.vs.toFixed(3):'No emission')+'</td><td>'+(r.emits?r.ke.toFixed(3):'—')+'</td></tr>').join(''):'<tr><td colspan="7" class="empty">No readings recorded yet.</td></tr>';
 }
 [wavelength,intensity,metal,bias].forEach(el=>el.addEventListener('input',render));
 $('record').addEventListener('click',()=>{const m=model();state.rows.push(m);renderRows();render();});
 $('clear').addEventListener('click',()=>{state.rows=[];renderRows();render();});
 $('reset').addEventListener('click',()=>{wavelength.value=400;intensity.value=60;metal.value=4.30;bias.value=0;render();});
-$('csv').addEventListener('click',()=>{if(!state.rows.length)return;const lines=[['Reading','Wavelength_nm','Frequency_Hz','Intensity_percent','Cathode_material','Work_function_eV','Emission','Stopping_potential_V','Kmax_eV'],...state.rows.map((r,i)=>[i+1,r.lam,r.nu,r.I*100,r.material,r.phi,r.emits?'yes':'no',r.emits?r.vs:'',r.emits?r.ke:''])];const csv=lines.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='psc-photoelectric-effect-observations.csv';a.click();URL.revokeObjectURL(a.href);});
+$('csv').addEventListener('click',()=>{if(!state.rows.length)return;const lines=[['Reading','Wavelength_nm','Frequency_Hz','Intensity_percent','Cathode_material','Work_function_eV','Emission','Stopping_potential_V','Kmax_eV'],...state.rows.map((r,i)=>[i+1,r.lam,r.nu,r.I*100,r.material,r.phi,r.emits?'yes':'no',r.emits?r.vs:'',r.emits?r.ke:''])];const csv=lines.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('
+');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='psc-photoelectric-effect-observations.csv';a.click();URL.revokeObjectURL(a.href);});
 document.querySelectorAll('[data-answer]').forEach(b=>b.addEventListener('click',()=>{$('feedback').textContent=b.dataset.answer==='b'?'Correct. Maximum kinetic energy depends on frequency, not intensity.':'Not quite. Intensity changes the number of emitted electrons, not their maximum kinetic energy.';}));
 window.addEventListener('resize',drawChart);
 render();renderRows();
