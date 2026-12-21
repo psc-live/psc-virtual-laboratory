@@ -20,30 +20,30 @@ export function weightedLinearRegression(x, y, standardUncertainties) {
   }
 
   const weights = standardUncertainties.map(u => 1 / (u * u));
+  if (weights.some(weight => !Number.isFinite(weight) || weight <= 0)) {
+    throw new RangeError("Supplied uncertainties produce invalid inverse-variance weights.");
+  }
   const sw = weights.reduce((a, b) => a + b, 0);
-  const sx = x.reduce((sum, value, i) => sum + weights[i] * value, 0);
-  const sy = y.reduce((sum, value, i) => sum + weights[i] * value, 0);
-  const sxx = x.reduce((sum, value, i) => sum + weights[i] * value * value, 0);
-  const sxy = x.reduce((sum, value, i) => sum + weights[i] * value * y[i], 0);
-  const delta = sw * sxx - sx * sx;
-  if (!(delta > 0) || !Number.isFinite(delta)) throw new RangeError("Weighted magnetic-field values must contain sufficient variation.");
+  const xBar = x.reduce((sum, value, i) => sum + weights[i] * value, 0) / sw;
+  const yBar = y.reduce((sum, value, i) => sum + weights[i] * value, 0) / sw;
+  const sxxCentred = x.reduce((sum, value, i) => sum + weights[i] * (value - xBar) ** 2, 0);
+  const sxyCentred = x.reduce((sum, value, i) => sum + weights[i] * (value - xBar) * (y[i] - yBar), 0);
+  if (!(sxxCentred > 0) || !Number.isFinite(sxxCentred)) throw new RangeError("Weighted magnetic-field values must contain sufficient variation.");
 
-  const slope = (sw * sxy - sx * sy) / delta;
-  const intercept = (sxx * sy - sx * sxy) / delta;
+  const slope = sxyCentred / sxxCentred;
+  const intercept = yBar - slope * xBar;
   const residuals = y.map((value, i) => value - (intercept + slope * x[i]));
   const chiSquared = residuals.reduce((sum, residual, i) => sum + (residual / standardUncertainties[i]) ** 2, 0);
   const degreesOfFreedom = x.length - 2;
-  const weightedMean = sy / sw;
+  const weightedMean = yBar;
   const weightedTotal = y.reduce((sum, value, i) => sum + weights[i] * (value - weightedMean) ** 2, 0);
   const weightedResidual = residuals.reduce((sum, residual, i) => sum + weights[i] * residual ** 2, 0);
   const rSquared = weightedTotal > 0 ? 1 - weightedResidual / weightedTotal : null;
-  const slopeStandardUncertainty = Math.sqrt(sw / delta);
-  const interceptStandardUncertainty = Math.sqrt(sxx / delta);
+  const slopeStandardUncertainty = Math.sqrt(1 / sxxCentred);
+  const interceptStandardUncertainty = Math.sqrt(1 / sw + (xBar * xBar) / sxxCentred);
   const slopeMargin = NORMAL_95_CRITICAL * slopeStandardUncertainty;
   const interceptMargin = NORMAL_95_CRITICAL * interceptStandardUncertainty;
 
-  const xBar = sx / sw;
-  const sxxCentred = x.reduce((sum, value, i) => sum + weights[i] * (value - xBar) ** 2, 0);
   const diagnosticPoints = x.map((value, i) => {
     const leverage = weights[i] * (1 / sw + ((value - xBar) ** 2) / sxxCentred);
     const standardizedResidual = residuals[i] / standardUncertainties[i] / Math.sqrt(Math.max(Number.EPSILON, 1 - leverage));
