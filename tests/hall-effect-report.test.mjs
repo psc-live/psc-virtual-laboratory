@@ -88,3 +88,11 @@ test("report observation table preserves all model-defining parameters", () => {
   assert.match(markdown, /Concentration \(m⁻³\)/);
   assert.match(markdown, /Thickness \(m\)/);
 });
+
+test("rejects source records changed after analysis, including model parameters", () => {
+  const records = [record(-0.2, 1), record(0.2, 2)];
+  const analysis = analyseHallEffect(records);
+  const changed = structuredClone(records);
+  changed[0].parameters.current_A *= 2;
+  assert.throws(() => buildHallEffectReport(changed, analysis), /does not match its source record/);
+});
