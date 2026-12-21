@@ -1,9 +1,9 @@
 # PSC Virtual Laboratory 2.0 — Phase 1 Foundation
 
 ## Status
-Initial shared scientific-core modules have been added on the development branch
-`psc-vl-2.0/phase-1-scientific-core`. The live `main` branch and existing
-experiment pages have not been modified.
+Initial shared scientific-core modules and the additive Hall Effect pilot integration
+are on the development branch `psc-vl-2.0/phase-1-scientific-core`. The live
+`main` branch has not been modified.
 
 ## Modules added
 
@@ -19,14 +19,15 @@ experiment pages have not been modified.
 
 ## Integration policy
 
-These modules are deliberately additive. Existing experiment pages are not yet
-importing them. This avoids changing current scientific outputs before the
-pilot integration is reviewed and verified.
+Integration is deliberately additive. The Hall Effect page imports the adapter
+and adds a JSON research-record export alongside the existing observation table
+and CSV export. The existing physical equations and sign conventions are not
+replaced. Each recorded observation is captured in both the existing in-memory
+row collection and the versioned research-record structure.
 
-The next integration target is Hall Effect. Its existing physical equations,
-sign conventions, interface, and exported results must be preserved unless an
-independent scientific review demonstrates a defect. The shared schema will
-initially capture data alongside the existing workflow rather than replace it.
+The Hall Effect integration is a pilot, not a certification of the physical
+model or a completed browser-compatibility review. The JSON record identifies
+the single-carrier Drude assumptions and records simulated data provenance.
 
 ## Validation boundary
 
@@ -41,7 +42,7 @@ treatment, and agreement among displayed readings, tables, plots, and exports.
 With a current Node.js installation that supports ES modules:
 
 ```bash
-node --test tests/core.test.mjs
+npm test
 ```
 
 No runtime or browser compatibility claim is made until the test suite and
