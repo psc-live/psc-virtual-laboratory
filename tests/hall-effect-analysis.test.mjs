@@ -90,3 +90,21 @@ test("does not pool observations with changing carrier concentration", () => {
   assert.equal(result.fit, null);
   assert.ok(result.dataQualityFlags.some(flag => flag.code === "CARRIER_CONCENTRATION_NOT_CONSTANT" && flag.severity === "error"));
 });
+
+test("propagates fit-derived standard uncertainty without claiming a full uncertainty budget", () => {
+  const records = [-0.4, -0.2, 0.2, 0.4].map((B, i) =>
+    makeRecord({ B, noise: [1e-5, -2e-5, 2e-5, -1e-5][i], trial: i + 1 })
+  );
+  const result = analyseHallEffect(records);
+  assert.equal(result.status, "analysed");
+  assert.equal(result.derived.fitUncertainty.available, true);
+  assert.ok(result.derived.fitUncertainty.hallCoefficientStandardUncertainty_m3_C > 0);
+  assert.ok(result.derived.fitUncertainty.carrierConcentrationStandardUncertainty_m3 > 0);
+  assert.equal(result.fit.diagnostics.available, true);
+});
+
+test("does not report fit-derived uncertainty for a two-point fit", () => {
+  const result = analyseHallEffect([makeRecord({ B: -0.2 }), makeRecord({ B: 0.2 })]);
+  assert.equal(result.status, "analysed");
+  assert.equal(result.derived.fitUncertainty.available, false);
+});
