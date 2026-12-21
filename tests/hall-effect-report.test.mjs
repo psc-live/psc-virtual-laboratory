@@ -116,3 +116,21 @@ test("report preserves uncertainty metadata and rejects stale metadata", () => {
   records[0].measurements[0].uncertaintyMetadata = { kind: "expanded", coverageFactor: 2 };
   assert.throws(() => buildHallEffectReport(records, analysis), /does not match its source record/);
 });
+
+test("report exposes weighted regression confidence intervals and assumptions", () => {
+  const records = [-0.5, -0.25, 0, 0.25, 0.5].map((B, i) => {
+    const item = record(B, i + 1);
+    item.measurements[0].uncertainty = 0.0001 + i * 0.00001;
+    item.measurements[0].uncertaintyMetadata = { kind: "standard", distribution: "normal", source: "calibrated voltmeter" };
+    return item;
+  });
+  const analysis = analyseHallEffect(records);
+  const report = buildHallEffectReport(records, analysis, { generatedAt: "2026-12-21T00:00:00.000Z" });
+  assert.equal(report.regression.method, "weighted-least-squares-inverse-variance");
+  assert.equal(report.regression.slopeConfidenceInterval95_V_per_T.length, 2);
+  assert.equal(report.derived.hallCoefficientConfidenceInterval95_m3_C.length, 2);
+  const markdown = hallEffectReportToMarkdown(report);
+  assert.match(markdown, /Slope 95% confidence interval/);
+  assert.match(markdown, /Reduced chi-squared/);
+  assert.match(markdown, /normal-theory/);
+});
