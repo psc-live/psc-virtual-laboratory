@@ -298,10 +298,26 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   <section class="section experiments-section" id="experiments">
     <div class="section-inner">
       <div class="section-head">
-        <div><div class="section-kicker">Learn by doing</div><h2 id="experimentHeading">Featured Experiments</h2><p id="experimentDescription">Explore four featured interactive experiments. Use the laboratories above to browse the full collection by scientific domain, or search all available experiments.</p></div><button class="btn btn-outline" id="clearDomainFilter" type="button" hidden>Show all experiments</button>
+        <div><div class="section-kicker">Learn by doing</div><h2 id="experimentHeading">Featured Experiments</h2><p id="experimentDescription">Explore advanced interactive experiments across modern physics, materials science, optics and photonics. Investigate physical phenomena, analyse measurements and develop scientific understanding through simulation.</p></div><button class="btn btn-outline" id="clearDomainFilter" type="button" hidden>Show all experiments</button>
       </div>
       <div class="experiment-grid" id="experimentGrid">
-        <article class="experiment-card" data-domain="classical-mechanics" data-featured="true" data-search="simple pendulum mechanics oscillation time period length gravity">
+        <article class="experiment-card" data-domain="materials-physics" data-featured="true" data-search="hall effect materials physics hall voltage hall coefficient carrier concentration electrons holes magnetic field semiconductor">
+          <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M15 28L76 28L105 45L44 45Z"/><path d="M44 45L105 45V72L44 72Z"/><path d="M15 28L44 45V72L15 55Z"/><path d="M7 42h22M62 12v14M58 19l4 7 4-7M111 48v19M107 60l4 7 4-7"/></svg></div>
+          <div class="experiment-body"><div class="experiment-domain">MATERIALS PHYSICS · ELECTRONIC PROPERTIES</div><h3>Hall Effect in Materials</h3><p>Explore Hall voltage, carrier type, Hall coefficient and carrier concentration.</p><a class="open-experiment" href="experiments/hall-effect/">Open simulation ↗</a></div>
+        </article>
+        <article class="experiment-card" data-domain="modern-physics" data-featured="true" data-search="franck hertz atomic excitation quantised energy levels mercury vapour inelastic electron collisions collector current energy spacing">
+          <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="12" y="20" width="96" height="48" rx="22"/><path d="M25 32q-8 12 0 24M57 24v40M90 30v28" stroke-width="3"/><path d="M28 45h23M62 45h20" stroke-dasharray="3 3"/><circle cx="42" cy="37" r="3" fill="#f4a340" stroke="none"/><circle cx="73" cy="53" r="3" fill="#f4a340" stroke="none"/></svg></div>
+          <div class="experiment-body"><div class="experiment-domain">MODERN PHYSICS · QUANTUM PHENOMENA</div><h3>Franck–Hertz Experiment</h3><p>Explore quantised atomic excitation through electron collisions and periodic collector-current minima.</p><a class="open-experiment" href="experiments/franck-hertz/">Open simulation ↗</a></div>
+        </article>
+        <article class="experiment-card" data-domain="optics" data-featured="true" data-search="newtons rings optics interference thin film wavelength radius curvature lens diameter squared ring order">
+          <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><circle cx="60" cy="45" r="7"/><circle cx="60" cy="45" r="17"/><circle cx="60" cy="45" r="29"/><circle cx="60" cy="45" r="42"/><path d="M60 3v84M18 45h84" opacity=".35" stroke-dasharray="3 4"/></svg></div>
+          <div class="experiment-body"><div class="experiment-domain">OPTICS · INTERFERENCE</div><h3>Newton's Rings — Interference and Measurement</h3><p>Study thin-film interference, measure ring diameters and determine wavelength or lens curvature.</p><a class="open-experiment" href="experiments/newtons-rings/">Open simulation ↗</a></div>
+        </article>
+        <article class="experiment-card" data-domain="optics" data-featured="true" data-search="optical fibre attenuation losses fibre optics propagation macrobending connector splice dB km photonics">
+          <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M8 45H112" stroke-width="5"/><path d="M18 45h18M42 45h18M66 45h18M90 45h18" stroke-width="2" stroke-dasharray="5 4"/><path d="M76 45c0-24 28-24 28 0" fill="none"/><circle cx="12" cy="45" r="5"/><circle cx="108" cy="45" r="5"/></svg></div>
+          <div class="experiment-body"><div class="experiment-domain">OPTICS · FIBRE PHOTONICS</div><h3>Attenuation and Losses in Optical Fibre</h3><p>Measure propagation, connector and bending losses; determine optical attenuation in dB/km.</p><a class="open-experiment" href="experiments/optical-fibre-attenuation/">Open simulation ↗</a></div>
+        </article>
+        <article class="experiment-card" data-domain="classical-mechanics" data-search="simple pendulum mechanics oscillation time period length gravity">
           <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M60 7v7M60 14L83 65"/><path d="M46 14h28"/><circle cx="83" cy="65" r="9"/><path d="M35 76h62M60 14A51 51 0 0 1 95 51" stroke-dasharray="3 5" opacity=".6"/></svg></div>
           <div class="experiment-body"><div class="experiment-domain">CLASSICAL MECHANICS</div><h3>Simple Pendulum</h3><p>Investigate oscillations and the relationship between length and time period.</p><a class="open-experiment" href="experiments/simple-pendulum/">Open simulation ↗</a></div>
         </article>
@@ -313,7 +329,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
           <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M12 74h98M18 74V12"/><path d="M18 74Q55 -1 105 74" stroke-dasharray="4 4"/><path d="M18 74Q57 12 105 74"/><circle cx="18" cy="74" r="3"/><circle cx="105" cy="74" r="3"/></svg></div>
           <div class="experiment-body"><div class="experiment-domain">CLASSICAL MECHANICS</div><h3>Projectile Motion</h3><p>Explore trajectories, launch angle, velocity and range.</p><a class="open-experiment" href="experiments/projectile-motion/">Open simulation ↗</a></div>
         </article>
-        <article class="experiment-card" data-domain="electricity-magnetism" data-featured="true" data-search="ohms law electricity voltage current resistance circuit">
+        <article class="experiment-card" data-domain="electricity-magnetism" data-search="ohms law electricity voltage current resistance circuit">
           <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M17 45h18l8-14 14 28 14-28 14 28 8-14h10"/><path d="M17 45V17h86v28M17 45v28h86V45"/><circle cx="60" cy="17" r="5"/></svg></div>
           <div class="experiment-body"><div class="experiment-domain">ELECTRICITY</div><h3>Ohm's Law</h3><p>Study the relationship between voltage, current and resistance.</p><a class="open-experiment" href="experiments/ohms-law/">Open simulation ↗</a></div>
         </article>
@@ -325,19 +341,14 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
           <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M15 45L55 15L105 45L55 75Z"/><path d="M55 15V34M55 56V75M15 45H37M73 45H105"/><path d="M37 45l4-7 7 14 7-14 7 14 4-7" transform="rotate(-37 55 45)"/><path d="M55 75v-17h20V45M78 40v10M84 40v10" stroke="#e99a19"/><circle cx="65" cy="29" r="5"/></svg></div>
           <div class="experiment-body"><div class="experiment-domain">ELECTRICITY · AC BRIDGES</div><h3>Anderson Bridge</h3><p>Determine unknown coil inductance and resistance using a standard capacitor and null-balance method.</p><a class="open-experiment" href="experiments/anderson-bridge/">Open simulation ↗</a></div>
         </article>
-        <article class="experiment-card" data-domain="optics" data-featured="true" data-search="convex lens optics image formation focal length">
+        <article class="experiment-card" data-domain="optics" data-search="convex lens optics image formation focal length">
           <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M60 10Q35 45 60 80Q85 45 60 10z"/><path d="M9 25h35M76 25h35M9 45h35M76 45h35M9 65h35M76 65h35" opacity=".75"/><path d="M20 14l12 31-12 31M100 14L88 45l12 31"/></svg></div>
           <div class="experiment-body"><div class="experiment-domain">OPTICS</div><h3>Convex Lens</h3><p>Investigate image formation, object distance and focal length.</p><a class="open-experiment" href="experiments/convex-lens/">Open simulation ↗</a></div>
         </article>
-        <article class="experiment-card" data-domain="optics" data-search="optical fibre attenuation losses fibre optics propagation macrobending connector splice dB km photonics">
-          <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M8 45H112" stroke-width="5"/><path d="M18 45h18M42 45h18M66 45h18M90 45h18" stroke-width="2" stroke-dasharray="5 4"/><path d="M76 45c0-24 28-24 28 0" fill="none"/><circle cx="12" cy="45" r="5"/><circle cx="108" cy="45" r="5"/></svg></div>
-          <div class="experiment-body"><div class="experiment-domain">OPTICS · FIBRE PHOTONICS</div><h3>Attenuation and Losses in Optical Fibre</h3><p>Measure propagation, connector and bending losses; determine optical attenuation in dB/km.</p><a class="open-experiment" href="experiments/optical-fibre-attenuation/">Open simulation ↗</a></div>
-        </article>
-        <article class="experiment-card" data-domain="semiconductor-devices" data-featured="true" data-search="pn junction diode semiconductor electronics forward reverse bias VI characteristics cut-in voltage">
+        <article class="experiment-card" data-domain="semiconductor-devices" data-search="pn junction diode semiconductor electronics forward reverse bias VI characteristics cut-in voltage">
           <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M12 45h34l22-20v40L46 45M68 25v40M68 45h40"/><path d="M20 18v54M100 18v54" opacity=".35" stroke-dasharray="3 4"/><circle cx="22" cy="45" r="3"/><circle cx="99" cy="45" r="3"/></svg></div>
           <div class="experiment-body"><div class="experiment-domain">SEMICONDUCTOR DEVICES · PN JUNCTION</div><h3>PN Junction Diode — V–I Characteristics</h3><p>Investigate forward and reverse bias, cut-in behaviour and temperature dependence.</p><a class="open-experiment" href="experiments/pn-junction-diode/">Open simulation ↗</a></div>
         </article>
-        
         <article class="experiment-card" data-domain="semiconductor-devices" data-search="NPN BJT transistor common emitter input output characteristics base current collector current current gain beta cutoff active saturation semiconductor">
           <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M16 45h31M47 25v40M47 45l28-20v40L47 45M75 25v40M75 45h30"/><path d="M62 15l13 10-14 4" stroke="#e99a19"/><path d="M85 12v15m-5-5 5 5 5-5" stroke="#e99a19"/></svg></div>
           <div class="experiment-body"><div class="experiment-domain">SEMICONDUCTOR DEVICES · BJT</div><h3>Semiconductor Transistor Characteristics</h3><p>Explore common-emitter input and output curves, current gain and transistor operating regions.</p><a class="open-experiment" href="experiments/transistor-characteristics/">Open simulation ↗</a></div>
@@ -346,14 +357,6 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
           <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M12 45h30M42 25v40M42 45l25-20v40L42 45M67 25v40M67 45h40"/><path d="M70 20l17-15m-8 0h8v8M82 34l17-15m-8 0h8v8" stroke="#e99a19"/><circle cx="86" cy="45" r="23" stroke="#7be6ec" opacity=".35"/></svg></div>
           <div class="experiment-body"><div class="experiment-domain">SEMICONDUCTOR DEVICES · OPTOELECTRONICS</div><h3>LED Characteristics</h3><p>Study forward I–V behaviour, emission wavelength, photon energy and the band-gap scale.</p><a class="open-experiment" href="experiments/led-characteristics/">Open simulation ↗</a></div>
         </article>
-        <article class="experiment-card" data-domain="optics" data-search="newtons rings optics interference thin film wavelength radius curvature lens diameter squared ring order">
-          <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><circle cx="60" cy="45" r="7"/><circle cx="60" cy="45" r="17"/><circle cx="60" cy="45" r="29"/><circle cx="60" cy="45" r="42"/><path d="M60 3v84M18 45h84" opacity=".35" stroke-dasharray="3 4"/></svg></div>
-          <div class="experiment-body"><div class="experiment-domain">OPTICS · INTERFERENCE</div><h3>Newton's Rings — Interference and Measurement</h3><p>Study thin-film interference, measure ring diameters and determine wavelength or lens curvature.</p><a class="open-experiment" href="experiments/newtons-rings/">Open simulation ↗</a></div>
-        </article>
-        <article class="experiment-card" data-domain="materials-physics" data-search="hall effect materials physics hall voltage hall coefficient carrier concentration electrons holes magnetic field semiconductor">
-          <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M15 28L76 28L105 45L44 45Z"/><path d="M44 45L105 45V72L44 72Z"/><path d="M15 28L44 45V72L15 55Z"/><path d="M7 42h22M62 12v14M58 19l4 7 4-7M111 48v19M107 60l4 7 4-7"/></svg></div>
-          <div class="experiment-body"><div class="experiment-domain">MATERIALS PHYSICS · ELECTRONIC PROPERTIES</div><h3>Hall Effect in Materials</h3><p>Explore Hall voltage, carrier type, Hall coefficient and carrier concentration.</p><a class="open-experiment" href="experiments/hall-effect/">Open simulation ↗</a></div>
-        </article>
         <article class="experiment-card" data-domain="materials-physics" data-search="four point probe resistivity conductivity sheet resistance semiconductor thin film material characterization">
           <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M15 59h90l-10 17H25z" fill="none"/><path d="M30 14v42M50 14v42M70 14v42M90 14v42" stroke-width="3"/><path d="M25 56h70M30 14h60" stroke-dasharray="3 4"/><path d="M30 10v8M50 10v8M70 10v8M90 10v8"/></svg></div>
           <div class="experiment-body"><div class="experiment-domain">MATERIALS PHYSICS · ELECTRICAL CHARACTERIZATION</div><h3>Four-Point Probe: Resistivity of Materials</h3><p>Measure resistivity and conductivity using bulk and thin-film probe geometries.</p><a class="open-experiment" href="experiments/four-point-probe/">Open simulation ↗</a></div>
@@ -361,10 +364,6 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
         <article class="experiment-card" data-domain="modern-physics" data-search="photoelectric effect photon work function threshold frequency stopping potential planck constant quantum physics einstein">
           <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M8 28h27M8 43h27M8 58h27" stroke="#e99a19"/><path d="M38 20l13 8-13 8M38 35l13 8-13 8M38 50l13 8-13 8"/><path d="M58 18q-12 27 0 54M91 18v54" stroke-width="5"/><path d="M62 34l20 8M62 45l20 0M62 56l20-8" stroke-dasharray="3 3"/><circle cx="82" cy="42" r="3" fill="#f4a340" stroke="none"/></svg></div>
           <div class="experiment-body"><div class="experiment-domain">MODERN PHYSICS · QUANTUM PHENOMENA</div><h3>Photoelectric Effect</h3><p>Explore photon energy, threshold frequency, stopping potential and Planck's constant.</p><a class="open-experiment" href="experiments/photoelectric-effect/">Open simulation ↗</a></div>
-        </article>
-        <article class="experiment-card" data-domain="modern-physics" data-search="franck hertz atomic excitation quantised energy levels mercury vapour inelastic electron collisions collector current energy spacing">
-          <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="12" y="20" width="96" height="48" rx="22"/><path d="M25 32q-8 12 0 24M57 24v40M90 30v28" stroke-width="3"/><path d="M28 45h23M62 45h20" stroke-dasharray="3 3"/><circle cx="42" cy="37" r="3" fill="#f4a340" stroke="none"/><circle cx="73" cy="53" r="3" fill="#f4a340" stroke="none"/></svg></div>
-          <div class="experiment-body"><div class="experiment-domain">MODERN PHYSICS · QUANTUM PHENOMENA</div><h3>Franck–Hertz Experiment</h3><p>Explore quantised atomic excitation through electron collisions and periodic collector-current minima.</p><a class="open-experiment" href="experiments/franck-hertz/">Open simulation ↗</a></div>
         </article>
         <article class="experiment-card" data-domain="space-science" data-search="escape velocity space science planetary gravity gravitational field celestial body">
           <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><circle cx="60" cy="72" r="23"/><path d="M60 49V12M53 20l7-8 7 8M60 12c22 0 34 16 34 32" stroke-dasharray="3 4"/><circle cx="60" cy="12" r="4"/></svg></div>
@@ -524,7 +523,7 @@ function renderExperiments() {
   experimentHeading.textContent = activeDomain ? domainLabels[activeDomain] + " Experiments" : "Featured Experiments";
   experimentDescription.textContent = activeDomain
     ? "Experiments currently available in " + domainLabels[activeDomain] + ". New experiments will be added as the laboratory collection expands."
-    : "Explore featured interactive experiments. Select a laboratory above to view all experiments in that domain, or search the complete collection.";
+    : "Explore advanced interactive experiments across modern physics, materials science, optics and photonics. Investigate physical phenomena, analyse measurements and develop scientific understanding through simulation.";
   clearDomainFilter.hidden = !activeDomain;
   noResults.textContent = activeDomain
     ? "No experiments are available in this domain yet. The collection will expand as new simulations are developed."
