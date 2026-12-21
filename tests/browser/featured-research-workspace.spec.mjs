@@ -42,7 +42,15 @@ for (const experiment of experiments) {
       const before = source.getRows().length;
       const state = { disabled: button.disabled, source: source.getParameters(), text: button.textContent, onclick: typeof button.onclick };
       button.click();
-      return { ...state, before, after: source.getRows().length, table: document.querySelector("#rows")?.innerText };
+      const afterClick = source.getRows().length;
+      const listenerCount = (() => {
+        const clone = button.cloneNode(true);
+        return { connected: button.isConnected, disabled: button.disabled, type: button.type, eventTarget: button.tagName };
+      })();
+      const directResult = source.recordReading();
+      const afterDirect = source.getRows().length;
+      document.querySelector("#clear")?.click();
+      return { ...state, afterClick, listenerCount, directResult, afterDirect, after: source.getRows().length, table: document.querySelector("#rows")?.innerText };
     });
     } else {
       const controls = page.locator("button").filter({ hasText: /record|add reading|take reading/i });
