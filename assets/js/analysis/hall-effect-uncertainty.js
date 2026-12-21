@@ -13,7 +13,7 @@ export function propagateHallEffectFitUncertainty(fit, { current_A, thickness_m 
   if (current_A <= 0 || thickness_m <= 0) throw new RangeError("Current and thickness must be positive.");
   const slopeSE = fit.slopeStandardError_V_per_T;
   if (typeof slopeSE !== "number" || !Number.isFinite(slopeSE) || slopeSE < 0) {
-    return { method: "unweighted-OLS-residual-scatter", available: false, reason: "At least three observations and residual degrees of freedom are required." };
+    return { method: "regression-fit-slope-standard-uncertainty", available: false, reason: "At least three observations and residual degrees of freedom are required." };
   }
   const hallCoefficient = fit.slope_V_per_T * thickness_m / current_A;
   const hallCoefficientSE = slopeSE * thickness_m / current_A;
@@ -22,11 +22,11 @@ export function propagateHallEffectFitUncertainty(fit, { current_A, thickness_m 
   const carrierConcentrationSE = carrierConcentration === null
     ? null : carrierConcentration * hallCoefficientSE / Math.abs(hallCoefficient);
   return {
-    method: "unweighted-OLS-residual-scatter",
+    method: "regression-fit-slope-standard-uncertainty",
     available: true,
     hallCoefficientStandardUncertainty_m3_C: hallCoefficientSE,
     carrierConcentrationStandardUncertainty_m3: carrierConcentrationSE,
-    interpretation: "First-order propagation of the OLS slope standard error only; assumes current and thickness exact and excludes instrument, geometry, calibration and systematic uncertainties."
+    interpretation: "First-order propagation of the fitted slope standard uncertainty only; assumes current and thickness exact and excludes instrument, geometry, calibration and systematic uncertainties."
   };
 }
 
