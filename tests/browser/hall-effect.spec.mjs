@@ -64,7 +64,7 @@ test("records reversed field and p-type sign consistently", async ({ page }) => 
 
   expect(payload.records[0].parameters.carrierType).toBe("p");
   expect(payload.records[0].parameters.magneticField_T).toBe(-0.5);
-  expect(payload.records[0].measurements[0].value).toBeGreaterThan(0);
+  expect(payload.records[0].measurements[0].value).toBeLessThan(0);
   expect(payload.records[0].analysis.inferredCarrierType).toBe("hole-dominant");
 });
 
