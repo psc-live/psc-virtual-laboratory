@@ -106,7 +106,7 @@ test("rejects inconsistent analysis status and result payload", () => {
 });
 
 test("report preserves uncertainty metadata and rejects stale metadata", () => {
-  const records = [-0.4, -0.2, 0.2, 0.4].map((B, i) => makeRecord({ B, trial: i + 1 }));
+  const records = [-0.4, -0.2, 0.2, 0.4].map((B, i) => record(B, i + 1));
   records[0].measurements[0].uncertainty = 0.00002;
   records[0].measurements[0].uncertaintyMetadata = { kind: "standard", distribution: "normal", source: "calibrated voltmeter" };
   const analysis = analyseHallEffect(records);
