@@ -113,7 +113,9 @@ export function analyseHallEffect(records) {
       ? weightedLinearRegression(points.map(point => point.field), points.map(point => point.voltage),
           points.map(point => point.uncertaintyAssessment.standardUncertainty))
       : linearRegression(points.map(point => point.field), points.map(point => point.voltage));
-    const hallCoefficient_m3_C = regression.slope * first.thickness / first.current;
+    const fittedSlope = weightedEligible ? regression.slope_V_per_T : regression.slope;
+    const fittedSlopeStandardUncertainty = weightedEligible ? regression.slopeStandardError_V_per_T : regression.slopeStandardError;
+    const hallCoefficient_m3_C = fittedSlope * first.thickness / first.current;
     const carrierConcentrationFromFit_m3 = hallCoefficient_m3_C === 0
       ? null : 1 / (ELEMENTARY_CHARGE_C * Math.abs(hallCoefficient_m3_C));
     const expectedSign = first.carrierType === "n" ? -1 : 1;
@@ -124,8 +126,8 @@ export function analyseHallEffect(records) {
       : diagnoseHallEffectRegression(points.map(point => point.field), regression.residuals, regression.residualStandardError);
     flags.push(...regressionDiagnostics.flags);
     const fitUncertainty = propagateHallEffectFitUncertainty({
-      slope_V_per_T: regression.slope,
-      slopeStandardError_V_per_T: weightedEligible ? regression.slopeStandardError_V_per_T : regression.slopeStandardError
+      slope_V_per_T: fittedSlope,
+      slopeStandardError_V_per_T: fittedSlopeStandardUncertainty
     }, { current_A: first.current, thickness_m: first.thickness });
     fit = {
       method: weightedEligible ? regression.method : "ordinary-least-squares",
@@ -168,7 +170,7 @@ export function analyseHallEffect(records) {
       derived.carrierConcentrationConfidenceInterval95_m3 = concentrationInterval;
       derived.carrierConcentrationIntervalUnbounded = concentrationInterval === null;
     }
-    if (points.length < 3) flags.push({ code: "INSUFFICIENT_POINTS_FOR_RESIDUAL_UNCERTAINTY", severity: "info", message: "At least three points are required for the residual-based standard error reported by this unweighted fit." });
+    if (points.length < 3 && !weightedEligible) flags.push({ code: "INSUFFICIENT_POINTS_FOR_RESIDUAL_UNCERTAINTY", severity: "info", message: "At least three points are required for the residual-based standard error reported by this unweighted fit." });
     if (uncertaintyCounts.missing > 0) flags.push({ code: "MEASUREMENT_UNCERTAINTY_NOT_SUPPLIED", severity: "info", message: "One or more Hall-voltage observations lack supplied uncertainty." });
     if (uncertaintyCounts.unclassified > 0) flags.push({ code: "UNCERTAINTY_METADATA_UNCLASSIFIED", severity: "warning", message: "Numeric uncertainty values without formal type metadata are preserved but not interpreted as standard uncertainties." });
     if (uncertaintyCounts.notStandardisable > 0) flags.push({ code: "UNCERTAINTY_NOT_STANDARDISABLE", severity: "info", message: "Resolution or bound values cannot be converted to standard uncertainty without an explicit supported probability model." });
