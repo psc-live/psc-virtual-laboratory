@@ -133,7 +133,22 @@ export function analyseHallEffect(records) {
       fitUncertainty
     };
     if (points.length < 3) flags.push({ code: "INSUFFICIENT_POINTS_FOR_RESIDUAL_UNCERTAINTY", severity: "info", message: "At least three points are required for the residual-based standard error reported by this unweighted fit." });
-    if (points.some(point => point.voltageUncertainty_V === null)) flags.push({ code: "MEASUREMENT_UNCERTAINTY_NOT_SUPPLIED", severity: "info", message: "One or more Hall-voltage observations lack supplied uncertainty; no measurement-uncertainty propagation or weighted fit was performed." });
+    const uncertaintyCounts = {
+      supplied: points.filter(point => point.uncertaintyAssessment.status !== "not-supplied").length,
+      standardisable: points.filter(point => point.uncertaintyAssessment.status === "standardisable").length,
+      unclassified: points.filter(point => point.uncertaintyAssessment.status === "unclassified").length,
+      notStandardisable: points.filter(point => point.uncertaintyAssessment.status === "not-standardisable").length,
+      missing: points.filter(point => point.uncertaintyAssessment.status === "not-supplied").length
+    };
+    if (uncertaintyCounts.missing > 0) flags.push({ code: "MEASUREMENT_UNCERTAINTY_NOT_SUPPLIED", severity: "info", message: "One or more Hall-voltage observations lack supplied uncertainty." });
+    if (uncertaintyCounts.unclassified > 0) flags.push({ code: "UNCERTAINTY_METADATA_UNCLASSIFIED", severity: "warning", message: "Numeric uncertainty values without formal type metadata are preserved but not interpreted as standard uncertainties." });
+    if (uncertaintyCounts.notStandardisable > 0) flags.push({ code: "UNCERTAINTY_NOT_STANDARDISABLE", severity: "info", message: "Resolution or bound values cannot be converted to standard uncertainty without an explicit supported probability model." });
+    if (uncertaintyCounts.standardisable > 0 && uncertaintyCounts.standardisable !== points.length) flags.push({ code: "INCOMPLETE_STANDARD_UNCERTAINTY_COVERAGE", severity: "info", message: "Only a subset of observations has standardisable uncertainty. No weighted regression was performed." });
+    derived.uncertaintyAssessment = {
+      counts: uncertaintyCounts,
+      weightedRegressionEnabled: false,
+      note: "Metadata classification only; the current fit remains unweighted OLS."
+    };
   } else {
     if (distinctFields < 2) flags.push({ code: "INSUFFICIENT_FIELD_VARIATION", severity: "error", message: "At least two distinct magnetic-field values are required for a slope." });
     if (points.length < 2) flags.push({ code: "INSUFFICIENT_OBSERVATIONS", severity: "error", message: "At least two observations are required for a linear fit." });
@@ -148,12 +163,14 @@ export function analyseHallEffect(records) {
     modelVersions: [...new Set(points.map(point => point.modelVersion))],
     assumptions: ["single dominant carrier type", "constant current across fitted observations", "constant sample thickness across fitted observations", "uniform current density", "uniform perpendicular magnetic field", "Hall factor equals one"],
     observationCount: points.length,
-    points: points.map(({ field, voltage, trial, voltageUncertainty_V, dataOrigin, current, thickness, concentration, carrierType, modelVersion }) =>
+    points: points.map(({ field, voltage, trial, voltageUncertainty_V, uncertaintyMetadata, uncertaintyAssessment, dataOrigin, current, thickness, concentration, carrierType, modelVersion }) =>
       ({
         magneticField_T: field,
         hallVoltage_V: voltage,
         trial,
         voltageUncertainty_V,
+        uncertaintyMetadata,
+        uncertaintyAssessment,
         dataOrigin,
         current_A: current,
         thickness_m: thickness,
