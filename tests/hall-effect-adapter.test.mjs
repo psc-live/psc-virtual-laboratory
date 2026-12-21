@@ -31,3 +31,24 @@ test("Hall Effect adapter rejects invalid state", () => {
     type: "n", n: 0, I: 1, B: 1, t: 1, RH: 1, VH: 1
   }), /positive/);
 });
+
+test("Hall Effect adapter preserves carrier and field sign reversals", () => {
+  const base = { type: "n", n: 1e22, I: 0.01, B: 0.5, t: 0.0005 };
+  const e = 1.602176634e-19;
+  const nRH = -1 / (base.n * e);
+  const nVH = nRH * base.I * base.B / base.t;
+  const nRecord = hallEffectStateToRecord({ ...base, RH: nRH, VH: nVH });
+  const reversedField = hallEffectStateToRecord({ ...base, B: -base.B, RH: nRH, VH: -nVH });
+  const pRH = 1 / (base.n * e);
+  const pRecord = hallEffectStateToRecord({ ...base, type: "p", RH: pRH, VH: -nVH });
+  assert.equal(nRecord.analysis.inferredCarrierType, "electron-dominant");
+  assert.equal(reversedField.measurements[0].value, -nVH);
+  assert.equal(pRecord.analysis.inferredCarrierType, "hole-dominant");
+  assert.equal(pRecord.measurements[0].value, -nVH);
+});
+
+test("Hall Effect adapter rejects invalid trial numbers", () => {
+  const state = { type: "n", n: 1e22, I: 0.01, B: 0.5, t: 0.0005, RH: -1, VH: -1 };
+  assert.throws(() => hallEffectStateToRecord(state, { trial: 0 }), /positive integer/);
+  assert.throws(() => hallEffectStateToRecord(state, { trial: 1.5 }), /positive integer/);
+});
