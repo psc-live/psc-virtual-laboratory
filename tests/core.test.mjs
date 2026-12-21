@@ -4,6 +4,7 @@ import { convert, getUnitDimension } from "../assets/js/core/units.js";
 import { createSeededRandom, createRandomMetadata } from "../assets/js/core/random.js";
 import { assertFiniteNumber, assertPositive, assertInRange, validateNumericSeries } from "../assets/js/core/validation.js";
 import { createExperimentRecord } from "../assets/js/experiment/data-schema.js";
+import { toStandardUncertainty, describeUncertainty } from "../assets/js/core/uncertainty.js";
 
 test("unit conversions preserve dimensions and expected scales", () => {
   assert.equal(convert(1, "m", "cm"), 100);
@@ -56,4 +57,30 @@ test("experiment record enforces provenance and measurement integrity", () => {
     experimentId: "hall-effect",
     dataOrigin: "unknown"
   }), /dataOrigin/);
+});
+
+test("experiment records preserve and validate formal uncertainty metadata", () => {
+  const record = createExperimentRecord({
+    experimentId: "hall-effect",
+    measurements: [{
+      variable: "hallVoltage",
+      value: 0.002,
+      unit: "V",
+      uncertainty: 0.0002,
+      uncertaintyMetadata: { kind: "expanded", coverageFactor: 2, confidenceLevel: 0.95, distribution: "normal", source: "calibrated voltmeter" }
+    }]
+  });
+  assert.equal(record.schemaVersion, "1.1.0");
+  assert.equal(record.measurements[0].uncertaintyMetadata.coverageFactor, 2);
+  assert.equal(toStandardUncertainty(0.0002, record.measurements[0].uncertaintyMetadata), 0.0001);
+  assert.equal(toStandardUncertainty(0.0002, { kind: "resolution" }), null);
+  assert.equal(describeUncertainty(0.0002, null).status, "unclassified");
+  assert.throws(() => createExperimentRecord({
+    experimentId: "hall-effect",
+    measurements: [{ variable: "hallVoltage", value: 1, unit: "V", uncertainty: 0.1, uncertaintyMetadata: { kind: "expanded" } }]
+  }), /coverageFactor/);
+  assert.throws(() => createExperimentRecord({
+    experimentId: "hall-effect",
+    measurements: [{ variable: "hallVoltage", value: 1, unit: "V", uncertaintyMetadata: { kind: "standard" } }]
+  }), /requires a numeric uncertainty/);
 });
