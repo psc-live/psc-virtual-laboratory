@@ -131,8 +131,19 @@ export function analyseHallEffect(records) {
     modelVersions: [...new Set(points.map(point => point.modelVersion))],
     assumptions: ["single dominant carrier type", "constant current across fitted observations", "constant sample thickness across fitted observations", "uniform current density", "uniform perpendicular magnetic field", "Hall factor equals one"],
     observationCount: points.length,
-    points: points.map(({ field, voltage, trial, voltageUncertainty_V, dataOrigin }) =>
-      ({ magneticField_T: field, hallVoltage_V: voltage, trial, voltageUncertainty_V, dataOrigin })),
+    points: points.map(({ field, voltage, trial, voltageUncertainty_V, dataOrigin, current, thickness, concentration, carrierType, modelVersion }) =>
+      ({
+        magneticField_T: field,
+        hallVoltage_V: voltage,
+        trial,
+        voltageUncertainty_V,
+        dataOrigin,
+        current_A: current,
+        thickness_m: thickness,
+        carrierConcentration_m3: concentration,
+        carrierType,
+        modelVersion
+      })),
     fit,
     derived,
     dataQualityFlags: flags
