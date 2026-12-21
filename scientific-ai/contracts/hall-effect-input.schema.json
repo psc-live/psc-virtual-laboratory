@@ -1,0 +1,246 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://psc-live.github.io/psc-virtual-laboratory/scientific-ai/contracts/hall-effect-input.schema.json",
+  "title": "PSC-VL Hall Effect AI Input Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "platform",
+    "platformVersion",
+    "schemaVersion",
+    "experimentId",
+    "modelVersion",
+    "timestamp",
+    "dataOrigin",
+    "parameters",
+    "measurements",
+    "analysis",
+    "validation"
+  ],
+  "properties": {
+    "platform": {
+      "const": "PSC-VL"
+    },
+    "platformVersion": {
+      "const": "2.0"
+    },
+    "schemaVersion": {
+      "type": "string",
+      "minLength": 1,
+      "const": "1.1.0"
+    },
+    "experimentId": {
+      "const": "hall-effect"
+    },
+    "modelVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "dataOrigin": {
+      "enum": [
+        "simulation",
+        "manual",
+        "imported"
+      ]
+    },
+    "parameters": {
+      "type": "object",
+      "required": [
+        "carrierType",
+        "carrierConcentration_m3",
+        "current_A",
+        "magneticField_T",
+        "thickness_m"
+      ],
+      "properties": {
+        "carrierType": {
+          "enum": [
+            "n",
+            "p"
+          ]
+        },
+        "carrierConcentration_m3": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "current_A": {
+          "type": "number",
+          "minimum": 0
+        },
+        "magneticField_T": {
+          "type": "number"
+        },
+        "thickness_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "additionalProperties": true
+    },
+    "measurements": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "variable",
+          "value",
+          "unit"
+        ],
+        "properties": {
+          "variable": {
+            "enum": [
+              "hallVoltage",
+              "hallCoefficient"
+            ]
+          },
+          "value": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "trial": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "uncertainty": {
+            "type": "number",
+            "minimum": 0
+          },
+          "conditions": {
+            "type": "object"
+          },
+          "uncertaintyMetadata": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "standard",
+                  "expanded",
+                  "resolution",
+                  "bound"
+                ]
+              },
+              "distribution": {
+                "enum": [
+                  "normal",
+                  "rectangular",
+                  "triangular",
+                  "unknown"
+                ]
+              },
+              "coverageFactor": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "confidenceLevel": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "exclusiveMaximum": 1
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "expanded"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "coverageFactor"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "standard"
+                    }
+                  }
+                },
+                "then": {
+                  "not": {
+                    "required": [
+                      "coverageFactor"
+                    ]
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "resolution",
+                        "bound"
+                      ]
+                    }
+                  }
+                },
+                "then": {
+                  "not": {
+                    "required": [
+                      "coverageFactor"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "analysis": {
+      "type": "object"
+    },
+    "random": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "validation": {
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

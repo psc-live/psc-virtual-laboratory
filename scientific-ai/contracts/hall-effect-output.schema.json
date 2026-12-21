@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://psc-live.github.io/psc-virtual-laboratory/scientific-ai/contracts/hall-effect-output.schema.json",
+  "title": "PSC-VL Hall Effect AI Interpretation Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractVersion",
+    "experimentId",
+    "inputReference",
+    "status",
+    "summary",
+    "observedTrends",
+    "theoreticalComparison",
+    "physicalInterpretation",
+    "modelLimitations",
+    "dataQualityFlags",
+    "uncertaintyCaveats",
+    "unsupportedInferences",
+    "provenanceStatement"
+  ],
+  "properties": {
+    "contractVersion": {
+      "const": "1.0.0"
+    },
+    "experimentId": {
+      "const": "hall-effect"
+    },
+    "inputReference": {
+      "type": "object",
+      "required": [
+        "schemaVersion",
+        "modelVersion",
+        "dataOrigin",
+        "timestamp"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "type": "string"
+        },
+        "modelVersion": {
+          "type": "string"
+        },
+        "dataOrigin": {
+          "enum": [
+            "simulation",
+            "manual",
+            "imported"
+          ]
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "status": {
+      "enum": [
+        "interpretable",
+        "limited",
+        "refused"
+      ]
+    },
+    "summary": {
+      "type": "string"
+    },
+    "observedTrends": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "theoreticalComparison": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "physicalInterpretation": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "modelLimitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "dataQualityFlags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "severity",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "warning",
+              "error"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "uncertaintyCaveats": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "unsupportedInferences": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "provenanceStatement": {
+      "type": "string"
+    },
+    "refusalReason": {
+      "type": "string"
+    }
+  }
+}
