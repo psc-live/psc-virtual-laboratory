@@ -1,0 +1,70 @@
+import { test, expect } from "@playwright/test";
+import { readFile, unlink } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const experiments = [
+  { id: "franck-hertz", path: "/experiments/franck-hertz/", title: "Franck–Hertz", count: "1 READING" },
+  { id: "newtons-rings", path: "/experiments/newtons-rings/", title: "Newton", count: null },
+  { id: "optical-fibre-attenuation", path: "/experiments/optical-fibre-attenuation/", title: "Optical", count: null }
+];
+
+for (const experiment of experiments) {
+  test(`${experiment.id}: export research record and import into Research Workspace`, async ({ page }) => {
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.goto(experiment.path);
+    await expect(page.locator("body")).toContainText(experiment.title);
+    await page.evaluate(() => {
+      if (!window.PSCVLResearchSource) throw new Error("Research source adapter was not registered.");
+    });
+
+    // Record through the experiment's own UI where a record button exists.
+    const recordButton = page.locator("#record").first();
+    if (await recordButton.count()) {
+      await recordButton.click();
+    } else {
+      const controls = page.locator("button").filter({ hasText: /record|add reading|take reading/i });
+      if (await controls.count()) await controls.first().click();
+      else throw new Error("No experiment recording control found.");
+    }
+
+    const exportButton = page.getByRole("button", { name: /Export research record/ });
+    await expect(exportButton).toBeVisible();
+    const downloadPromise = page.waitForEvent("download");
+    await exportButton.click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toContain(experiment.id);
+    const file = join(tmpdir(), `psc-${experiment.id}-records.json`);
+    await download.saveAs(file);
+    const payload = JSON.parse(await readFile(file, "utf8"));
+    await unlink(file);
+    expect(payload.platform).toBe("PSC-VL");
+    expect(payload.records.length).toBeGreaterThan(0);
+    expect(payload.records[0].experimentId).toBe(experiment.id);
+    expect(payload.records[0].measurements.length).toBeGreaterThan(0);
+
+    await page.goto("/research/");
+    await page.locator("#experimentId").selectOption(experiment.id);
+    await page.locator("#sessionTitle").fill(`${experiment.id} browser integration`);
+    await page.locator("#createSession").click();
+    await expect(page.locator("#sessionSelect")).toContainText(`${experiment.id} browser integration`);
+    await page.locator("#importFile").setInputFiles({
+      name: `${experiment.id}-records.json`,
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(payload))
+    });
+    await expect(page.locator("#importButton")).toBeEnabled();
+    await page.locator("#importButton").click();
+    await expect(page.locator("#recordCount")).toHaveText(String(payload.records.length));
+    await expect(page.locator("#analysisSummary")).toContainText("validated analysis engine");
+    await expect(page.locator("#analyse")).toBeDisabled();
+    await expect(page.locator("#observationRows tr").first()).toContainText(payload.records[0].measurements[0].variable);
+
+    const csvPromise = page.waitForEvent("download");
+    await page.locator("#exportFilteredCsv").click();
+    const csvDownload = await csvPromise;
+    expect(csvDownload.suggestedFilename()).toContain(experiment.id);
+    expect(errors).toEqual([]);
+  });
+}
