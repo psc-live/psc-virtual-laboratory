@@ -296,7 +296,7 @@ test("Research Data Studio plots observations, filters provenance and exports vi
   await download.saveAs(file);
   const csv = await readFile(file, "utf8");
   await unlink(file);
-  expect(csv.split("\\n")).toHaveLength(2);
+  expect(csv.split("\n")).toHaveLength(2);
   expect(csv).toContain("manual");
   expect(csv).not.toContain("simulation");
 
