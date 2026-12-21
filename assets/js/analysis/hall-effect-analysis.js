@@ -119,13 +119,13 @@ export function analyseHallEffect(records) {
     const expectedSign = first.carrierType === "n" ? -1 : 1;
     const signConsistent = Math.sign(hallCoefficient_m3_C) === expectedSign;
     if (!signConsistent) flags.push({ code: "HALL_SIGN_MISMATCH", severity: "warning", message: "The fitted Hall-coefficient sign does not match the configured single-carrier type. Check wiring polarity, field direction, carrier assumption and data provenance." });
-    const regressionDiagnostics = diagnoseHallEffectRegression(
-      points.map(point => point.field), regression.residuals, regression.residualStandardError
-    );
+    const regressionDiagnostics = weightedEligible
+      ? regression.diagnostics
+      : diagnoseHallEffectRegression(points.map(point => point.field), regression.residuals, regression.residualStandardError);
     flags.push(...regressionDiagnostics.flags);
     const fitUncertainty = propagateHallEffectFitUncertainty({
       slope_V_per_T: regression.slope,
-      slopeStandardError_V_per_T: regression.slopeStandardError
+      slopeStandardError_V_per_T: weightedEligible ? regression.slopeStandardError_V_per_T : regression.slopeStandardError
     }, { current_A: first.current, thickness_m: first.thickness });
     fit = {
       method: "ordinary-least-squares",
