@@ -38,7 +38,14 @@ export function hallEffectStateToRecord(state, options = {}) {
       thickness_m: state.t
     },
     measurements: [
-      { variable: "hallVoltage", value: state.VH, unit: "V", ...(trial !== undefined ? { trial } : {}) },
+      {
+        variable: "hallVoltage",
+        value: state.VH,
+        unit: "V",
+        ...(trial !== undefined ? { trial } : {}),
+        ...(options.voltageUncertainty !== undefined ? { uncertainty: options.voltageUncertainty } : {}),
+        ...(options.voltageUncertaintyMetadata !== undefined ? { uncertaintyMetadata: options.voltageUncertaintyMetadata } : {})
+      },
       { variable: "hallCoefficient", value: state.RH, unit: "m3/C", ...(trial !== undefined ? { trial } : {}) }
     ],
     analysis: {
