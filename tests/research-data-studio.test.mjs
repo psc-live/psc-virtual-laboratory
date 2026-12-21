@@ -63,3 +63,20 @@ test("rejects malformed observations and unsupported sort keys", () => {
   assert.throws(() => extractHallEffectObservations([makeRecord(0, 1, 1, "simulation", -1)]), /invalid measurement uncertainty/);
   assert.throws(() => sortHallEffectObservations([], "not-a-column"), /Unsupported observation sort key/);
 });
+
+test("Data Studio distinguishes standardisable, resolution and unclassified uncertainty", () => {
+  const standard = makeRecord(0.1, 0.001, 1, "manual", 0.0002);
+  standard.measurements[0].uncertaintyMetadata = { kind: "expanded", coverageFactor: 2 };
+  const resolution = makeRecord(0.2, 0.002, 2, "manual", 0.0001);
+  resolution.measurements[0].uncertaintyMetadata = { kind: "resolution", distribution: "rectangular" };
+  const legacy = makeRecord(0.3, 0.003, 3, "manual", 0.0003);
+  const rows = extractHallEffectObservations([standard, resolution, legacy]);
+  assert.equal(rows[0].standardUncertainty_V, 0.0001);
+  assert.equal(rows[0].uncertaintyKind, "expanded");
+  assert.equal(rows[1].standardUncertainty_V, null);
+  assert.equal(rows[1].uncertaintyKind, "resolution");
+  assert.equal(rows[2].uncertaintyKind, "unclassified");
+  const summary = summariseHallEffectDataset(rows);
+  assert.equal(summary.standardisableUncertaintyCount, 1);
+  assert.equal(summary.unclassifiedUncertaintyCount, 1);
+});
