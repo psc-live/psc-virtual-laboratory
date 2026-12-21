@@ -32,10 +32,11 @@ for (const experiment of experiments) {
     }
 
     // Record through the experiment's own UI where a record button exists.
+    let recordDiagnostics = null;
     const recordButton = page.locator("#record").first();
     if (await recordButton.count()) {
       await expect(recordButton).toBeEnabled();
-      const recordDiagnostics = await page.evaluate(() => {
+      recordDiagnostics = await page.evaluate(() => {
       const button = document.querySelector("#record");
       const source = window.PSCVLResearchSource;
       const before = source.getRows().length;
