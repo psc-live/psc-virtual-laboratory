@@ -5,6 +5,7 @@
  */
 import { propagateHallEffectFitUncertainty, diagnoseHallEffectRegression } from "./hall-effect-uncertainty.js";
 import { describeUncertainty, validateUncertaintyMetadata } from "../core/uncertainty.js";
+import { weightedLinearRegression } from "./hall-effect-weighted-regression.js";
 
 export const ELEMENTARY_CHARGE_C = 1.602176634e-19;
 
@@ -96,7 +97,22 @@ export function analyseHallEffect(records) {
   let fit = null, derived = null;
   const blocking = flags.some(flag => flag.severity === "error");
   if (!blocking && first.current > 0 && distinctFields >= 2 && points.length >= 2) {
-    const regression = linearRegression(points.map(p => p.field), points.map(p => p.voltage));
+    const uncertaintyCounts = {
+      supplied: points.filter(point => point.uncertaintyAssessment.status !== "not-supplied").length,
+      standardisable: points.filter(point => point.uncertaintyAssessment.status === "standardisable").length,
+      unclassified: points.filter(point => point.uncertaintyAssessment.status === "unclassified").length,
+      notStandardisable: points.filter(point => point.uncertaintyAssessment.status === "not-standardisable").length,
+      missing: points.filter(point => point.uncertaintyAssessment.status === "not-supplied").length
+    };
+    const weightedEligible = points.length >= 3 && points.every(point =>
+      point.uncertaintyAssessment.status === "standardisable" &&
+      point.uncertaintyAssessment.standardUncertainty > 0 &&
+      point.uncertaintyAssessment.distribution === "normal"
+    );
+    const regression = weightedEligible
+      ? weightedLinearRegression(points.map(point => point.field), points.map(point => point.voltage),
+          points.map(point => point.uncertaintyAssessment.standardUncertainty))
+      : linearRegression(points.map(point => point.field), points.map(point => point.voltage));
     const hallCoefficient_m3_C = regression.slope * first.thickness / first.current;
     const carrierConcentrationFromFit_m3 = hallCoefficient_m3_C === 0
       ? null : 1 / (ELEMENTARY_CHARGE_C * Math.abs(hallCoefficient_m3_C));
