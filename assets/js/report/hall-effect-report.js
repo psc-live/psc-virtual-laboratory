@@ -48,7 +48,11 @@ function buildSections(records, analysis) {
     const voltage = (record.measurements ?? []).find(item => item.variable === "hallVoltage");
     return {
       trial: voltage?.trial ?? index + 1,
+      carrierType: p.carrierType ?? null,
+      carrierConcentration_m3: finiteOrNull(p.carrierConcentration_m3),
+      current_A: finiteOrNull(p.current_A),
       magneticField_T: finiteOrNull(p.magneticField_T),
+      thickness_m: finiteOrNull(p.thickness_m),
       hallVoltage_V: finiteOrNull(voltage?.value),
       voltageUncertainty_V: finiteOrNull(voltage?.uncertainty),
       dataOrigin: record.dataOrigin,
@@ -140,9 +144,9 @@ export function hallEffectReportToMarkdown(report) {
     `- Model versions: ${report.model.modelVersions.join(", ") || "Not available"}`,
     "",
     "## Observation table",
-    "| Trial | Magnetic field (T) | Hall voltage (V) | Supplied voltage uncertainty (V) | Origin |",
-    "|---:|---:|---:|---:|---|",
-    ...report.observations.map(row => `| ${markdownCell(row.trial)} | ${formatNumber(row.magneticField_T)} | ${formatNumber(row.hallVoltage_V)} | ${formatNumber(row.voltageUncertainty_V)} | ${markdownCell(row.dataOrigin)} |`),
+    "| Trial | Carrier | Concentration (m⁻³) | Current (A) | Field (T) | Thickness (m) | Hall voltage (V) | Supplied uncertainty (V) | Origin |",
+    "|---:|---|---:|---:|---:|---:|---:|---:|---|",
+    ...report.observations.map(row => `| ${markdownCell(row.trial)} | ${markdownCell(row.carrierType ?? "Not available")} | ${formatNumber(row.carrierConcentration_m3)} | ${formatNumber(row.current_A)} | ${formatNumber(row.magneticField_T)} | ${formatNumber(row.thickness_m)} | ${formatNumber(row.hallVoltage_V)} | ${formatNumber(row.voltageUncertainty_V)} | ${markdownCell(row.dataOrigin)} |`),
     "",
     "## Regression and derived quantities"
   ];
