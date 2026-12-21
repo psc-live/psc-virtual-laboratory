@@ -172,11 +172,16 @@ export function analyseHallEffect(records) {
     if (uncertaintyCounts.missing > 0) flags.push({ code: "MEASUREMENT_UNCERTAINTY_NOT_SUPPLIED", severity: "info", message: "One or more Hall-voltage observations lack supplied uncertainty." });
     if (uncertaintyCounts.unclassified > 0) flags.push({ code: "UNCERTAINTY_METADATA_UNCLASSIFIED", severity: "warning", message: "Numeric uncertainty values without formal type metadata are preserved but not interpreted as standard uncertainties." });
     if (uncertaintyCounts.notStandardisable > 0) flags.push({ code: "UNCERTAINTY_NOT_STANDARDISABLE", severity: "info", message: "Resolution or bound values cannot be converted to standard uncertainty without an explicit supported probability model." });
-    if (uncertaintyCounts.standardisable > 0 && uncertaintyCounts.standardisable !== points.length) flags.push({ code: "INCOMPLETE_STANDARD_UNCERTAINTY_COVERAGE", severity: "info", message: "Only a subset of observations has standardisable uncertainty. No weighted regression was performed." });
+    if (uncertaintyCounts.standardisable > 0 && uncertaintyCounts.standardisable !== points.length) flags.push({ code: "INCOMPLETE_STANDARD_UNCERTAINTY_COVERAGE", severity: "info", message: "Only a subset of observations has standardisable uncertainty. Unweighted OLS was used." });
+    if (uncertaintyCounts.standardisable === points.length && points.length >= 3 && !weightedEligible) flags.push({ code: "WEIGHTED_REGRESSION_ASSUMPTIONS_NOT_MET", severity: "info", message: "Weighted regression requires positive standard uncertainties and an explicitly normal distribution for every observation. Unweighted OLS was used." });
+    if (weightedEligible) flags.push({ code: "WEIGHTED_REGRESSION_USED", severity: "info", message: "Inverse-variance weighted least squares was used because every observation has a positive standard uncertainty with an explicitly normal distribution." });
     derived.uncertaintyAssessment = {
       counts: uncertaintyCounts,
-      weightedRegressionEnabled: false,
-      note: "Metadata classification only; the current fit remains unweighted OLS."
+      weightedRegressionEnabled: weightedEligible,
+      regressionMethod: weightedEligible ? "weighted-least-squares-inverse-variance" : "ordinary-least-squares",
+      note: weightedEligible
+        ? "All observations have positive standard uncertainties and explicitly normal distributions; inverse-variance weights were used."
+        : "Weighted regression was not justified by complete positive standard uncertainties with explicit normal distributions; ordinary unweighted least squares was used."
     };
   } else {
     if (distinctFields < 2) flags.push({ code: "INSUFFICIENT_FIELD_VARIATION", severity: "error", message: "At least two distinct magnetic-field values are required for a slope." });
