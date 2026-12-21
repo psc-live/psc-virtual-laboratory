@@ -2,7 +2,9 @@
  * PSC-VL 2.0 canonical experiment data record.
  * Distinguishes simulated and manually entered observations.
  */
-export const PSC_VL_DATA_SCHEMA_VERSION = "1.0.0";
+import { validateUncertaintyMetadata } from "../core/uncertainty.js";
+
+export const PSC_VL_DATA_SCHEMA_VERSION = "1.1.0";
 
 export function createExperimentRecord({
   experimentId,
@@ -41,12 +43,14 @@ export function createExperimentRecord({
         (typeof item.uncertainty !== "number" || !Number.isFinite(item.uncertainty) || item.uncertainty < 0)) {
       throw new TypeError(`Measurement ${index} uncertainty must be finite and non-negative.`);
     }
+    const uncertaintyMetadata = validateUncertaintyMetadata(item.uncertainty, item.uncertaintyMetadata, 'Measurement ' + index);
     return {
       variable: item.variable,
       value: item.value,
       unit: item.unit,
       ...(item.trial !== undefined ? { trial: item.trial } : {}),
       ...(item.uncertainty !== undefined ? { uncertainty: item.uncertainty } : {}),
+      ...(uncertaintyMetadata ? { uncertaintyMetadata } : {}),
       ...(item.conditions !== undefined ? { conditions: structuredClone(item.conditions) } : {})
     };
   });
