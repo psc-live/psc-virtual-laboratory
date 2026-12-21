@@ -4,6 +4,7 @@
  * Fits Hall voltage against magnetic field at fixed I, t and carrier model.
  */
 import { propagateHallEffectFitUncertainty, diagnoseHallEffectRegression } from "./hall-effect-uncertainty.js";
+import { describeUncertainty, validateUncertaintyMetadata } from "../core/uncertainty.js";
 
 export const ELEMENTARY_CHARGE_C = 1.602176634e-19;
 
@@ -56,11 +57,15 @@ function extractPoint(record, index) {
       (!Number.isFinite(measurement.uncertainty) || measurement.uncertainty < 0)) {
     throw new RangeError(`Record ${index + 1} has invalid Hall-voltage uncertainty.`);
   }
+  const uncertaintyMetadata = validateUncertaintyMetadata(measurement.uncertainty, measurement.uncertaintyMetadata, 'Record ' + (index + 1) + ' Hall voltage');
+  const uncertaintyAssessment = describeUncertainty(measurement.uncertainty, uncertaintyMetadata);
   return {
     field, voltage, current, thickness, concentration, carrierType: p.carrierType,
     dataOrigin: record.dataOrigin, modelVersion: record.modelVersion,
     trial: measurement.trial ?? null,
-    voltageUncertainty_V: measurement.uncertainty ?? null
+    voltageUncertainty_V: measurement.uncertainty ?? null,
+    uncertaintyMetadata,
+    uncertaintyAssessment
   };
 }
 
@@ -136,7 +141,7 @@ export function analyseHallEffect(records) {
 
   const status = fit && !flags.some(flag => flag.severity === "error") ? "analysed" : "limited";
   return {
-    analysisVersion: "hall-effect-analysis-1.1.0",
+    analysisVersion: "hall-effect-analysis-1.2.0",
     experimentId: "hall-effect",
     status,
     provenance: [...new Set(points.map(point => point.dataOrigin))],
