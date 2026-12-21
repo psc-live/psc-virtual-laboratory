@@ -66,3 +66,17 @@ Imports are rejected if their schema, experiment identity, units, values or prov
 ## Current boundary
 
 This increment does not implement authentication, cloud sync, AI interpretation, or new physics calculations. The first interface supports the Hall Effect pilot only. Other experiments require validated adapters and analysis contracts before they can be added.
+
+
+## Research Data Studio
+
+The Hall Effect Research Data Studio is a presentation layer over the saved session records:
+- Observation table with trial, magnetic field, Hall voltage, supplied uncertainty, provenance and timestamp.
+- Text search and provenance filtering.
+- Numeric/text sorting without changing stored record order.
+- Hall-voltage versus magnetic-field SVG plot.
+- Vertical error bars only for uncertainties explicitly supplied with a record.
+- Optional ordinary least-squares line only after the deterministic analysis engine returns an analysed result.
+- CSV export of the currently visible (filtered/sorted) observations.
+
+The plot and table do not perform a second fit or infer uncertainty. The analysis engine remains the sole source of regression values. Filtering affects the view only; the scientific analysis and full-session report use the complete saved session.
