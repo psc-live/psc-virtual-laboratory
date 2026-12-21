@@ -67,12 +67,15 @@
         <input id="sessionTitle" maxlength="120" placeholder="e.g. Hall coefficient investigation">
         <label for="experimentId">Experiment</label>
         <select id="experimentId">
-          <option value="hall-effect">Hall Effect in Materials (pilot)</option>
+          <option value="hall-effect">Hall Effect in Materials (analysis pilot)</option>
+          <option value="franck-hertz">Franck–Hertz Experiment (records pilot)</option>
+          <option value="newtons-rings">Newton's Rings (records pilot)</option>
+          <option value="optical-fibre-attenuation">Optical Fibre Attenuation (records pilot)</option>
         </select>
         <label for="objective">Research objective</label>
         <textarea id="objective" maxlength="1200" placeholder="State the question or objective of this investigation."></textarea>
         <div class="actions"><button id="createSession">Create session</button></div>
-        <p class="muted">The first pilot supports Hall Effect records. Additional experiment adapters can be added after their data contracts are validated.</p>
+        <p class="muted">Research records are supported for all four featured experiments. Deterministic scientific analysis is currently validated for Hall Effect only; other experiment analysis will be enabled after independent validation.</p>
       </section>
       <section aria-labelledby="manageHeading">
         <h2 id="manageHeading">2. Open and manage a session</h2>
@@ -93,7 +96,7 @@
     </div>
     <section style="margin-top:18px" aria-labelledby="analysisHeading">
       <h2 id="analysisHeading">3. Analyse and report</h2>
-      <p class="muted">Hall Effect analysis uses the deterministic PSC-VL analysis engine. The workspace does not fabricate observations or infer missing measurement uncertainty.</p>
+      <p class="muted">The deterministic Hall Effect analysis engine is currently enabled for Hall Effect sessions. Other experiment sessions support record preservation, inspection and export; their analysis engines are being validated separately.</p>
       <div class="actions">
         <button id="analyse" disabled>Run Hall Effect analysis</button>
         <button id="exportMarkdown" class="secondary" disabled>Export Markdown report</button>
@@ -104,7 +107,7 @@
     </section>
     <section style="margin-top:18px" aria-labelledby="dataStudioHeading">
       <h2 id="dataStudioHeading">4. Research Data Studio</h2>
-      <p class="muted">Inspect observations, filter and sort the dataset, view Hall voltage against magnetic field, and identify supplied uncertainty type and whether it can be expressed as a standard uncertainty. Error bars are never estimated or invented.</p>
+      <p class="muted">Inspect the selected experiment’s recorded measurements, provenance and timestamps. The Hall Effect pilot includes a dedicated voltage-versus-field plot. Error bars and measurement uncertainties are never estimated or invented.</p>
       <div class="studio-controls">
         <div><label for="dataSearch">Search observations</label><input id="dataSearch" type="search" placeholder="Trial, value, timestamp or provenance"></div>
         <div><label for="originFilter">Provenance</label><select id="originFilter"><option value="all">All origins</option><option value="simulation">Simulation</option><option value="manual">Manual</option><option value="imported">Imported</option></select></div>
