@@ -9,8 +9,8 @@ export default defineConfig({
     trace: "retain-on-failure"
   },
   projects: [
-    { name: "chromium-desktop", use: { ...devices["Desktop Chrome"] } },
-    { name: "chromium-mobile", use: { ...devices["iPhone 13"], defaultBrowserType: "chromium" } }
+    { name: "chromium-desktop", use: { ...devices["Desktop Chrome"], browserName: "chromium" } },
+    { name: "chromium-mobile", use: { ...devices["iPhone 13"], browserName: "chromium" } }
   ],
   webServer: {
     command: "node tests/serve-hall-effect.mjs",
