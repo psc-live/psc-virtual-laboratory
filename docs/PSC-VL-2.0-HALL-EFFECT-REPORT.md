@@ -5,7 +5,7 @@ The report generator converts source Hall Effect research records and the determ
 
 ## Report contents
 - Objective and single-carrier Drude model equation/assumptions.
-- Per-observation magnetic field, Hall voltage, supplied uncertainty (if present), trial and provenance.
+- Per-observation carrier type, carrier concentration, current, magnetic field, sample thickness, Hall voltage, supplied uncertainty (if present), trial and provenance.
 - Regression method, slope, intercept, R-squared, residual-based standard errors and fitted Hall coefficient when available.
 - Model-theoretical Hall coefficient and conditional carrier-concentration estimate from the analysis engine.
 - Data-quality flags and uncertainty/model limitations.
@@ -33,3 +33,6 @@ const markdown = hallEffectReportToMarkdown(report);
 
 ## Validation
 Automated tests cover analysed and limited states, preservation of inputs, provenance warnings, report contents, invalid timestamps and mismatched record counts.
+
+## Dataset integrity
+Each analysis point carries its source magnetic field, Hall voltage, trial, provenance, current, thickness, carrier concentration, carrier type and model version. Before building a report, the generator compares those values with the corresponding source record. A changed source record cannot silently be paired with stale analysis output.
