@@ -120,7 +120,7 @@ test("classifies standard and expanded Hall-voltage uncertainties without switch
   records[3].measurements[0].uncertainty = 0.00001;
   const result = analyseHallEffect(records);
   assert.equal(result.status, "analysed");
-  assert.equal(result.analysisVersion, "hall-effect-analysis-1.2.0");
+  assert.equal(result.analysisVersion, "hall-effect-analysis-1.3.0");
   assert.equal(result.points[0].uncertaintyAssessment.standardUncertainty, 0.00002);
   assert.equal(result.points[1].uncertaintyAssessment.standardUncertainty, 0.00002);
   assert.equal(result.points[2].uncertaintyAssessment.standardUncertainty, null);
@@ -136,4 +136,52 @@ test("rejects invalid imported uncertainty metadata before analysis", () => {
   record.measurements[0].uncertainty = 0.01;
   record.measurements[0].uncertaintyMetadata = { kind: "expanded" };
   assert.throws(() => analyseHallEffect([record]), /coverageFactor/);
+});
+
+test("uses inverse-variance weighted regression only for complete positive normal standard uncertainties", () => {
+  const fields = [-0.5, -0.25, 0, 0.25, 0.5];
+  const noise = [0.00003, -0.00001, 0.00002, -0.00002, 0.00001];
+  const records = fields.map((B, i) => {
+    const record = makeRecord({ B, noise: noise[i], trial: i + 1 });
+    record.measurements[0].uncertainty = [0.0001, 0.0002, 0.00015, 0.00012, 0.00018][i];
+    record.measurements[0].uncertaintyMetadata = { kind: "standard", distribution: "normal", source: "calibrated instrument" };
+    return record;
+  });
+  const result = analyseHallEffect(records);
+  assert.equal(result.status, "analysed");
+  assert.equal(result.fit.method, "weighted-least-squares-inverse-variance");
+  assert.equal(result.derived.uncertaintyAssessment.weightedRegressionEnabled, true);
+  assert.ok(result.fit.slopeStandardError_V_per_T > 0);
+  assert.equal(result.fit.slopeConfidenceInterval95_V_per_T.length, 2);
+  assert.ok(result.fit.slopeConfidenceInterval95_V_per_T[0] < result.fit.slope_V_per_T);
+  assert.ok(result.fit.slopeConfidenceInterval95_V_per_T[1] > result.fit.slope_V_per_T);
+  assert.equal(result.derived.hallCoefficientConfidenceInterval95_m3_C.length, 2);
+  assert.equal(result.derived.carrierConcentrationIntervalUnbounded, false);
+  assert.equal(result.fit.confidenceIntervalMethod, "normal-theory-known-standard-uncertainties");
+  assert.ok(result.dataQualityFlags.some(flag => flag.code === "WEIGHTED_REGRESSION_USED"));
+});
+
+test("falls back to unweighted OLS when even one uncertainty is missing or not normal", () => {
+  const records = [-0.4, -0.2, 0.2, 0.4].map((B, i) => makeRecord({ B, trial: i + 1 }));
+  for (const record of records) {
+    record.measurements[0].uncertainty = 0.0001;
+    record.measurements[0].uncertaintyMetadata = { kind: "standard", distribution: "normal" };
+  }
+  delete records[2].measurements[0].uncertainty;
+  delete records[2].measurements[0].uncertaintyMetadata;
+  const result = analyseHallEffect(records);
+  assert.equal(result.fit.method, "ordinary-least-squares");
+  assert.equal(result.derived.uncertaintyAssessment.weightedRegressionEnabled, false);
+  assert.ok(result.dataQualityFlags.some(flag => flag.code === "INCOMPLETE_STANDARD_UNCERTAINTY_COVERAGE"));
+});
+
+test("does not use zero uncertainty as an infinite regression weight", () => {
+  const records = [-0.4, -0.2, 0.2, 0.4].map((B, i) => makeRecord({ B, trial: i + 1 }));
+  records.forEach(record => {
+    record.measurements[0].uncertainty = 0;
+    record.measurements[0].uncertaintyMetadata = { kind: "standard", distribution: "normal" };
+  });
+  const result = analyseHallEffect(records);
+  assert.equal(result.fit.method, "ordinary-least-squares");
+  assert.ok(result.dataQualityFlags.some(flag => flag.code === "WEIGHTED_REGRESSION_ASSUMPTIONS_NOT_MET"));
 });
