@@ -35,14 +35,21 @@ for (const experiment of experiments) {
     const recordButton = page.locator("#record").first();
     if (await recordButton.count()) {
       await expect(recordButton).toBeEnabled();
-      await page.evaluate(() => document.querySelector("#record").click());
+      const recordDiagnostics = await page.evaluate(() => {
+      const button = document.querySelector("#record");
+      const source = window.PSCVLResearchSource;
+      const before = source.getRows().length;
+      const state = { disabled: button.disabled, source: source.getParameters(), text: button.textContent, onclick: typeof button.onclick };
+      button.click();
+      return { ...state, before, after: source.getRows().length, table: document.querySelector("#rows")?.innerText };
+    });
     } else {
       const controls = page.locator("button").filter({ hasText: /record|add reading|take reading/i });
       if (await controls.count()) await controls.first().click({ force: true });
       else throw new Error("No experiment recording control found.");
     }
 
-    await expect.poll(() => page.evaluate(() => window.PSCVLResearchSource.getRows().length)).toBeGreaterThan(0);
+    await expect.poll(() => page.evaluate(() => window.PSCVLResearchSource.getRows().length), { message: "Record diagnostics: " + JSON.stringify(recordDiagnostics) }).toBeGreaterThan(0);
     const exportButton = page.getByRole("button", { name: /Export research record/ });
     await expect(exportButton).toBeVisible();
     const downloadPromise = page.waitForEvent("download", { timeout: 7000 });
