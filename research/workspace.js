@@ -70,6 +70,7 @@ function renderDataStudio() {
       `Visible observations: ${summary.observationCount}`,
       `Origins: ${summary.provenance.join(", ") || "—"}`,
       `Uncertainty supplied: ${summary.uncertaintyCount}/${summary.observationCount}`,
+      `Standardisable uncertainty: ${summary.standardisableUncertaintyCount}/${summary.observationCount}`,
       summary.fieldRange_T ? `B range: ${summary.fieldRange_T[0]} to ${summary.fieldRange_T[1]} T` : "B range: —"
     ];
     $("datasetMetrics").replaceChildren();
@@ -85,7 +86,7 @@ function renderDataStudio() {
         observation.trial,
         observation.magneticField_T,
         observation.hallVoltage_V,
-        observation.uncertainty_V === null ? "Not supplied" : observation.uncertainty_V,
+        observation.uncertainty_V === null ? "Not supplied" : `${observation.uncertainty_V} (${observation.uncertaintyKind})`,
         observation.dataOrigin,
         observation.timestamp ?? "—"
       ];
@@ -287,7 +288,7 @@ for (const id of ["dataSearch", "originFilter", "sortBy"]) {
 $("exportFilteredCsv").addEventListener("click", () => {
   const rows = JSON.parse($("exportFilteredCsv").dataset.rows ?? "[]");
   if (!rows.length) return;
-  const headers = ["trial", "magneticField_T", "hallVoltage_V", "uncertainty_V", "dataOrigin", "timestamp"];
+  const headers = ["trial", "magneticField_T", "hallVoltage_V", "uncertainty_V", "uncertaintyKind", "standardUncertainty_V", "dataOrigin", "timestamp"];
   const quote = value => {
     const text = value === null || value === undefined ? "" : String(value);
     return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
