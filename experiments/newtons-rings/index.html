@@ -74,7 +74,7 @@ footer{background:#071322;color:#9bb0bf;padding:24px 4%;text-align:center;font-s
 <script>
 (()=>{"use strict";
 const $=id=>document.getElementById(id), state={readings:[]};
-const nm=()=>$("wavelength").valueAsNumber, R=()=>$("radius").valueAsNumber, m=()=>$("order").valueAsNumber, lc=()=>$("least").valueAsNumber;
+const nm=()=>$("wavelength").valueAsNumber, R=()=>$("radius").valueAsNumber, m=()=>$("order").valueAsNumber, lc=()=>Number($("least").value);
 const d2=(order,lambda=nm()*1e-9,radius=R())=>4*order*lambda*radius;
 const trueD=order=>Math.sqrt(d2(order))*1000;
 const quantize=(x,step)=>Math.round(x/step)*step;
