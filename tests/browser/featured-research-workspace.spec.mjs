@@ -24,7 +24,11 @@ for (const experiment of experiments) {
 
     // Optical Fibre requires the simulated source to be switched on before recording.
     if (experiment.id === "optical-fibre-attenuation") {
-      await page.locator("#sourceSwitch").click({ force: true });
+      const sourceSwitch = page.locator("#sourceSwitch");
+      if (await sourceSwitch.getAttribute("aria-pressed") !== "true") {
+        await sourceSwitch.click({ force: true });
+      }
+      await expect(sourceSwitch).toHaveAttribute("aria-pressed", "true");
     }
 
     // Record through the experiment's own UI where a record button exists.
@@ -47,7 +51,8 @@ for (const experiment of experiments) {
     try {
       download = await downloadPromise;
     } catch (error) {
-      throw new Error(`Research-record export produced no download. Dialogs: ${dialogs.join(" | ") || "none"}. Page errors: ${errors.join(" | ") || "none"}. ${error.message}`);
+      const sourceRows = await page.evaluate(() => window.PSCVLResearchSource?.getRows?.() ?? []);
+      throw new Error(`Research-record export produced no download. Source rows: ${JSON.stringify(sourceRows)}. Dialogs: ${dialogs.join(" | ") || "none"}. Page errors: ${errors.join(" | ") || "none"}. ${error.message}`);
     }
     expect(dialogs).toEqual([]);
     expect(download.suggestedFilename()).toContain(experiment.id);
