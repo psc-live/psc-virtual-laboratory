@@ -104,3 +104,31 @@ test("reset preserves recorded observations and mobile layout exposes controls",
     await expect(page.locator("#json")).toBeVisible();
   }
 });
+
+test("exports a complete analysed report from multiple field observations", async ({ page }) => {
+  for (const field of ["-0.5", "0", "0.5"]) {
+    await page.locator("#field").evaluate((element, value) => {
+      element.value = value;
+      element.dispatchEvent(new Event("input", { bubbles: true }));
+    }, field);
+    await page.locator("#record").click();
+  }
+  await expect(page.locator("#count")).toHaveText("3 READINGS");
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#reportJson").click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("PSC-Hall-effect-analysis-report.json");
+  const path = join(tmpdir(), "psc-hall-effect-analysed-report.json");
+  await download.saveAs(path);
+  const report = JSON.parse(await readFile(path, "utf8"));
+  await unlink(path);
+
+  expect(report.status).toBe("analysed");
+  expect(report.observations).toHaveLength(3);
+  expect(report.regression.method).toBe("ordinary-least-squares");
+  expect(report.regression.slope_V_per_T).toBeLessThan(0);
+  expect(report.derived.hallCoefficient_m3_C).toBeLessThan(0);
+  expect(report.conclusion).toContain("not independent experimental validation");
+  expect(report.provenance.categories).toEqual(["simulation"]);
+});
