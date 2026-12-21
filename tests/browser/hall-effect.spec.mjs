@@ -1,0 +1,80 @@
+import { test, expect } from "@playwright/test";
+import { readFile, unlink } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/experiments/hall-effect/");
+});
+
+test("scientific startup checks pass and controls render", async ({ page }) => {
+  await expect(page.locator("#validationStatus")).toContainText("Scientific startup checks passed");
+  await expect(page.locator("#record")).toBeVisible();
+  await expect(page.locator("#csv")).toBeDisabled();
+  await expect(page.locator("#json")).toBeDisabled();
+});
+
+test("records an observation and exports matching CSV and JSON", async ({ page }) => {
+  await page.locator("#record").click();
+  await expect(page.locator("#count")).toHaveText("1 READING");
+  await expect(page.locator("#csv")).toBeEnabled();
+  await expect(page.locator("#json")).toBeEnabled();
+
+  const csvDownloadPromise = page.waitForEvent("download");
+  await page.locator("#csv").click();
+  const csvDownload = await csvDownloadPromise;
+  expect(csvDownload.suggestedFilename()).toBe("PSC-Hall-effect-observations.csv");
+  const csvPath = join(tmpdir(), "psc-hall-effect-browser-test.csv");
+  await csvDownload.saveAs(csvPath);
+  const csv = await readFile(csvPath, "utf8");
+  expect(csv).toContain("Hall_voltage_V");
+  expect(csv).toContain("-0.006241509074");
+  await unlink(csvPath);
+
+  const jsonDownloadPromise = page.waitForEvent("download");
+  await page.locator("#json").click();
+  const jsonDownload = await jsonDownloadPromise;
+  expect(jsonDownload.suggestedFilename()).toBe("PSC-Hall-effect-research-records.json");
+  const jsonPath = join(tmpdir(), "psc-hall-effect-browser-test.json");
+  await jsonDownload.saveAs(jsonPath);
+  const payload = JSON.parse(await readFile(jsonPath, "utf8"));
+  await unlink(jsonPath);
+
+  expect(payload.platform).toBe("PSC-VL");
+  expect(payload.records).toHaveLength(1);
+  expect(payload.records[0].measurements[0].trial).toBe(1);
+  expect(payload.records[0].measurements[0].value).toBeCloseTo(-0.006241509074, 12);
+});
+
+test("records reversed field and p-type sign consistently", async ({ page }) => {
+  await page.locator("#carrier").selectOption("p");
+  await page.locator("#field").evaluate((element) => {
+    element.value = "-0.5";
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await page.locator("#record").click();
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#json").click();
+  const download = await downloadPromise;
+  const file = join(tmpdir(), "psc-hall-effect-sign-test.json");
+  await download.saveAs(file);
+  const payload = JSON.parse(await readFile(file, "utf8"));
+  await unlink(file);
+
+  expect(payload.records[0].parameters.carrierType).toBe("p");
+  expect(payload.records[0].parameters.magneticField_T).toBe(-0.5);
+  expect(payload.records[0].measurements[0].value).toBeGreaterThan(0);
+  expect(payload.records[0].analysis.inferredCarrierType).toBe("hole-dominant");
+});
+
+test("reset preserves recorded observations and mobile layout exposes controls", async ({ page, isMobile }) => {
+  await page.locator("#record").click();
+  await page.locator("#reset").click();
+  await expect(page.locator("#count")).toHaveText("1 READING");
+  await expect(page.locator("#record")).toBeVisible();
+  if (isMobile) {
+    await expect(page.locator("#validationStatus")).toBeVisible();
+    await expect(page.locator("#json")).toBeVisible();
+  }
+});
