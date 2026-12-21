@@ -76,3 +76,15 @@ test("rejects an analysis result that belongs to a different source dataset", ()
   const changedRecords = [record(-0.3, 1), record(0.3, 2)];
   assert.throws(() => buildHallEffectReport(changedRecords, analysis), /does not match its source record/);
 });
+
+test("report observation table preserves all model-defining parameters", () => {
+  const records = [-0.4, -0.2, 0.2, 0.4].map((B, i) => record(B, i + 1));
+  const report = buildHallEffectReport(records, analyseHallEffect(records), { generatedAt: "2026-12-21T10:00:00.000Z" });
+  assert.equal(report.observations[0].carrierType, "n");
+  assert.equal(report.observations[0].current_A, 0.01);
+  assert.equal(report.observations[0].thickness_m, 0.0005);
+  assert.equal(report.observations[0].carrierConcentration_m3, 1e22);
+  const markdown = hallEffectReportToMarkdown(report);
+  assert.match(markdown, /Concentration \(m⁻³\)/);
+  assert.match(markdown, /Thickness \(m\)/);
+});
