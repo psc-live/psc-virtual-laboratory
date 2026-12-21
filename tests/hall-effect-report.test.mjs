@@ -1,0 +1,79 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { analyseHallEffect, ELEMENTARY_CHARGE_C } from "../assets/js/analysis/hall-effect-analysis.js";
+import { hallEffectStateToRecord } from "../assets/js/experiment/hall-effect-adapter.js";
+import { buildHallEffectReport, hallEffectReportToMarkdown } from "../assets/js/report/hall-effect-report.js";
+
+function record(B, trial, overrides = {}) {
+  const type = overrides.type ?? "n";
+  const n = overrides.n ?? 1e22;
+  const I = overrides.I ?? 0.01;
+  const t = overrides.t ?? 0.0005;
+  const RH = (type === "n" ? -1 : 1) / (ELEMENTARY_CHARGE_C * n);
+  return hallEffectStateToRecord({ type, n, I, B, t, RH, VH: RH * I * B / t }, {
+    trial, dataOrigin: overrides.origin ?? "simulation"
+  });
+}
+
+test("builds a report from engine output without changing records or analysis", () => {
+  const records = [-0.4, -0.2, 0.2, 0.4].map((B, i) => record(B, i + 1));
+  const analysis = analyseHallEffect(records);
+  const beforeRecords = structuredClone(records);
+  const beforeAnalysis = structuredClone(analysis);
+  const report = buildHallEffectReport(records, analysis, { generatedAt: "2026-12-21T10:00:00.000Z" });
+  assert.equal(report.status, "analysed");
+  assert.equal(report.observations.length, 4);
+  assert.equal(report.regression.method, "ordinary-least-squares");
+  assert.ok(report.derived.hallCoefficient_m3_C < 0);
+  assert.match(report.conclusion, /not independent experimental validation/);
+  assert.deepEqual(records, beforeRecords);
+  assert.deepEqual(analysis, beforeAnalysis);
+});
+
+test("limited analysis produces no regression, derived values or scientific conclusion", () => {
+  const records = [record(0.2, 1)];
+  const analysis = analyseHallEffect(records);
+  const report = buildHallEffectReport(records, analysis, { generatedAt: "2026-12-21T10:00:00.000Z" });
+  assert.equal(report.status, "limited");
+  assert.equal(report.regression, null);
+  assert.equal(report.derived, null);
+  assert.equal(report.conclusion, null);
+  const markdown = hallEffectReportToMarkdown(report);
+  assert.match(markdown, /No scientific conclusion is issued/);
+  assert.doesNotMatch(markdown, /Fitted Hall coefficient:/);
+});
+
+test("report preserves mixed provenance as a visible data-quality warning", () => {
+  const records = [record(-0.2, 1), record(0.2, 2, { origin: "manual" })];
+  const report = buildHallEffectReport(records, analyseHallEffect(records), { generatedAt: "2026-12-21T10:00:00.000Z" });
+  assert.deepEqual(report.provenance.categories.sort(), ["manual", "simulation"]);
+  assert.ok(report.dataQualityFlags.some(flag => flag.code === "PROVENANCE_MIXED"));
+});
+
+test("markdown includes observations, regression, assumptions and caveats", () => {
+  const records = [-0.4, -0.2, 0.2, 0.4].map((B, i) => record(B, i + 1));
+  const markdown = hallEffectReportToMarkdown(buildHallEffectReport(records, analyseHallEffect(records), {
+    generatedAt: "2026-12-21T10:00:00.000Z"
+  }));
+  assert.match(markdown, /Observation table/);
+  assert.match(markdown, /R²/);
+  assert.match(markdown, /single dominant carrier/);
+  assert.match(markdown, /ordinary unweighted least squares/);
+  assert.match(markdown, /Simulated observations are model-generated/);
+});
+
+test("rejects mismatched record count and invalid generation timestamp", () => {
+  const records = [record(-0.2, 1), record(0.2, 2)];
+  const analysis = analyseHallEffect(records);
+  assert.throws(() => buildHallEffectReport(records.slice(0, 1), analysis), /count does not match/);
+  assert.throws(() => buildHallEffectReport(records, analysis, { generatedAt: "not-a-date" }), /valid date-time/);
+});
+
+test("escapes table delimiters in externally supplied provenance values", () => {
+  const records = [record(-0.2, 1), record(0.2, 2)];
+  records[0].dataOrigin = "simulation|synthetic";
+  records[1].dataOrigin = "simulation|synthetic";
+  const report = buildHallEffectReport(records, analyseHallEffect(records), { generatedAt: "2026-12-21T10:00:00.000Z" });
+  const markdown = hallEffectReportToMarkdown(report);
+  assert.match(markdown, /simulation\\\|synthetic/);
+});
