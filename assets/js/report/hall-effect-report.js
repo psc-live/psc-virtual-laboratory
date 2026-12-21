@@ -26,9 +26,21 @@ function validateInputs(records, analysis) {
   if (!analysis || analysis.experimentId !== "hall-effect") throw new TypeError("A Hall Effect analysis result is required.");
   if (!["analysed", "limited"].includes(analysis.status)) throw new RangeError("Analysis status must be analysed or limited.");
   if (analysis.observationCount !== records.length) throw new RangeError("Analysis observation count does not match source records.");
+  if (!Array.isArray(analysis.points) || analysis.points.length !== records.length) {
+    throw new RangeError("Analysis points do not match the source-record count.");
+  }
   for (const [index, record] of records.entries()) {
     if (!record || record.platform !== "PSC-VL" || record.experimentId !== "hall-effect") {
       throw new TypeError(`Source record ${index + 1} is not a PSC-VL Hall Effect record.`);
+    }
+    const measurement = (record.measurements ?? []).find(item => item.variable === "hallVoltage");
+    const point = analysis.points[index];
+    if (!measurement || !point ||
+        point.magneticField_T !== record.parameters?.magneticField_T ||
+        point.hallVoltage_V !== measurement.value ||
+        point.dataOrigin !== record.dataOrigin ||
+        (point.trial ?? null) !== (measurement.trial ?? null)) {
+      throw new RangeError(`Analysis point ${index + 1} does not match its source record.`);
     }
   }
 }
