@@ -6,7 +6,7 @@ The report generator converts source Hall Effect research records and the determ
 ## Report contents
 - Objective and single-carrier Drude model equation/assumptions.
 - Per-observation carrier type, carrier concentration, current, magnetic field, sample thickness, Hall voltage, supplied uncertainty (if present), trial and provenance.
-- Regression method, slope, intercept, R-squared, residual-based standard errors and fitted Hall coefficient when available.
+- Regression method, slope, intercept, R-squared, residual-based standard errors, exploratory leverage/residual diagnostics and fitted Hall coefficient when available.\n- First-order propagation of the OLS slope standard error to Hall-coefficient and carrier-concentration standard uncertainties.
 - Model-theoretical Hall coefficient and conditional carrier-concentration estimate from the analysis engine.
 - Data-quality flags and uncertainty/model limitations.
 - A bounded scientific conclusion only when the analysis engine returns `analysed`.
@@ -16,7 +16,7 @@ If the engine returns `limited`, the report contains no regression or derived va
 
 ## Interpretation safeguards
 - R-squared is described as the fraction of observed voltage variance explained by the fitted linear model, not as measurement accuracy or proof of the model.
-- Residual-based standard errors are not presented as a complete uncertainty budget.
+- Residual-based standard errors are not presented as a complete uncertainty budget.\n- Propagated uncertainties include only fit scatter; current and thickness are treated as exact, and instrument, geometry, calibration and systematic contributions are excluded.\n- Regression diagnostic flags prompt manual inspection; no observation is automatically excluded or down-weighted.
 - Simulated data are explicitly labelled as model-generated, not physical-laboratory measurements.
 - Carrier concentration remains conditional on the single-carrier Drude model and Hall factor equal to one.
 - The report builder uses the analysis engine's output; it does not independently certify the model.
@@ -32,7 +32,7 @@ const markdown = hallEffectReportToMarkdown(report);
 ```
 
 ## Validation
-Automated tests cover analysed and limited states, preservation of inputs, provenance warnings, report contents, invalid timestamps and mismatched record counts.
+Automated tests cover analysed and limited states, preservation of inputs, provenance warnings, report contents, invalid timestamps, mismatched record counts, and fit-derived uncertainty propagation.
 
 ## Dataset integrity
 Each analysis point carries its source magnetic field, Hall voltage, trial, provenance, current, thickness, carrier concentration, carrier type and model version. Before building a report, the generator compares those values with the corresponding source record. A changed source record cannot silently be paired with stale analysis output.
