@@ -80,3 +80,13 @@ test("rejects missing provenance and model-version metadata", () => {
   noVersion.modelVersion = null;
   assert.throws(() => analyseHallEffect([noVersion]), /model version/);
 });
+
+test("does not pool observations with changing carrier concentration", () => {
+  const result = analyseHallEffect([
+    makeRecord({ B: 0.1, n: 1e22 }),
+    makeRecord({ B: 0.2, n: 2e22 })
+  ]);
+  assert.equal(result.status, "limited");
+  assert.equal(result.fit, null);
+  assert.ok(result.dataQualityFlags.some(flag => flag.code === "CARRIER_CONCENTRATION_NOT_CONSTANT" && flag.severity === "error"));
+});
