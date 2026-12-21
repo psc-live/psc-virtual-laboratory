@@ -34,6 +34,11 @@ function validateInputs(records, analysis) {
         point.magneticField_T !== record.parameters?.magneticField_T ||
         point.hallVoltage_V !== measurement.value ||
         point.dataOrigin !== record.dataOrigin ||
+        point.current_A !== record.parameters?.current_A ||
+        point.thickness_m !== record.parameters?.thickness_m ||
+        point.carrierConcentration_m3 !== record.parameters?.carrierConcentration_m3 ||
+        point.carrierType !== record.parameters?.carrierType ||
+        point.modelVersion !== record.modelVersion ||
         (point.trial ?? null) !== (measurement.trial ?? null)) {
       throw new RangeError(`Analysis point ${index + 1} does not match its source record.`);
     }
