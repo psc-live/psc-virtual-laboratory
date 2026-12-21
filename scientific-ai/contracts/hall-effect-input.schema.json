@@ -26,7 +26,8 @@
     },
     "schemaVersion": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "const": "1.1.0"
     },
     "experimentId": {
       "const": "hall-effect"
@@ -114,6 +115,101 @@
           },
           "conditions": {
             "type": "object"
+          },
+          "uncertaintyMetadata": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "standard",
+                  "expanded",
+                  "resolution",
+                  "bound"
+                ]
+              },
+              "distribution": {
+                "enum": [
+                  "normal",
+                  "rectangular",
+                  "triangular",
+                  "unknown"
+                ]
+              },
+              "coverageFactor": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "confidenceLevel": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "exclusiveMaximum": 1
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "expanded"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "coverageFactor"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "standard"
+                    }
+                  }
+                },
+                "then": {
+                  "not": {
+                    "required": [
+                      "coverageFactor"
+                    ]
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "resolution",
+                        "bound"
+                      ]
+                    }
+                  }
+                },
+                "then": {
+                  "not": {
+                    "required": [
+                      "coverageFactor"
+                    ]
+                  }
+                }
+              }
+            ]
           }
         },
         "additionalProperties": false
