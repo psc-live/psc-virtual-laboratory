@@ -191,7 +191,15 @@ export function hallEffectReportToMarkdown(report) {
       `- Intercept: ${formatNumber(report.regression.intercept_V)} V`,
       `- R²: ${formatNumber(report.regression.rSquared)} (fraction of observed voltage variance explained by this linear fit)`,
       `- Residual standard error: ${formatNumber(report.regression.residualStandardError_V)} V`,
-      `- Slope standard error: ${formatNumber(report.regression.slopeStandardError_V_per_T)} V/T`,
+      `- Slope standard uncertainty: ${formatNumber(report.regression.slopeStandardError_V_per_T)} V/T`,
+      ...(report.regression.slopeConfidenceInterval95_V_per_T ? [
+        "- Slope 95% confidence interval: [" + formatNumber(report.regression.slopeConfidenceInterval95_V_per_T[0]) + ", " + formatNumber(report.regression.slopeConfidenceInterval95_V_per_T[1]) + "] V/T",
+        "- Intercept 95% confidence interval: [" + formatNumber(report.regression.interceptConfidenceInterval95_V?.[0]) + ", " + formatNumber(report.regression.interceptConfidenceInterval95_V?.[1]) + "] V",
+        "- Chi-squared / degrees of freedom: " + formatNumber(report.regression.chiSquared) + " / " + report.regression.degreesOfFreedom,
+        "- Reduced chi-squared: " + formatNumber(report.regression.reducedChiSquared),
+        "- Hall coefficient 95% interval: [" + formatNumber(report.derived?.hallCoefficientConfidenceInterval95_m3_C?.[0]) + ", " + formatNumber(report.derived?.hallCoefficientConfidenceInterval95_m3_C?.[1]) + "] m³/C",
+        "- Carrier concentration 95% interval: " + (report.derived?.carrierConcentrationIntervalUnbounded ? "Unbounded because the Hall-coefficient interval crosses zero" : "[" + formatNumber(report.derived?.carrierConcentrationConfidenceInterval95_m3?.[0]) + ", " + formatNumber(report.derived?.carrierConcentrationConfidenceInterval95_m3?.[1]) + "] m⁻³")
+      ] : []),
       `- Fitted Hall coefficient standard uncertainty (fit-derived only): ${formatNumber(report.derived?.fitUncertainty?.hallCoefficientStandardUncertainty_m3_C)} m³/C`,
       `- Carrier concentration standard uncertainty (fit-derived only): ${formatNumber(report.derived?.fitUncertainty?.carrierConcentrationStandardUncertainty_m3)} m⁻³`,
       `- Fitted Hall coefficient: ${formatNumber(report.derived?.hallCoefficient_m3_C)} m³/C`,
