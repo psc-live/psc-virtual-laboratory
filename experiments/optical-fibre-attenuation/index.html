@@ -16,7 +16,7 @@ main{width:min(1380px,92%);margin:auto;padding:30px 0 65px}.crumb{font:10px mono
 <div class="panel"><div class="panelhead"><strong>Optical fibre transmission line</strong><span>INTERACTIVE LINK MODEL</span></div><div class="diagram"><svg viewBox="0 0 820 310" role="img" aria-label="Continuous optical fibre link from source through input connector, two splice points and a macrobend to the output connector and power meter.">
 <defs>
  <linearGradient id="beam" x1="0" x2="1"><stop stop-color="#00c2d1"/><stop offset="1" stop-color="#1684b4"/></linearGradient>
- <linearGradient id="fibre" x1="0" x2="1"><stop stop-color="#55d5df"/><stop offset=".55" stop-color="#168eae"/><stop offset="1" stop-color="#086d91"/></linearGradient>
+ <linearGradient id="fibreGradient" x1="0" x2="1"><stop stop-color="#55d5df"/><stop offset=".55" stop-color="#168eae"/><stop offset="1" stop-color="#086d91"/></linearGradient>
  <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
 <rect x="15" y="20" width="790" height="270" rx="12" fill="#f5fafc" stroke="#dce8ed"/>
@@ -30,7 +30,7 @@ main{width:min(1380px,92%);margin:auto;padding:30px 0 65px}.crumb{font:10px mono
 <text x="218" y="99" text-anchor="middle" font-size="11" fill="#294157" font-weight="700">Input</text>
 <text x="218" y="205" text-anchor="middle" font-size="10" fill="#718493">connector</text>
 <!-- one continuous fibre path with an integrated macrobend -->
-<path d="M232 151H365 C407 151 407 78 465 78 S523 151 565 151H625" stroke="url(#fibre)" stroke-width="24" stroke-linecap="round" fill="none" id="fibreBeam"/>
+<path d="M232 151H365 C407 151 407 78 465 78 S523 151 565 151H625" stroke="url(#fibreGradient)" stroke-width="24" stroke-linecap="round" fill="none" id="fibreBeam"/>
 <path d="M232 151H365 C407 151 407 78 465 78 S523 151 565 151H625" stroke="#e8ffff" stroke-width="3" stroke-dasharray="10 12" stroke-linecap="round" fill="none" id="fibreCore"/>
 <!-- splice locations -->
 <path d="M310 138V164 M590 138V164" stroke="#f4b33f" stroke-width="4" stroke-linecap="round"/>
