@@ -86,3 +86,22 @@ test("requires non-empty metadata title and valid timestamps", () => {
   assert.throws(() => createResearchSession({ sessionId: "x", experimentId: "hall-effect", title: " " }), /title/);
   assert.throws(() => createResearchSession({ sessionId: "x", experimentId: "hall-effect", title: "Valid", createdAt: "yesterday-ish" }), /valid ISO-compatible/);
 });
+
+test("validates formal uncertainty metadata when records enter a research session", () => {
+  const valid = record({
+    schemaVersion: "1.1.0",
+    measurements: [{
+      variable: "hallVoltage", value: -0.001, unit: "V", uncertainty: 0.0002,
+      uncertaintyMetadata: { kind: "expanded", coverageFactor: 2, confidenceLevel: 0.95 }
+    }]
+  });
+  const session = addRecordsToSession(baseSession(), [valid]);
+  assert.equal(session.records[0].measurements[0].uncertaintyMetadata.coverageFactor, 2);
+  const invalid = record({
+    measurements: [{
+      variable: "hallVoltage", value: -0.001, unit: "V", uncertainty: 0.0002,
+      uncertaintyMetadata: { kind: "expanded" }
+    }]
+  });
+  assert.throws(() => addRecordsToSession(baseSession(), [invalid]), /coverageFactor/);
+});
