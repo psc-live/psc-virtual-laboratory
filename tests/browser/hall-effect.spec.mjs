@@ -194,3 +194,54 @@ test("Research Workspace sessions persist locally and remain isolated by experim
   expect(result.unrelatedCount).toBe(0);
   expect(result.afterDelete).toBeNull();
 });
+
+
+test("Research Workspace creates a local session, imports records and exports a limited report", async ({ page }) => {
+  await page.goto("/research/");
+  await expect(page.getByRole("heading", { name: "Research Workspace" })).toBeVisible();
+  await page.locator("#sessionTitle").fill("Hall Effect browser workspace test");
+  await page.locator("#objective").fill("Check imported record handling.");
+  await page.locator("#createSession").click();
+  await expect(page.locator("#sessionSelect")).toContainText("Hall Effect browser workspace test");
+  await expect(page.locator("#importButton")).toBeDisabled();
+
+  const payload = {
+    platform: "PSC-VL",
+    exportType: "research-records",
+    records: [{
+      platform: "PSC-VL",
+      platformVersion: "2.0",
+      schemaVersion: "1.0.0",
+      experimentId: "hall-effect",
+      modelVersion: "single-carrier-drude-1.0",
+      timestamp: "2026-12-21T10:00:00.000Z",
+      dataOrigin: "simulation",
+      parameters: { carrierType: "n", carrierConcentration_m3: 1e21, current_A: 0.01, magneticField_T: 0.2, thickness_m: 0.001 },
+      measurements: [{ variable: "hallVoltage", value: -0.001, unit: "V", trial: 1 }],
+      analysis: {},
+      validation: { status: "model_state_captured", checks: [] }
+    }]
+  };
+  await page.locator("#importFile").setInputFiles({
+    name: "hall-records.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(payload))
+  });
+  await expect(page.locator("#importButton")).toBeEnabled();
+  await page.locator("#importButton").click();
+  await expect(page.locator("#recordCount")).toHaveText("1");
+  await expect(page.locator("#provenance")).toHaveText("simulation");
+
+  await page.locator("#analyse").click();
+  await expect(page.locator("#analysisSummary")).toContainText("Analysis limited");
+  await expect(page.locator("#exportMarkdown")).toBeEnabled();
+  const reportPromise = page.waitForEvent("download");
+  await page.locator("#exportMarkdown").click();
+  const report = await reportPromise;
+  expect(report.suggestedFilename()).toBe("PSC-VL-Hall-Effect-analysis-report.md");
+
+  const backupPromise = page.waitForEvent("download");
+  await page.locator("#exportSession").click();
+  const backup = await backupPromise;
+  expect(backup.suggestedFilename()).toMatch(/^PSC-VL-session-.*\.json$/);
+});
