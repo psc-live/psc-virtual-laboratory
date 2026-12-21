@@ -37,21 +37,23 @@ for (const experiment of experiments) {
     if (await recordButton.count()) {
       await expect(recordButton).toBeEnabled();
       recordDiagnostics = await page.evaluate(() => {
-      const button = document.querySelector("#record");
-      const source = window.PSCVLResearchSource;
-      const before = source.getRows().length;
-      const state = { disabled: button.disabled, source: source.getParameters(), text: button.textContent, onclick: typeof button.onclick };
-      button.click();
-      const afterClick = source.getRows().length;
-      const listenerCount = (() => {
-        const clone = button.cloneNode(true);
-        return { connected: button.isConnected, disabled: button.disabled, type: button.type, eventTarget: button.tagName };
-      })();
-      const directResult = experiment.id === "optical-fibre-attenuation" ? source.recordReading() : "not-exposed";
-      const afterDirect = source.getRows().length;
-      document.querySelector("#clear")?.click();
-      return { ...state, afterClick, listenerCount, directResult, afterDirect, after: source.getRows().length, table: document.querySelector("#rows")?.innerText };
-    });
+        const button = document.querySelector("#record");
+        const source = window.PSCVLResearchSource;
+        const before = source.getRows().length;
+        const state = {
+          disabled: button.disabled,
+          parameters: source.getParameters(),
+          text: button.textContent,
+          onclick: typeof button.onclick
+        };
+        button.click();
+        return {
+          ...state,
+          before,
+          afterClick: source.getRows().length,
+          table: document.querySelector("#rows")?.innerText
+        };
+      });;
     } else {
       const controls = page.locator("button").filter({ hasText: /record|add reading|take reading/i });
       if (await controls.count()) await controls.first().click({ force: true });
