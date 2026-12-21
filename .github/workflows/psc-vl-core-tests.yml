@@ -34,6 +34,6 @@ jobs:
       - name: Install browser test dependencies
         run: npm install --no-audit --no-fund
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
       - name: Run desktop and mobile browser tests
         run: npm run test:browser
