@@ -1,0 +1,73 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { analyseHallEffect, ELEMENTARY_CHARGE_C } from "../assets/js/analysis/hall-effect-analysis.js";
+import { hallEffectStateToRecord } from "../assets/js/experiment/hall-effect-adapter.js";
+
+function makeRecord({ B, type = "n", n = 1e22, I = 0.01, t = 0.0005, noise = 0, origin = "simulation", trial }) {
+  const RH = (type === "n" ? -1 : 1) / (ELEMENTARY_CHARGE_C * n);
+  return hallEffectStateToRecord({
+    type, n, I, B, t, RH, VH: RH * I * B / t + noise
+  }, { dataOrigin: origin, trial });
+}
+
+test("recovers the single-carrier Hall coefficient from a linear B sweep", () => {
+  const records = [-0.5, -0.25, 0, 0.25, 0.5].map((B, i) => makeRecord({ B, trial: i + 1 }));
+  const result = analyseHallEffect(records);
+  assert.equal(result.status, "analysed");
+  assert.ok(Math.abs(result.derived.hallCoefficient_m3_C - (-1 / (ELEMENTARY_CHARGE_C * 1e22))) < 1e-12);
+  assert.ok(Math.abs(result.fit.rSquared - 1) < 1e-12);
+  assert.equal(result.derived.signConsistentWithConfiguredCarrier, true);
+});
+
+test("identifies p-type Hall coefficient sign", () => {
+  const records = [-0.4, -0.2, 0.2, 0.4].map((B, i) => makeRecord({ B, type: "p", trial: i + 1 }));
+  const result = analyseHallEffect(records);
+  assert.equal(result.status, "analysed");
+  assert.ok(result.derived.hallCoefficient_m3_C > 0);
+  assert.equal(result.derived.signConsistentWithConfiguredCarrier, true);
+});
+
+test("reports residual statistics for a non-perfect dataset", () => {
+  const records = [-0.4, -0.2, 0.2, 0.4].map((B, i) => makeRecord({ B, noise: [1e-5, -2e-5, 2e-5, -1e-5][i], trial: i + 1 }));
+  const result = analyseHallEffect(records);
+  assert.equal(result.status, "analysed");
+  assert.ok(result.fit.residualStandardError_V > 0);
+  assert.ok(result.fit.slopeStandardError_V_per_T > 0);
+  assert.ok(result.fit.rSquared < 1);
+});
+
+test("does not fit when field does not vary", () => {
+  const result = analyseHallEffect([makeRecord({ B: 0.2 }), makeRecord({ B: 0.2 })]);
+  assert.equal(result.status, "limited");
+  assert.equal(result.fit, null);
+  assert.ok(result.dataQualityFlags.some(flag => flag.code === "INSUFFICIENT_FIELD_VARIATION"));
+});
+
+test("does not pool observations with changing current", () => {
+  const result = analyseHallEffect([makeRecord({ B: 0.1 }), makeRecord({ B: 0.2, I: 0.02 })]);
+  assert.equal(result.status, "limited");
+  assert.equal(result.fit, null);
+  assert.ok(result.dataQualityFlags.some(flag => flag.code === "CURRENT_NOT_CONSTANT"));
+});
+
+test("does not silently combine different provenance", () => {
+  const result = analyseHallEffect([makeRecord({ B: 0.1 }), makeRecord({ B: 0.2, origin: "manual" })]);
+  assert.equal(result.status, "analysed");
+  assert.ok(result.dataQualityFlags.some(flag => flag.code === "PROVENANCE_MIXED"));
+  assert.deepEqual(result.provenance.sort(), ["manual", "simulation"]);
+});
+
+test("rejects records with wrong units or missing measurements", () => {
+  const wrongUnit = makeRecord({ B: 0.1 });
+  wrongUnit.measurements[0].unit = "mV";
+  assert.throws(() => analyseHallEffect([wrongUnit]), /expressed in V/);
+  const missing = makeRecord({ B: 0.2 });
+  missing.measurements = missing.measurements.filter(item => item.variable !== "hallVoltage");
+  assert.throws(() => analyseHallEffect([missing]), /no Hall-voltage measurement/);
+});
+
+test("one observation is explicitly limited and cannot support a trend", () => {
+  const result = analyseHallEffect([makeRecord({ B: 0.1 })]);
+  assert.equal(result.status, "limited");
+  assert.equal(result.fit, null);
+});
