@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="PSC Virtual Laboratory 2.0 browser-local Research Workspace for organising and analysing scientific experiment records.">
+  <title>Research Workspace | PSC Virtual Laboratory</title>
+  <style>
+    :root { color-scheme: light; --ink:#172033; --muted:#5d687b; --line:#dce2ea; --surface:#f5f7fa; --accent:#155eef; --accent-dark:#1248b5; --good:#137547; --warn:#9a5b00; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--surface); color:var(--ink); font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    header { background:#101b33; color:#fff; padding:24px max(20px,calc((100vw - 1120px)/2)); }
+    header a { color:#b9d1ff; text-decoration:none; font-size:.9rem; }
+    header h1 { margin:10px 0 4px; font-size:clamp(1.7rem,4vw,2.4rem); line-height:1.15; }
+    header p { margin:0; color:#d4dced; max-width:760px; }
+    main { width:min(1120px,calc(100% - 32px)); margin:24px auto 56px; }
+    .notice { border-left:4px solid var(--accent); background:#eaf1ff; padding:12px 16px; border-radius:8px; margin-bottom:18px; }
+    .grid { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap:18px; align-items:start; }
+    section { background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px; min-width:0; }
+    h2 { font-size:1.18rem; margin:0 0 14px; }
+    label { display:block; font-weight:650; margin:12px 0 5px; }
+    input,textarea,select { width:100%; padding:10px 12px; border:1px solid #bac4d2; border-radius:7px; background:#fff; color:var(--ink); font:inherit; }
+    textarea { min-height:76px; resize:vertical; }
+    button { border:0; border-radius:7px; padding:10px 14px; font:inherit; font-weight:650; cursor:pointer; background:var(--accent); color:#fff; }
+    button:hover:not(:disabled) { background:var(--accent-dark); }
+    button.secondary { background:#e9eef6; color:#1e2b43; border:1px solid #cbd5e1; }
+    button:disabled { opacity:.48; cursor:not-allowed; }
+    .actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:14px; }
+    .muted { color:var(--muted); font-size:.92rem; }
+    .stats { display:flex; flex-wrap:wrap; gap:10px; margin:12px 0; }
+    .stat { background:#f2f5f9; border:1px solid var(--line); border-radius:8px; padding:9px 12px; min-width:130px; }
+    .stat strong { display:block; font-size:1.15rem; }
+    #status { margin:16px 0; padding:11px 14px; border-radius:8px; background:#edf2f7; color:#243047; min-height:44px; }
+    #status[data-kind="success"] { background:#eaf7ef; color:#125c37; }
+    #status[data-kind="error"] { background:#fff0ed; color:#8a2c1d; }
+    #qualityFlags { padding-left:20px; }
+    .hidden { display:none; }
+    footer { margin-top:20px; color:var(--muted); font-size:.88rem; }
+    @media (max-width:760px) { .grid { grid-template-columns:1fr; } section { padding:16px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="../">← PSC Virtual Laboratory</a>
+    <h1>Research Workspace</h1>
+    <p>Organise experiment records, preserve data provenance, and produce reproducible analysis reports.</p>
+  </header>
+  <main>
+    <div class="notice"><strong>Browser-local workspace.</strong> Sessions are stored in this browser using IndexedDB. No account, cloud sync or AI service is connected. Keep your exported JSON backups safe.</div>
+    <div class="grid">
+      <section aria-labelledby="createHeading">
+        <h2 id="createHeading">1. Create a research session</h2>
+        <label for="sessionTitle">Session title</label>
+        <input id="sessionTitle" maxlength="120" placeholder="e.g. Hall coefficient investigation">
+        <label for="experimentId">Experiment</label>
+        <select id="experimentId">
+          <option value="hall-effect">Hall Effect in Materials (pilot)</option>
+        </select>
+        <label for="objective">Research objective</label>
+        <textarea id="objective" maxlength="1200" placeholder="State the question or objective of this investigation."></textarea>
+        <div class="actions"><button id="createSession">Create session</button></div>
+        <p class="muted">The first pilot supports Hall Effect records. Additional experiment adapters can be added after their data contracts are validated.</p>
+      </section>
+      <section aria-labelledby="manageHeading">
+        <h2 id="manageHeading">2. Open and manage a session</h2>
+        <label for="sessionSelect">Saved sessions</label>
+        <select id="sessionSelect"><option value="">No saved sessions</option></select>
+        <div class="stats">
+          <div class="stat"><span class="muted">Observations</span><strong id="recordCount">0</strong></div>
+          <div class="stat"><span class="muted">Data provenance</span><strong id="provenance">—</strong></div>
+        </div>
+        <label for="importFile">Import PSC-VL research records or a session backup</label>
+        <input id="importFile" type="file" accept=".json,application/json">
+        <div class="actions">
+          <button id="importButton" class="secondary" disabled>Import JSON</button>
+          <button id="exportSession" class="secondary" disabled>Export session backup</button>
+        </div>
+        <p class="muted">Record imports are appended to the selected session. A session backup restores as a separate saved session. Source values and provenance are not converted.</p>
+      </section>
+    </div>
+    <section style="margin-top:18px" aria-labelledby="analysisHeading">
+      <h2 id="analysisHeading">3. Analyse and report</h2>
+      <p class="muted">Hall Effect analysis uses the deterministic PSC-VL analysis engine. The workspace does not fabricate observations or infer missing measurement uncertainty.</p>
+      <div class="actions">
+        <button id="analyse" disabled>Run Hall Effect analysis</button>
+        <button id="exportMarkdown" class="secondary" disabled>Export Markdown report</button>
+        <button id="exportReportJson" class="secondary" disabled>Export report JSON</button>
+      </div>
+      <div id="analysisSummary" class="muted" aria-live="polite">Select a session containing at least one Hall Effect observation.</div>
+      <ul id="qualityFlags"></ul>
+    </section>
+    <div id="status" role="status" aria-live="polite">Ready. Create a session or open an existing one.</div>
+    <footer>PSC — Physical Sciences Consultorium · PSC Virtual Laboratory 2.0 Research Workspace · Data remains in this browser unless you export it.</footer>
+  </main>
+  <script type="module" src="./workspace.js"></script>
+</body>
+</html>
