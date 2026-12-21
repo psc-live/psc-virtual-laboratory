@@ -108,3 +108,32 @@ test("does not report fit-derived uncertainty for a two-point fit", () => {
   assert.equal(result.status, "analysed");
   assert.equal(result.derived.fitUncertainty.available, false);
 });
+
+test("classifies standard and expanded Hall-voltage uncertainties without switching to weighted regression", () => {
+  const records = [-0.4, -0.2, 0.2, 0.4].map((B, i) => makeRecord({ B, trial: i + 1 }));
+  records[0].measurements[0].uncertainty = 0.00002;
+  records[0].measurements[0].uncertaintyMetadata = { kind: "standard", distribution: "normal", source: "calibrated voltmeter" };
+  records[1].measurements[0].uncertainty = 0.00004;
+  records[1].measurements[0].uncertaintyMetadata = { kind: "expanded", coverageFactor: 2, confidenceLevel: 0.95 };
+  records[2].measurements[0].uncertainty = 0.00003;
+  records[2].measurements[0].uncertaintyMetadata = { kind: "resolution", distribution: "rectangular" };
+  records[3].measurements[0].uncertainty = 0.00001;
+  const result = analyseHallEffect(records);
+  assert.equal(result.status, "analysed");
+  assert.equal(result.analysisVersion, "hall-effect-analysis-1.2.0");
+  assert.equal(result.points[0].uncertaintyAssessment.standardUncertainty, 0.00002);
+  assert.equal(result.points[1].uncertaintyAssessment.standardUncertainty, 0.00002);
+  assert.equal(result.points[2].uncertaintyAssessment.standardUncertainty, null);
+  assert.equal(result.points[3].uncertaintyAssessment.status, "unclassified");
+  assert.equal(result.derived.uncertaintyAssessment.weightedRegressionEnabled, false);
+  assert.equal(result.fit.method, "ordinary-least-squares");
+  assert.ok(result.dataQualityFlags.some(flag => flag.code === "UNCERTAINTY_METADATA_UNCLASSIFIED"));
+  assert.ok(result.dataQualityFlags.some(flag => flag.code === "UNCERTAINTY_NOT_STANDARDISABLE"));
+});
+
+test("rejects invalid imported uncertainty metadata before analysis", () => {
+  const record = makeRecord({ B: 0.2 });
+  record.measurements[0].uncertainty = 0.01;
+  record.measurements[0].uncertaintyMetadata = { kind: "expanded" };
+  assert.throws(() => analyseHallEffect([record]), /coverageFactor/);
+});
