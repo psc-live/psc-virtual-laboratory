@@ -35,10 +35,10 @@ for (const experiment of experiments) {
     const recordButton = page.locator("#record").first();
     if (await recordButton.count()) {
       await expect(recordButton).toBeEnabled();
-      await recordButton.click({ force: true });
+      await recordButton.click();
     } else {
       const controls = page.locator("button").filter({ hasText: /record|add reading|take reading/i });
-      if (await controls.count()) await controls.first().click({ force: true });
+      if (await controls.count()) await controls.first().click();
       else throw new Error("No experiment recording control found.");
     }
 
