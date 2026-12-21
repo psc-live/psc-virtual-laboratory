@@ -169,6 +169,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 }
 @media(max-width:390px){.brand-name{font-size:10px}.brand-parent{font-size:7px}.lab-grid,.experiment-grid{grid-template-columns:1fr}.pathway-grid{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+.research-entry{background:#eaf1f6}.research-entry .about-panel{background:linear-gradient(135deg,#0b1628,#12334a);border-color:#1b5265;color:#fff}.research-entry .about-panel h2{color:#fff}.research-entry .about-panel p{color:#c3d3df}.research-entry .principle{background:rgba(255,255,255,.08)}.research-entry .principle strong{color:#fff}.research-entry .principle span{color:#b9ccd8}.research-entry .principle-mark{background:rgba(57,220,230,.16);color:#7be6ec}.research-entry .btn-outline{border-color:rgba(207,227,238,.42);color:#f4fbff}
 
 /* Public visitor counter */
 .visitor-counter{padding:30px 20px 34px;background:linear-gradient(135deg,#0b1628,#102239);text-align:center;border-top:1px solid rgba(57,220,230,.16)}
@@ -196,6 +197,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
       <a href="#laboratories">Laboratories</a>
       <a href="#experiments">Experiments</a>
       <a href="#pathways">Learning pathways</a>
+      <a href="research/">Research Workspace</a>
       <a class="nav-cta" href="#about">About PSC-VL</a>
       <a class="nav-cta" href="https://psc-live.github.io/psc-website/" target="_blank" rel="noopener" aria-label="Visit the main Physical Sciences Consultorium website">PSC Main Website ↗</a>
     </nav>
@@ -385,6 +387,29 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
     </div>
   </section>
 
+  <section class="section research-entry" id="research-workspace" aria-labelledby="researchWorkspaceTitle">
+    <div class="section-inner">
+      <div class="about-panel">
+        <div>
+          <div class="section-kicker">Beyond simulation · Research and analysis</div>
+          <h2 id="researchWorkspaceTitle">Take your experiment into the Research Workspace.</h2>
+          <p>Organise experiment records, preserve data provenance, inspect observations and produce reproducible analysis reports. Start with the Hall Effect research pilot.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="research/">Open Research Workspace ↗</a>
+            <a class="btn btn-outline" href="experiments/hall-effect/">Explore Hall Effect experiment</a>
+          </div>
+        </div>
+        <div class="principles">
+          <div class="principle"><span class="principle-mark">01</span><div><strong>Create a research session</strong><span>Define the investigation and its objective.</span></div></div>
+          <div class="principle"><span class="principle-mark">02</span><div><strong>Import experiment records</strong><span>Bring in PSC-VL research data with provenance.</span></div></div>
+          <div class="principle"><span class="principle-mark">03</span><div><strong>Inspect and analyse</strong><span>Review observations and run deterministic analysis.</span></div></div>
+          <div class="principle"><span class="principle-mark">04</span><div><strong>Export research reports</strong><span>Generate portable Markdown and JSON outputs.</span></div></div>
+        </div>
+      </div>
+      <p style="color:#718493;font-size:11px;line-height:1.7;margin:14px 2px 0">Research Workspace pilot currently supports Hall Effect records. Sessions are stored locally in the visitor's browser; export backups to preserve or transfer your work.</p>
+    </div>
+  </section>
+
   <section class="section" id="pathways">
     <div class="section-inner">
       <div class="section-head"><div><div class="section-kicker">Choose your path</div><h2>Science for Everyone</h2><p>One scientific environment, with learning pathways designed for different levels of exploration.</p></div></div>
@@ -422,7 +447,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <footer class="site-footer">
   <div class="footer-inner">
     <div class="footer-brand"><img src="psc-logo-transparent.png" alt=""><div><strong>PSC VIRTUAL LABORATORY</strong><small>AN INITIATIVE OF PHYSICAL SCIENCES CONSULTORIUM</small></div></div>
-    <div class="footer-links"><a href="#laboratories">Laboratories</a><a href="#experiments">Experiments</a><a href="#about">About</a><a href="https://psc-live.github.io/psc-website/" target="_blank" rel="noopener">PSC Website ↗</a></div>
+    <div class="footer-links"><a href="#laboratories">Laboratories</a><a href="#experiments">Experiments</a><a href="research/">Research Workspace</a><a href="#about">About</a><a href="https://psc-live.github.io/psc-website/" target="_blank" rel="noopener">PSC Website ↗</a></div>
   </div>
   <div class="footer-bottom"><span>Explore. Experiment. Understand.</span><span>© 2026 Physical Sciences Consultorium. All rights reserved.</span></div>
 </footer>
