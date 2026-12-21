@@ -71,3 +71,12 @@ test("one observation is explicitly limited and cannot support a trend", () => {
   assert.equal(result.status, "limited");
   assert.equal(result.fit, null);
 });
+
+test("rejects missing provenance and model-version metadata", () => {
+  const noOrigin = makeRecord({ B: 0.1 });
+  delete noOrigin.dataOrigin;
+  assert.throws(() => analyseHallEffect([noOrigin]), /provenance/);
+  const noVersion = makeRecord({ B: 0.2 });
+  noVersion.modelVersion = null;
+  assert.throws(() => analyseHallEffect([noVersion]), /model version/);
+});
