@@ -177,6 +177,8 @@ $("createSession").addEventListener("click", async () => {
       objective: $("objective").value.trim()
     });
     await store.save(session);
+    latestReport = null;
+    latestAnalysis = null;
     await refreshSessions(session.sessionId);
     $("sessionTitle").value = "";
     $("objective").value = "";
@@ -209,6 +211,8 @@ $("importButton").addEventListener("click", async () => {
     if (parsed?.schemaVersion === "1.0.0" && parsed?.workspaceVersion === "2.0") {
       const restored = importResearchSession(text);
       await store.save(restored);
+      latestReport = null;
+      latestAnalysis = null;
       await refreshSessions(restored.sessionId);
       status(`Restored session backup “${restored.metadata.title}”.`, "success");
     } else if (parsed?.platform === "PSC-VL" && Array.isArray(parsed.records)) {
