@@ -115,11 +115,16 @@ function buildSections(records, analysis) {
       carrierConcentrationFromFit_m3: finiteOrNull(derived.carrierConcentrationFromFit_m3),
       signConsistentWithConfiguredCarrier: derived.signConsistentWithConfiguredCarrier ?? null,
       fitUncertainty: derived.fitUncertainty ?? null,
+      hallCoefficientConfidenceInterval95_m3_C: derived.hallCoefficientConfidenceInterval95_m3_C ?? null,
+      carrierConcentrationConfidenceInterval95_m3: derived.carrierConcentrationConfidenceInterval95_m3 ?? null,
+      carrierConcentrationIntervalUnbounded: derived.carrierConcentrationIntervalUnbounded ?? false,
       uncertaintyAssessment: derived.uncertaintyAssessment ?? null
     } : null,
     dataQualityFlags: flags,
     uncertaintyAndLimitations: [
-      "The regression is ordinary unweighted least squares; supplied point uncertainties are not used as weights.",
+      "Weighted least squares is used only when every observation has a positive standard uncertainty and an explicitly normal distribution; otherwise the analysis falls back to ordinary unweighted least squares.",
+      "Weighted-fit 95% intervals use a normal-theory known-standard-uncertainty approximation and assume independent normally distributed errors and correctly specified standard uncertainties.",
+      "Weighted-fit chi-squared diagnostics are conditional on the supplied uncertainty model; a reduced chi-squared far from one may indicate model mismatch or misestimated uncertainties.",
       "The propagated Hall-coefficient and carrier-concentration standard uncertainties use only the OLS slope standard error, treating current and thickness as exact.",
       "These regression-derived uncertainties exclude instrument, geometry, calibration and systematic contributions; they are not a complete measurement-uncertainty budget.",
       "Leverage and internally studentised-residual flags are exploratory prompts for inspection; no observations are automatically removed or down-weighted.",
