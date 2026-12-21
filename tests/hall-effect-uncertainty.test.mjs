@@ -10,7 +10,7 @@ test("propagates OLS slope standard error to Hall coefficient and carrier concen
   assert.equal(result.available, true);
   assert.ok(Math.abs(result.hallCoefficientStandardUncertainty_m3_C - 0.005) < 1e-14);
   assert.ok(result.carrierConcentrationStandardUncertainty_m3 > 0);
-  assert.match(result.interpretation, /treats current and thickness exact/);
+  assert.match(result.interpretation, /assumes current and thickness exact/);
 });
 
 test("does not claim propagated uncertainty without residual degrees of freedom", () => {
