@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The first Phase 2 increment defines a portable, versioned research session for one PSC-VL experiment. It establishes data integrity and provenance before introducing browser persistence or a workspace interface.
+The Phase 2 Research Workspace defines a portable, versioned research session for one PSC-VL experiment, browser-local persistence, a Hall Effect pilot interface and a Research Data Studio.
 
 ## Session contract
 
