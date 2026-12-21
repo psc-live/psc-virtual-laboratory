@@ -36,6 +36,7 @@ function download(filename, content, type) {
 function updateControls() {
   const hasSession = Boolean(activeSession);
   const hasRecords = hasSession && activeSession.records.length > 0;
+  if (!hasRecords) latestReport = null;
   $("recordCount").textContent = hasSession ? String(activeSession.records.length) : "0";
   $("provenance").textContent = hasRecords
     ? [...new Set(activeSession.records.map(record => record.dataOrigin))].join(", ")
@@ -48,7 +49,6 @@ function updateControls() {
   if (!hasRecords) {
     $("analysisSummary").textContent = "Select a session containing at least one Hall Effect observation.";
     $("qualityFlags").replaceChildren();
-    latestReport = null;
   }
 }
 
