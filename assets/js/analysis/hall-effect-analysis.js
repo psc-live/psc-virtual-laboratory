@@ -79,7 +79,7 @@ export function analyseHallEffect(records) {
 
   if (!same("current")) flags.push({ code: "CURRENT_NOT_CONSTANT", severity: "error", message: "Current varies between records; a single Hall-voltage versus field fit is not valid for this dataset." });
   if (!same("thickness")) flags.push({ code: "THICKNESS_NOT_CONSTANT", severity: "error", message: "Sample thickness varies between records; a single slope cannot be interpreted using one thickness." });
-  if (!same("concentration")) flags.push({ code: "CARRIER_CONCENTRATION_NOT_CONSTANT", severity: "warning", message: "Carrier concentration varies between records." });
+  if (!same("concentration")) flags.push({ code: "CARRIER_CONCENTRATION_NOT_CONSTANT", severity: "error", message: "Carrier concentration varies between records; one pooled single-carrier fit cannot be compared with a single theoretical coefficient." });
   if (!sameExact("carrierType")) flags.push({ code: "CARRIER_TYPE_MIXED", severity: "error", message: "Carrier type varies between records." });
   if (!sameExact("modelVersion")) flags.push({ code: "MODEL_VERSION_MIXED", severity: "error", message: "Model versions differ; records must not be pooled without an explicit protocol." });
   if (!sameExact("dataOrigin")) flags.push({ code: "PROVENANCE_MIXED", severity: "warning", message: "The dataset mixes simulated, manual or imported records; interpret provenance per observation." });
