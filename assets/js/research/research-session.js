@@ -2,6 +2,8 @@
  * PSC-VL 2.0 Research Workspace session contract.
  * Sessions preserve source records exactly; no unit conversion or calculation occurs here.
  */
+import { validateUncertaintyMetadata } from "../core/uncertainty.js";
+
 export const PSC_RESEARCH_SESSION_SCHEMA_VERSION = "1.0.0";
 export const PSC_RESEARCH_WORKSPACE_VERSION = "2.0";
 
@@ -49,6 +51,7 @@ function validateRecord(record, index, expectedExperimentId) {
         (typeof measurement.uncertainty !== "number" || !Number.isFinite(measurement.uncertainty) || measurement.uncertainty < 0)) {
       throw new RangeError(`${label} measurement ${measurementIndex + 1} has invalid uncertainty.`);
     }
+    validateUncertaintyMetadata(measurement.uncertainty, measurement.uncertaintyMetadata, label + ' measurement ' + (measurementIndex + 1));
   }
 }
 
