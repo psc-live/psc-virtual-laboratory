@@ -10,11 +10,19 @@ import {
   buildHallEffectReport,
   hallEffectReportToMarkdown
 } from "../assets/js/report/hall-effect-report.js";
+import {
+  extractHallEffectObservations,
+  filterHallEffectObservations,
+  sortHallEffectObservations,
+  summariseHallEffectDataset,
+  renderHallEffectPlot
+} from "../assets/js/research/data-studio.js";
 
 const store = openResearchSessionStore();
 const $ = id => document.getElementById(id);
 let activeSession = null;
 let latestReport = null;
+let latestAnalysis = null;
 
 function status(message, kind = "info") {
   $("status").textContent = message;
@@ -31,6 +39,87 @@ function download(filename, content, type) {
   anchor.click();
   anchor.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function renderDataStudio() {
+  const body = $("observationRows");
+  body.replaceChildren();
+  if (!activeSession || !activeSession.records.length) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 6;
+    cell.className = "empty";
+    cell.textContent = "No observations in the selected session.";
+    row.append(cell);
+    body.append(row);
+    $("datasetMetrics").replaceChildren();
+    renderHallEffectPlot($("hallPlot"), []);
+    $("exportFilteredCsv").disabled = true;
+    return;
+  }
+  let rows;
+  try {
+    const allRows = extractHallEffectObservations(activeSession.records);
+    rows = filterHallEffectObservations(allRows, {
+      query: $("dataSearch").value,
+      origin: $("originFilter").value
+    });
+    rows = sortHallEffectObservations(rows, $("sortBy").value, "asc");
+    const summary = summariseHallEffectDataset(rows);
+    const metrics = [
+      `Visible observations: ${summary.observationCount}`,
+      `Origins: ${summary.provenance.join(", ") || "—"}`,
+      `Uncertainty supplied: ${summary.uncertaintyCount}/${summary.observationCount}`,
+      summary.fieldRange_T ? `B range: ${summary.fieldRange_T[0]} to ${summary.fieldRange_T[1]} T` : "B range: —"
+    ];
+    $("datasetMetrics").replaceChildren();
+    for (const label of metrics) {
+      const item = document.createElement("span");
+      item.className = "studio-metric";
+      item.textContent = label;
+      $("datasetMetrics").append(item);
+    }
+    for (const observation of rows) {
+      const row = document.createElement("tr");
+      const values = [
+        observation.trial,
+        observation.magneticField_T,
+        observation.hallVoltage_V,
+        observation.uncertainty_V === null ? "Not supplied" : observation.uncertainty_V,
+        observation.dataOrigin,
+        observation.timestamp ?? "—"
+      ];
+      for (const value of values) {
+        const cell = document.createElement("td");
+        cell.textContent = String(value);
+        row.append(cell);
+      }
+      body.append(row);
+    }
+    if (!rows.length) {
+      const row = document.createElement("tr");
+      const cell = document.createElement("td");
+      cell.colSpan = 6;
+      cell.className = "empty";
+      cell.textContent = "No observations match the current filters.";
+      row.append(cell);
+      body.append(row);
+    }
+    renderHallEffectPlot($("hallPlot"), rows, latestAnalysis);
+    $("exportFilteredCsv").disabled = rows.length === 0;
+    $("exportFilteredCsv").dataset.rows = JSON.stringify(rows);
+  } catch (error) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 6;
+    cell.className = "empty";
+    cell.textContent = `Data Studio could not display this dataset: ${error.message}`;
+    row.append(cell);
+    body.append(row);
+    $("datasetMetrics").replaceChildren();
+    renderHallEffectPlot($("hallPlot"), []);
+    $("exportFilteredCsv").disabled = true;
+  }
 }
 
 function updateControls() {
@@ -50,6 +139,7 @@ function updateControls() {
     $("analysisSummary").textContent = "Select a session containing at least one Hall Effect observation.";
     $("qualityFlags").replaceChildren();
   }
+  renderDataStudio();
 }
 
 async function refreshSessions(selectId = activeSession?.sessionId ?? "") {
@@ -100,6 +190,7 @@ $("sessionSelect").addEventListener("change", async event => {
   try {
     activeSession = event.target.value ? await store.get(event.target.value) : null;
     latestReport = null;
+    latestAnalysis = null;
     updateControls();
     status(activeSession ? `Opened “${activeSession.metadata.title}”.` : "No session selected.");
   } catch (error) {
@@ -123,6 +214,8 @@ $("importButton").addEventListener("click", async () => {
     } else if (parsed?.platform === "PSC-VL" && Array.isArray(parsed.records)) {
       const updated = addRecordsToSession(activeSession, parsed.records);
       await store.save(updated);
+      latestReport = null;
+      latestAnalysis = null;
       await refreshSessions(updated.sessionId);
       status(`Imported ${parsed.records.length} record(s). Original provenance and values were preserved.`, "success");
     } else {
@@ -149,6 +242,7 @@ $("analyse").addEventListener("click", () => {
   try {
     if (!activeSession) throw new Error("Select a research session first.");
     const analysis = analyseHallEffect(activeSession.records);
+    latestAnalysis = analysis;
     latestReport = buildHallEffectReport(activeSession.records, analysis);
     $("analysisSummary").textContent = analysis.status === "analysed"
       ? `Analysis complete: ${analysis.observationCount} observations; slope ${analysis.fit.slope_V_per_T.toExponential(4)} V/T; R² ${analysis.fit.rSquared === null ? "not available" : analysis.fit.rSquared.toFixed(5)}.`
@@ -164,6 +258,7 @@ $("analyse").addEventListener("click", () => {
     status("Deterministic Hall Effect analysis completed.", "success");
   } catch (error) {
     latestReport = null;
+    latestAnalysis = null;
     updateControls();
     status(`Analysis unavailable: ${error.message}`, "error");
   }
@@ -179,6 +274,23 @@ $("exportReportJson").addEventListener("click", () => {
   if (!latestReport) return;
   download("PSC-VL-Hall-Effect-analysis-report.json", JSON.stringify(latestReport, null, 2), "application/json");
   status("Structured analysis report exported.", "success");
+});
+
+for (const id of ["dataSearch", "originFilter", "sortBy"]) {
+  $(id).addEventListener(id === "dataSearch" ? "input" : "change", renderDataStudio);
+}
+
+$("exportFilteredCsv").addEventListener("click", () => {
+  const rows = JSON.parse($("exportFilteredCsv").dataset.rows ?? "[]");
+  if (!rows.length) return;
+  const headers = ["trial", "magneticField_T", "hallVoltage_V", "uncertainty_V", "dataOrigin", "timestamp"];
+  const quote = value => {
+    const text = value === null || value === undefined ? "" : String(value);
+    return /[",\\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+  };
+  const csv = [headers.join(","), ...rows.map(row => headers.map(key => quote(row[key])).join(","))].join("\\n");
+  download("PSC-VL-Hall-Effect-visible-observations.csv", csv, "text/csv;charset=utf-8");
+  status("Visible observations exported as CSV. Original session records were not changed.", "success");
 });
 
 try {
