@@ -18,7 +18,7 @@ function formatNumber(value, significantDigits = 6) {
 }
 
 function markdownCell(value) {
-  return String(value).replaceAll("|", "\\|").replaceAll("\\n", " ");
+  return String(value).replaceAll("|", "\\|").replaceAll("\n", " ");
 }
 
 function validateInputs(records, analysis) {
