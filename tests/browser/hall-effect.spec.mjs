@@ -245,3 +245,64 @@ test("Research Workspace creates a local session, imports records and exports a 
   const backup = await backupPromise;
   expect(backup.suggestedFilename()).toMatch(/^PSC-VL-session-.*\.json$/);
 });
+
+
+test("Research Data Studio plots observations, filters provenance and exports visible rows", async ({ page }) => {
+  await page.goto("/research/");
+  await page.locator("#sessionTitle").fill("Data Studio browser test");
+  await page.locator("#createSession").click();
+  const makeRecord = (field, voltage, trial, origin, uncertainty) => ({
+    platform: "PSC-VL",
+    platformVersion: "2.0",
+    schemaVersion: "1.0.0",
+    experimentId: "hall-effect",
+    modelVersion: "single-carrier-drude-1.0",
+    timestamp: `2026-12-21T10:0${trial}:00.000Z`,
+    dataOrigin: origin,
+    parameters: { carrierType: "n", carrierConcentration_m3: 1e21, current_A: 0.01, magneticField_T: field, thickness_m: 0.001 },
+    measurements: [{ variable: "hallVoltage", value: voltage, unit: "V", trial, uncertainty }],
+    analysis: {},
+    validation: { status: "model_state_captured", checks: [] }
+  });
+  const payload = {
+    platform: "PSC-VL",
+    records: [
+      makeRecord(-0.5, 0.001, 1, "simulation", 0.00005),
+      makeRecord(0, 0, 2, "manual", 0.00002),
+      makeRecord(0.5, -0.001, 3, "simulation", undefined)
+    ]
+  };
+  await page.locator("#importFile").setInputFiles({
+    name: "data-studio-records.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(payload))
+  });
+  await page.locator("#importButton").click();
+  await expect(page.locator("#recordCount")).toHaveText("3");
+  await expect(page.locator("#observationRows tr")).toHaveCount(3);
+  await expect(page.locator("#hallPlot circle")).toHaveCount(3);
+  await expect(page.locator("#datasetMetrics")).toContainText("Uncertainty supplied: 2/3");
+
+  await page.locator("#originFilter").selectOption("manual");
+  await expect(page.locator("#observationRows tr")).toHaveCount(1);
+  await expect(page.locator("#observationRows")).toContainText("manual");
+  await expect(page.locator("#hallPlot circle")).toHaveCount(1);
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#exportFilteredCsv").click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("PSC-VL-Hall-Effect-visible-observations.csv");
+  const file = join(tmpdir(), "psc-vl-data-studio-filtered.csv");
+  await download.saveAs(file);
+  const csv = await readFile(file, "utf8");
+  await unlink(file);
+  expect(csv.split("\\n")).toHaveLength(2);
+  expect(csv).toContain("manual");
+  expect(csv).not.toContain("simulation");
+
+  await page.locator("#originFilter").selectOption("all");
+  await page.locator("#analyse").click();
+  await expect(page.locator("#analysisSummary")).toContainText("Analysis complete");
+  await expect(page.locator("#hallPlot text").last()).toContainText("Points + OLS fit");
+  await expect(page.locator("#hallPlot line[stroke=\"#d04437\"]")).toHaveCount(1);
+});
