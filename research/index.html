@@ -104,7 +104,7 @@
     </section>
     <section style="margin-top:18px" aria-labelledby="dataStudioHeading">
       <h2 id="dataStudioHeading">4. Research Data Studio</h2>
-      <p class="muted">Inspect observations, filter and sort the dataset, view Hall voltage against magnetic field, and identify which observations include supplied uncertainty. Error bars are never estimated or invented.</p>
+      <p class="muted">Inspect observations, filter and sort the dataset, view Hall voltage against magnetic field, and identify supplied uncertainty type and whether it can be expressed as a standard uncertainty. Error bars are never estimated or invented.</p>
       <div class="studio-controls">
         <div><label for="dataSearch">Search observations</label><input id="dataSearch" type="search" placeholder="Trial, value, timestamp or provenance"></div>
         <div><label for="originFilter">Provenance</label><select id="originFilter"><option value="all">All origins</option><option value="simulation">Simulation</option><option value="manual">Manual</option><option value="imported">Imported</option></select></div>
@@ -115,7 +115,7 @@
       <div class="actions"><button id="exportFilteredCsv" class="secondary" disabled>Export visible observations (CSV)</button></div>
       <div class="table-wrap">
         <table aria-label="Hall Effect observation dataset">
-          <thead><tr><th>Trial</th><th>Field (T)</th><th>Hall voltage (V)</th><th>Uncertainty (V)</th><th>Origin</th><th>Timestamp</th></tr></thead>
+          <thead><tr><th>Trial</th><th>Field (T)</th><th>Hall voltage (V)</th><th>Uncertainty (V; type)</th><th>Origin</th><th>Timestamp</th></tr></thead>
           <tbody id="observationRows"><tr><td class="empty" colspan="6">No session selected.</td></tr></tbody>
         </table>
       </div>
