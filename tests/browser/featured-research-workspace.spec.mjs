@@ -12,14 +12,19 @@ const experiments = [
 for (const experiment of experiments) {
   test(`${experiment.id}: export research record and import into Research Workspace`, async ({ page }) => {
     const errors = [];
+    const dialogs = [];
     page.on("pageerror", error => errors.push(error.message));
+    page.on("dialog", async dialog => {
+      dialogs.push(dialog.message());
+      await dialog.dismiss();
+    });
     await page.goto(experiment.path);
     await expect(page.locator("body")).toContainText(experiment.title);
     await expect.poll(() => page.evaluate(() => Boolean(window.PSCVLResearchSource))).toBe(true);
 
     // Optical Fibre requires the simulated source to be switched on before recording.
     if (experiment.id === "optical-fibre-attenuation") {
-      await page.locator("#sourceSwitch").click();
+      await page.locator("#sourceSwitch").click({ force: true });
     }
 
     // Record through the experiment's own UI where a record button exists.
@@ -33,11 +38,18 @@ for (const experiment of experiments) {
       else throw new Error("No experiment recording control found.");
     }
 
+    await expect.poll(() => page.evaluate(() => window.PSCVLResearchSource.getRows().length)).toBeGreaterThan(0);
     const exportButton = page.getByRole("button", { name: /Export research record/ });
     await expect(exportButton).toBeVisible();
-    const downloadPromise = page.waitForEvent("download");
+    const downloadPromise = page.waitForEvent("download", { timeout: 7000 });
     await exportButton.click({ force: true });
-    const download = await downloadPromise;
+    let download;
+    try {
+      download = await downloadPromise;
+    } catch (error) {
+      throw new Error(`Research-record export produced no download. Dialogs: ${dialogs.join(" | ") || "none"}. Page errors: ${errors.join(" | ") || "none"}. ${error.message}`);
+    }
+    expect(dialogs).toEqual([]);
     expect(download.suggestedFilename()).toContain(experiment.id);
     const file = join(tmpdir(), `psc-${experiment.id}-records.json`);
     await download.saveAs(file);
