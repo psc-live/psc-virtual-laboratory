@@ -286,9 +286,9 @@ $("exportFilteredCsv").addEventListener("click", () => {
   const headers = ["trial", "magneticField_T", "hallVoltage_V", "uncertainty_V", "dataOrigin", "timestamp"];
   const quote = value => {
     const text = value === null || value === undefined ? "" : String(value);
-    return /[",\\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+    return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
   };
-  const csv = [headers.join(","), ...rows.map(row => headers.map(key => quote(row[key])).join(","))].join("\\n");
+  const csv = [headers.join(","), ...rows.map(row => headers.map(key => quote(row[key])).join(","))].join("\n");
   download("PSC-VL-Hall-Effect-visible-observations.csv", csv, "text/csv;charset=utf-8");
   status("Visible observations exported as CSV. Original session records were not changed.", "success");
 });
