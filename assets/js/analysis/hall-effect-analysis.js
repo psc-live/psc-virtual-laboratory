@@ -3,6 +3,8 @@
  * No AI, network, random sampling or mutation of source records.
  * Fits Hall voltage against magnetic field at fixed I, t and carrier model.
  */
+import { propagateHallEffectFitUncertainty, diagnoseHallEffectRegression } from "./hall-effect-uncertainty.js";
+
 export const ELEMENTARY_CHARGE_C = 1.602176634e-19;
 
 function finite(value, label) {
@@ -96,6 +98,14 @@ export function analyseHallEffect(records) {
     const expectedSign = first.carrierType === "n" ? -1 : 1;
     const signConsistent = Math.sign(hallCoefficient_m3_C) === expectedSign;
     if (!signConsistent) flags.push({ code: "HALL_SIGN_MISMATCH", severity: "warning", message: "The fitted Hall-coefficient sign does not match the configured single-carrier type. Check wiring polarity, field direction, carrier assumption and data provenance." });
+    const regressionDiagnostics = diagnoseHallEffectRegression(
+      points.map(point => point.field), regression.residuals, regression.residualStandardError
+    );
+    flags.push(...regressionDiagnostics.flags);
+    const fitUncertainty = propagateHallEffectFitUncertainty({
+      slope_V_per_T: regression.slope,
+      slopeStandardError_V_per_T: regression.slopeStandardError
+    }, { current_A: first.current, thickness_m: first.thickness });
     fit = {
       method: "ordinary-least-squares",
       independentVariable: "magneticField_T",
@@ -106,14 +116,16 @@ export function analyseHallEffect(records) {
       rSquared: regression.rSquared,
       residuals_V: regression.residuals,
       residualStandardError_V: regression.residualStandardError,
-      slopeStandardError_V_per_T: regression.slopeStandardError
+      slopeStandardError_V_per_T: regression.slopeStandardError,
+      diagnostics: regressionDiagnostics
     };
     derived = {
       hallCoefficient_m3_C,
       carrierConcentrationFromFit_m3,
       signConsistentWithConfiguredCarrier: signConsistent,
       theoreticalHallCoefficient_m3_C: expectedSign / (ELEMENTARY_CHARGE_C * first.concentration),
-      theoreticalSlope_V_per_T: expectedSign * first.current / (ELEMENTARY_CHARGE_C * first.concentration * first.thickness)
+      theoreticalSlope_V_per_T: expectedSign * first.current / (ELEMENTARY_CHARGE_C * first.concentration * first.thickness),
+      fitUncertainty
     };
     if (points.length < 3) flags.push({ code: "INSUFFICIENT_POINTS_FOR_RESIDUAL_UNCERTAINTY", severity: "info", message: "At least three points are required for the residual-based standard error reported by this unweighted fit." });
     if (points.some(point => point.voltageUncertainty_V === null)) flags.push({ code: "MEASUREMENT_UNCERTAINTY_NOT_SUPPLIED", severity: "info", message: "One or more Hall-voltage observations lack supplied uncertainty; no measurement-uncertainty propagation or weighted fit was performed." });
