@@ -100,7 +100,7 @@ $("reset").addEventListener("click",()=>{$("wavelength").value=589;$("radius").v
 $("csv").addEventListener("click",()=>{if(!state.readings.length)return;const rows=[["Trial","Ring_order","Wavelength_nm","Lens_radius_m","True_diameter_mm","Measured_diameter_mm","D_squared_mm2"].join(",")];state.readings.forEach((v,i)=>rows.push([i+1,v.order,v.lambda,v.radius,v.trueD,v.measuredD,v.measuredD*v.measuredD].join(",")));const blob=new Blob([rows.join("
 ")],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="PSC-Newtons-rings-observations.csv";a.click();URL.revokeObjectURL(url);});
 document.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>{$("feedback").textContent=b.dataset.a==="a"?"Correct. The π phase reversal at one reflection produces destructive interference at zero film thickness.":"Not quite. At the centre the film thickness is ideally zero; the phase reversal makes the reflected waves interfere destructively.";$("feedback").style.color=b.dataset.a==="a"?"#0b947c":"#a76812";}));
-window.addEventListener("resize",()=>{drawPattern();drawChart(fit());});
+window.PSCVLResearchSource={experimentId:"newtons-rings",getRows:()=>state.readings.map(row=>({...row})),getParameters:()=>({microscopeLeastCount_mm:lc(),solveFor:$("solveFor").value})};window.addEventListener("resize",()=>{drawPattern();drawChart(fit());});
 const check=Math.sqrt(d2(5,589e-9,1))*1000;if(Math.abs(check-3.4322004603)>.00001)throw new Error("Newton's rings model reference check failed");
 update();renderTable();
 })();
