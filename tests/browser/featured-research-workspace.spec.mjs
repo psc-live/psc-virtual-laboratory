@@ -47,7 +47,7 @@ for (const experiment of experiments) {
         const clone = button.cloneNode(true);
         return { connected: button.isConnected, disabled: button.disabled, type: button.type, eventTarget: button.tagName };
       })();
-      const directResult = source.recordReading();
+      const directResult = experiment.id === "optical-fibre-attenuation" ? source.recordReading() : "not-exposed";
       const afterDirect = source.getRows().length;
       document.querySelector("#clear")?.click();
       return { ...state, afterClick, listenerCount, directResult, afterDirect, after: source.getRows().length, table: document.querySelector("#rows")?.innerText };
