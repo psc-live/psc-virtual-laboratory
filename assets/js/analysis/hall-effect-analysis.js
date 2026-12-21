@@ -128,16 +128,26 @@ export function analyseHallEffect(records) {
       slopeStandardError_V_per_T: weightedEligible ? regression.slopeStandardError_V_per_T : regression.slopeStandardError
     }, { current_A: first.current, thickness_m: first.thickness });
     fit = {
-      method: "ordinary-least-squares",
+      method: weightedEligible ? regression.method : "ordinary-least-squares",
       independentVariable: "magneticField_T",
       dependentVariable: "hallVoltage_V",
       pointCount: points.length,
-      slope_V_per_T: regression.slope,
-      intercept_V: regression.intercept,
+      slope_V_per_T: weightedEligible ? regression.slope_V_per_T : regression.slope,
+      intercept_V: weightedEligible ? regression.intercept_V : regression.intercept,
       rSquared: regression.rSquared,
-      residuals_V: regression.residuals,
-      residualStandardError_V: regression.residualStandardError,
-      slopeStandardError_V_per_T: regression.slopeStandardError,
+      residuals_V: weightedEligible ? regression.residuals_V : regression.residuals,
+      residualStandardError_V: weightedEligible ? null : regression.residualStandardError,
+      slopeStandardError_V_per_T: weightedEligible ? regression.slopeStandardError_V_per_T : regression.slopeStandardError,
+      ...(weightedEligible ? {
+        interceptStandardUncertainty_V: regression.interceptStandardUncertainty_V,
+        chiSquared: regression.chiSquared,
+        degreesOfFreedom: regression.degreesOfFreedom,
+        reducedChiSquared: regression.reducedChiSquared,
+        confidenceLevel: regression.confidenceLevel,
+        confidenceIntervalMethod: regression.confidenceIntervalMethod,
+        slopeConfidenceInterval95_V_per_T: regression.slopeConfidenceInterval95_V_per_T,
+        interceptConfidenceInterval95_V: regression.interceptConfidenceInterval95_V
+      } : {}),
       diagnostics: regressionDiagnostics
     };
     derived = {
