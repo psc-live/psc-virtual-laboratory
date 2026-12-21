@@ -17,9 +17,15 @@ for (const experiment of experiments) {
     await expect(page.locator("body")).toContainText(experiment.title);
     await expect.poll(() => page.evaluate(() => Boolean(window.PSCVLResearchSource))).toBe(true);
 
+    // Optical Fibre requires the simulated source to be switched on before recording.
+    if (experiment.id === "optical-fibre-attenuation") {
+      await page.locator("#sourceSwitch").click();
+    }
+
     // Record through the experiment's own UI where a record button exists.
     const recordButton = page.locator("#record").first();
     if (await recordButton.count()) {
+      await expect(recordButton).toBeEnabled();
       await recordButton.click({ force: true });
     } else {
       const controls = page.locator("button").filter({ hasText: /record|add reading|take reading/i });
