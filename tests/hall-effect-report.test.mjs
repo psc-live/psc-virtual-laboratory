@@ -96,3 +96,11 @@ test("rejects source records changed after analysis, including model parameters"
   changed[0].parameters.current_A *= 2;
   assert.throws(() => buildHallEffectReport(changed, analysis), /does not match its source record/);
 });
+
+test("rejects inconsistent analysis status and result payload", () => {
+  const records = [-0.2, 0.2].map((B, i) => record(B, i + 1));
+  const analysis = analyseHallEffect(records);
+  assert.throws(() => buildHallEffectReport(records, { ...analysis, status: "analysed", fit: null, derived: null }), /must include regression and derived quantities/);
+  const valid = analyseHallEffect(records);
+  assert.throws(() => buildHallEffectReport(records, { ...valid, status: "limited" }), /must not include fitted or derived quantities/);
+});
