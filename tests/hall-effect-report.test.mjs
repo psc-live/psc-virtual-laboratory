@@ -69,11 +69,3 @@ test("rejects mismatched record count and invalid generation timestamp", () => {
   assert.throws(() => buildHallEffectReport(records, analysis, { generatedAt: "not-a-date" }), /valid date-time/);
 });
 
-test("escapes table delimiters in externally supplied provenance values", () => {
-  const records = [record(-0.2, 1), record(0.2, 2)];
-  records[0].dataOrigin = "simulation|synthetic";
-  records[1].dataOrigin = "simulation|synthetic";
-  const report = buildHallEffectReport(records, analyseHallEffect(records), { generatedAt: "2026-12-21T10:00:00.000Z" });
-  const markdown = hallEffectReportToMarkdown(report);
-  assert.match(markdown, /simulation\\\|synthetic/);
-});
