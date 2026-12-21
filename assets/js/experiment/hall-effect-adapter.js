@@ -22,6 +22,9 @@ export function hallEffectStateToRecord(state, options = {}) {
     throw new RangeError("Carrier concentration and thickness must be positive; current must be non-negative.");
   }
   const trial = options.trial;
+  if (trial !== undefined && (!Number.isInteger(trial) || trial < 1)) {
+    throw new RangeError("Trial number must be a positive integer.");
+  }
   return createExperimentRecord({
     experimentId: "hall-effect",
     modelVersion: HALL_EFFECT_MODEL_VERSION,
