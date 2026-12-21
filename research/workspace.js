@@ -363,7 +363,8 @@ $("exportFilteredCsv").addEventListener("click", () => {
     return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
   };
   const csv = [headers.join(","), ...rows.map(row => headers.map(key => quote(row[key])).join(","))].join("\n");
-  download(`PSC-VL-${activeSession.experimentId}-visible-observations.csv`, csv, "text/csv;charset=utf-8");
+  const filename = activeSession.experimentId === "hall-effect" ? "PSC-VL-Hall-Effect-visible-observations.csv" : `PSC-VL-${activeSession.experimentId}-visible-observations.csv`;
+  download(filename, csv, "text/csv;charset=utf-8");
   status("Visible measurements exported as CSV. Original session records were not changed.", "success");
 });
 
