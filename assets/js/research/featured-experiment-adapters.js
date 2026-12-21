@@ -27,13 +27,13 @@ function record(experimentId, dataOrigin, parameters, measurements, timestamp) {
 }
 
 /** Convert one or more recorded Franck–Hertz rows. */
-export function adaptFranckHertzRows(rows, { dataOrigin = "simulation", timestamp } = {}) {
+export function adaptFranckHertzRows(rows, { dataOrigin = "simulation", timestamp, parameters = {} } = {}) {
   if (!Array.isArray(rows) || !rows.length) throw new TypeError("Franck–Hertz rows are required.");
   return rows.map((row, index) => {
     const v = finite(row.v, "Accelerating voltage");
     const current = finite(row.i, "Collector current");
     const energy = finite(row.e, "Effective electron energy");
-    return record("franck-hertz", dataOrigin, { trial: index + 1, regime: String(row.regime ?? ""), sourceRow: index + 1 }, [
+    return record("franck-hertz", dataOrigin, { ...parameters, trial: index + 1, regime: String(row.regime ?? ""), sourceRow: index + 1 }, [
       { variable: "acceleratingVoltage", value: v, unit: "V", trial: index + 1 },
       { variable: "collectorCurrent", value: current, unit: "uA", trial: index + 1 },
       { variable: "effectiveElectronEnergy", value: energy, unit: "eV", trial: index + 1 }
@@ -42,14 +42,14 @@ export function adaptFranckHertzRows(rows, { dataOrigin = "simulation", timestam
 }
 
 /** Convert recorded Newton's-rings diameter readings. */
-export function adaptNewtonsRingsRows(rows, { dataOrigin = "simulation", timestamp } = {}) {
+export function adaptNewtonsRingsRows(rows, { dataOrigin = "simulation", timestamp, parameters = {} } = {}) {
   if (!Array.isArray(rows) || !rows.length) throw new TypeError("Newton's-rings rows are required.");
   return rows.map((row, index) => {
     const order = finite(row.order, "Ring order");
     const wavelength = finite(row.lambda, "Wavelength");
     const radius = finite(row.radius, "Lens radius");
     const diameter = finite(row.measuredD, "Measured ring diameter");
-    return record("newtons-rings", dataOrigin, { trial: index + 1, trueDiameter_mm: finite(row.trueD, "Model diameter") }, [
+    return record("newtons-rings", dataOrigin, { ...parameters, trial: index + 1, trueDiameter_mm: finite(row.trueD, "Model diameter") }, [
       { variable: "ringOrder", value: order, unit: "1", trial: index + 1 },
       { variable: "wavelength", value: wavelength, unit: "nm", trial: index + 1 },
       { variable: "lensRadius", value: radius, unit: "m", trial: index + 1 },
@@ -60,11 +60,11 @@ export function adaptNewtonsRingsRows(rows, { dataOrigin = "simulation", timesta
 }
 
 /** Convert recorded optical-fibre link readings. */
-export function adaptOpticalFibreRows(rows, { dataOrigin = "simulation", timestamp } = {}) {
+export function adaptOpticalFibreRows(rows, { dataOrigin = "simulation", timestamp, parameters: sessionParameters = {} } = {}) {
   if (!Array.isArray(rows) || !rows.length) throw new TypeError("Optical-fibre rows are required.");
   return rows.map((row, index) => {
     const trial = index + 1;
-    const parameters = { trial, fibreType: String(row.fibre ?? ""), propagationLoss_dB: finite(row.propagationLoss, "Propagation loss"), bendingLoss_dB: finite(row.bendingLoss, "Bending loss"), connectorTotal_dB: finite(row.connectorTotal, "Connector loss"), spliceTotal_dB: finite(row.spliceTotal, "Splice loss") };
+    const parameters = { ...sessionParameters, trial, fibreType: String(row.fibre ?? ""), propagationLoss_dB: finite(row.propagationLoss, "Propagation loss"), bendingLoss_dB: finite(row.bendingLoss, "Bending loss"), connectorTotal_dB: finite(row.connectorTotal, "Connector loss"), spliceTotal_dB: finite(row.spliceTotal, "Splice loss") };
     return record("optical-fibre-attenuation", dataOrigin, parameters, [
       { variable: "fibreLength", value: finite(row.length, "Fibre length"), unit: "km", trial },
       { variable: "wavelength", value: finite(row.wavelength, "Wavelength"), unit: "nm", trial },
