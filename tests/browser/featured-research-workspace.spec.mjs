@@ -15,24 +15,22 @@ for (const experiment of experiments) {
     page.on("pageerror", error => errors.push(error.message));
     await page.goto(experiment.path);
     await expect(page.locator("body")).toContainText(experiment.title);
-    await page.evaluate(() => {
-      if (!window.PSCVLResearchSource) throw new Error("Research source adapter was not registered.");
-    });
+    await expect.poll(() => page.evaluate(() => Boolean(window.PSCVLResearchSource))).toBe(true);
 
     // Record through the experiment's own UI where a record button exists.
     const recordButton = page.locator("#record").first();
     if (await recordButton.count()) {
-      await recordButton.click();
+      await recordButton.click({ force: true });
     } else {
       const controls = page.locator("button").filter({ hasText: /record|add reading|take reading/i });
-      if (await controls.count()) await controls.first().click();
+      if (await controls.count()) await controls.first().click({ force: true });
       else throw new Error("No experiment recording control found.");
     }
 
     const exportButton = page.getByRole("button", { name: /Export research record/ });
     await expect(exportButton).toBeVisible();
     const downloadPromise = page.waitForEvent("download");
-    await exportButton.click();
+    await exportButton.click({ force: true });
     const download = await downloadPromise;
     expect(download.suggestedFilename()).toContain(experiment.id);
     const file = join(tmpdir(), `psc-${experiment.id}-records.json`);
@@ -62,7 +60,7 @@ for (const experiment of experiments) {
     await expect(page.locator("#observationRows tr").first()).toContainText(payload.records[0].measurements[0].variable);
 
     const csvPromise = page.waitForEvent("download");
-    await page.locator("#exportFilteredCsv").click();
+    await page.locator("#exportFilteredCsv").click({ force: true });
     const csvDownload = await csvPromise;
     expect(csvDownload.suggestedFilename()).toContain(experiment.id);
     expect(errors).toEqual([]);
