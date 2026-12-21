@@ -169,13 +169,6 @@ export function analyseHallEffect(records) {
       derived.carrierConcentrationIntervalUnbounded = concentrationInterval === null;
     }
     if (points.length < 3) flags.push({ code: "INSUFFICIENT_POINTS_FOR_RESIDUAL_UNCERTAINTY", severity: "info", message: "At least three points are required for the residual-based standard error reported by this unweighted fit." });
-    const uncertaintyCounts = {
-      supplied: points.filter(point => point.uncertaintyAssessment.status !== "not-supplied").length,
-      standardisable: points.filter(point => point.uncertaintyAssessment.status === "standardisable").length,
-      unclassified: points.filter(point => point.uncertaintyAssessment.status === "unclassified").length,
-      notStandardisable: points.filter(point => point.uncertaintyAssessment.status === "not-standardisable").length,
-      missing: points.filter(point => point.uncertaintyAssessment.status === "not-supplied").length
-    };
     if (uncertaintyCounts.missing > 0) flags.push({ code: "MEASUREMENT_UNCERTAINTY_NOT_SUPPLIED", severity: "info", message: "One or more Hall-voltage observations lack supplied uncertainty." });
     if (uncertaintyCounts.unclassified > 0) flags.push({ code: "UNCERTAINTY_METADATA_UNCLASSIFIED", severity: "warning", message: "Numeric uncertainty values without formal type metadata are preserved but not interpreted as standard uncertainties." });
     if (uncertaintyCounts.notStandardisable > 0) flags.push({ code: "UNCERTAINTY_NOT_STANDARDISABLE", severity: "info", message: "Resolution or bound values cannot be converted to standard uncertainty without an explicit supported probability model." });
@@ -192,7 +185,7 @@ export function analyseHallEffect(records) {
 
   const status = fit && !flags.some(flag => flag.severity === "error") ? "analysed" : "limited";
   return {
-    analysisVersion: "hall-effect-analysis-1.2.0",
+    analysisVersion: "hall-effect-analysis-1.3.0",
     experimentId: "hall-effect",
     status,
     provenance: [...new Set(points.map(point => point.dataOrigin))],
