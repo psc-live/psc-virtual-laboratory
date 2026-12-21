@@ -52,3 +52,14 @@ test("Hall Effect adapter rejects invalid trial numbers", () => {
   assert.throws(() => hallEffectStateToRecord(state, { trial: 0 }), /positive integer/);
   assert.throws(() => hallEffectStateToRecord(state, { trial: 1.5 }), /positive integer/);
 });
+
+test("Hall Effect adapter stores explicitly classified voltage uncertainty", () => {
+  const state = { type: "n", n: 1e22, I: 0.01, B: 0.5, t: 0.0005, RH: -1, VH: -1 };
+  const record = hallEffectStateToRecord(state, {
+    voltageUncertainty: 0.002,
+    voltageUncertaintyMetadata: { kind: "expanded", coverageFactor: 2, confidenceLevel: 0.95, source: "voltmeter calibration" }
+  });
+  assert.equal(record.measurements[0].uncertainty, 0.002);
+  assert.equal(record.measurements[0].uncertaintyMetadata.kind, "expanded");
+  assert.equal(record.measurements[0].uncertaintyMetadata.coverageFactor, 2);
+});
