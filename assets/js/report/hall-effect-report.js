@@ -21,6 +21,12 @@ function validateInputs(records, analysis) {
   if (!analysis || analysis.experimentId !== "hall-effect") throw new TypeError("A Hall Effect analysis result is required.");
   if (!["analysed", "limited"].includes(analysis.status)) throw new RangeError("Analysis status must be analysed or limited.");
   if (analysis.observationCount !== records.length) throw new RangeError("Analysis observation count does not match source records.");
+  if (analysis.status === "analysed" && (!analysis.fit || !analysis.derived)) {
+    throw new TypeError("An analysed result must include regression and derived quantities.");
+  }
+  if (analysis.status === "limited" && (analysis.fit || analysis.derived)) {
+    throw new TypeError("A limited result must not include fitted or derived quantities.");
+  }
   if (!Array.isArray(analysis.points) || analysis.points.length !== records.length) {
     throw new RangeError("Analysis points do not match the source-record count.");
   }
