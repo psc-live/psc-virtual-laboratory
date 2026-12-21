@@ -12,6 +12,8 @@ test("scientific startup checks pass and controls render", async ({ page }) => {
   await expect(page.locator("#record")).toBeVisible();
   await expect(page.locator("#csv")).toBeDisabled();
   await expect(page.locator("#json")).toBeDisabled();
+  await expect(page.locator("#report")).toBeDisabled();
+  await expect(page.locator("#reportJson")).toBeDisabled();
 });
 
 test("records an observation and exports matching CSV and JSON", async ({ page }) => {
@@ -19,6 +21,8 @@ test("records an observation and exports matching CSV and JSON", async ({ page }
   await expect(page.locator("#count")).toHaveText("1 READING");
   await expect(page.locator("#csv")).toBeEnabled();
   await expect(page.locator("#json")).toBeEnabled();
+  await expect(page.locator("#report")).toBeEnabled();
+  await expect(page.locator("#reportJson")).toBeEnabled();
 
   const csvDownloadPromise = page.waitForEvent("download");
   await page.locator("#csv").click();
@@ -44,6 +48,28 @@ test("records an observation and exports matching CSV and JSON", async ({ page }
   expect(payload.records).toHaveLength(1);
   expect(payload.records[0].measurements[0].trial).toBe(1);
   expect(payload.records[0].measurements[0].value).toBeCloseTo(-0.006241509074, 12);
+
+  const markdownDownloadPromise = page.waitForEvent("download");
+  await page.locator("#report").click();
+  const markdownDownload = await markdownDownloadPromise;
+  expect(markdownDownload.suggestedFilename()).toBe("PSC-Hall-effect-analysis-report.md");
+  const markdownPath = join(tmpdir(), "psc-hall-effect-report-browser-test.md");
+  await markdownDownload.saveAs(markdownPath);
+  const markdown = await readFile(markdownPath, "utf8");
+  await unlink(markdownPath);
+  expect(markdown).toContain("Analysis status:** limited");
+  expect(markdown).toContain("No scientific conclusion is issued");
+
+  const reportJsonPromise = page.waitForEvent("download");
+  await page.locator("#reportJson").click();
+  const reportJsonDownload = await reportJsonPromise;
+  expect(reportJsonDownload.suggestedFilename()).toBe("PSC-Hall-effect-analysis-report.json");
+  const reportJsonPath = join(tmpdir(), "psc-hall-effect-report-browser-test.json");
+  await reportJsonDownload.saveAs(reportJsonPath);
+  const reportPayload = JSON.parse(await readFile(reportJsonPath, "utf8"));
+  await unlink(reportJsonPath);
+  expect(reportPayload.status).toBe("limited");
+  expect(reportPayload.regression).toBeNull();
 });
 
 test("records reversed field and p-type sign consistently", async ({ page }) => {
