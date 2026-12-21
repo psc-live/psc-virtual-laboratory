@@ -57,6 +57,62 @@ function renderDataStudio() {
     $("exportFilteredCsv").disabled = true;
     return;
   }
+  if (activeSession.experimentId !== "hall-effect") {
+    const query = $("dataSearch").value.trim().toLowerCase();
+    const origin = $("originFilter").value;
+    const rows = activeSession.records.flatMap((record, recordIndex) =>
+      record.measurements.map(measurement => ({
+        trial: measurement.trial ?? recordIndex + 1,
+        variable: measurement.variable,
+        value: measurement.value,
+        unit: measurement.unit,
+        dataOrigin: record.dataOrigin,
+        timestamp: record.timestamp ?? "—"
+      }))
+    ).filter(row => (origin === "all" || row.dataOrigin === origin) &&
+      (!query || [row.trial, row.variable, row.value, row.unit, row.dataOrigin, row.timestamp].join(" ").toLowerCase().includes(query)))
+      .sort((a, b) => $("sortBy").value === "timestamp"
+        ? String(a.timestamp).localeCompare(String(b.timestamp))
+        : $("sortBy").value === "dataOrigin"
+          ? a.dataOrigin.localeCompare(b.dataOrigin)
+          : Number(a.trial) - Number(b.trial));
+    $("datasetMetrics").replaceChildren();
+    for (const label of [
+      `Visible measurements: ${rows.length}`,
+      `Source records: ${activeSession.records.length}`,
+      `Origins: ${[...new Set(rows.map(row => row.dataOrigin))].join(", ") || "—"}`,
+      "Measurement uncertainty: only where supplied by source"
+    ]) {
+      const item = document.createElement("span");
+      item.className = "studio-metric";
+      item.textContent = label;
+      $("datasetMetrics").append(item);
+    }
+    const headings = ["Trial", "Measurement", "Value", "Unit", "Origin", "Timestamp"];
+    const headRow = $("observationRows").closest("table").querySelector("thead tr");
+    headRow.replaceChildren(...headings.map(label => { const cell = document.createElement("th"); cell.textContent = label; return cell; }));
+    for (const item of rows) {
+      const row = document.createElement("tr");
+      for (const value of [item.trial, item.variable, item.value, item.unit, item.dataOrigin, item.timestamp]) {
+        const cell = document.createElement("td"); cell.textContent = String(value); row.append(cell);
+      }
+      body.append(row);
+    }
+    if (!rows.length) {
+      const row = document.createElement("tr"); const cell = document.createElement("td");
+      cell.colSpan = 6; cell.className = "empty"; cell.textContent = "No measurements match the current filters."; row.append(cell); body.append(row);
+    }
+    $("hallPlot").replaceChildren();
+    const note = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    note.setAttribute("x", "380"); note.setAttribute("y", "210"); note.setAttribute("text-anchor", "middle");
+    note.textContent = "Experiment-specific plot and analysis are not yet enabled for this dataset.";
+    $("hallPlot").append(note);
+    $("exportFilteredCsv").disabled = rows.length === 0;
+    $("exportFilteredCsv").dataset.rows = JSON.stringify(rows);
+    return;
+  }
+  const headRow = $("observationRows").closest("table").querySelector("thead tr");
+  headRow.replaceChildren(...["Trial", "Field (T)", "Hall voltage (V)", "Uncertainty (V; type)", "Origin", "Timestamp"].map(label => { const cell = document.createElement("th"); cell.textContent = label; return cell; }));
   let rows;
   try {
     const allRows = extractHallEffectObservations(activeSession.records);
@@ -133,11 +189,19 @@ function updateControls() {
     : "—";
   $("importButton").disabled = !hasSession || !$("importFile").files.length;
   $("exportSession").disabled = !hasSession;
-  $("analyse").disabled = !hasRecords;
+  $("analyse").disabled = !hasRecords || activeSession.experimentId !== "hall-effect";
   $("exportMarkdown").disabled = !latestReport;
   $("exportReportJson").disabled = !latestReport;
   if (!hasRecords) {
-    $("analysisSummary").textContent = "Select a session containing at least one Hall Effect observation.";
+    $("analysisSummary").textContent = "Select a session containing at least one observation.";
+    $("qualityFlags").replaceChildren();
+  } else if (activeSession.experimentId !== "hall-effect") {
+    latestAnalysis = null;
+    latestReport = null;
+    $("analysisSummary").textContent = "Records are available for inspection and export. A validated analysis engine for this experiment is not yet available.";
+    $("qualityFlags").replaceChildren();
+  }
+  if (!hasRecords) {
     $("qualityFlags").replaceChildren();
   }
   renderDataStudio();
