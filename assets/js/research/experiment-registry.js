@@ -8,7 +8,7 @@ import { createExperimentRecord } from "../experiment/data-schema.js";
 export const RESEARCH_EXPERIMENTS = Object.freeze({
   "hall-effect": Object.freeze({ id: "hall-effect", title: "Hall Effect in Materials", domain: "Materials Physics", analysisId: "hall-effect", measurements: Object.freeze({ hallVoltage: "V" }) }),
   "franck-hertz": Object.freeze({ id: "franck-hertz", title: "Franck–Hertz Experiment", domain: "Modern Physics", analysisId: "franck-hertz", measurements: Object.freeze({ acceleratingVoltage: "V", collectorCurrent: "uA", effectiveElectronEnergy: "eV" }) }),
-  "newtons-rings": Object.freeze({ id: "newtons-rings", title: "Newton's Rings — Interference and Measurement", domain: "Optics", analysisId: "newtons-rings", measurements: Object.freeze({ ringOrder: "1", wavelength: "nm", lensRadius: "m", measuredDiameter: "mm" }) }),
+  "newtons-rings": Object.freeze({ id: "newtons-rings", title: "Newton's Rings — Interference and Measurement", domain: "Optics", analysisId: "newtons-rings", measurements: Object.freeze({ ringOrder: "1", wavelength: "nm", lensRadius: "m", measuredDiameter: "mm", diameterSquared: "mm2" }) }),
   "optical-fibre-attenuation": Object.freeze({ id: "optical-fibre-attenuation", title: "Attenuation and Losses in Optical Fibre", domain: "Optics & Photonics", analysisId: "optical-fibre-attenuation", measurements: Object.freeze({ fibreLength: "km", wavelength: "nm", launchPower: "mW", receivedPower: "mW", intrinsicAttenuation: "dB/km", bendRadius: "mm", bendCount: "1", connectorLossEach: "dB", spliceLossEach: "dB", totalLinkLoss: "dB", linkAttenuation: "dB/km" }) })
 });
 
