@@ -104,3 +104,15 @@ test("rejects inconsistent analysis status and result payload", () => {
   const valid = analyseHallEffect(records);
   assert.throws(() => buildHallEffectReport(records, { ...valid, status: "limited" }), /must not include fitted or derived quantities/);
 });
+
+test("report preserves uncertainty metadata and rejects stale metadata", () => {
+  const records = [-0.4, -0.2, 0.2, 0.4].map((B, i) => makeRecord({ B, trial: i + 1 }));
+  records[0].measurements[0].uncertainty = 0.00002;
+  records[0].measurements[0].uncertaintyMetadata = { kind: "standard", distribution: "normal", source: "calibrated voltmeter" };
+  const analysis = analyseHallEffect(records);
+  const report = buildHallEffectReport(records, analysis, { generatedAt: "2026-12-21T00:00:00.000Z" });
+  assert.equal(report.observations[0].uncertaintyMetadata.kind, "standard");
+  assert.equal(report.observations[0].uncertaintyAssessment.status, "standardisable");
+  records[0].measurements[0].uncertaintyMetadata = { kind: "expanded", coverageFactor: 2 };
+  assert.throws(() => buildHallEffectReport(records, analysis), /does not match its source record/);
+});
