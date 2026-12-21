@@ -200,6 +200,9 @@ function updateControls() {
     latestReport = null;
     $("analysisSummary").textContent = "Records are available for inspection and export. A validated analysis engine for this experiment is not yet available.";
     $("qualityFlags").replaceChildren();
+  } else if (!latestReport) {
+    $("analysisSummary").textContent = "Hall Effect records are ready for deterministic analysis.";
+    $("qualityFlags").replaceChildren();
   }
   if (!hasRecords) {
     $("qualityFlags").replaceChildren();
@@ -352,14 +355,16 @@ for (const id of ["dataSearch", "originFilter", "sortBy"]) {
 $("exportFilteredCsv").addEventListener("click", () => {
   const rows = JSON.parse($("exportFilteredCsv").dataset.rows ?? "[]");
   if (!rows.length) return;
-  const headers = ["trial", "magneticField_T", "hallVoltage_V", "uncertainty_V", "uncertaintyKind", "standardUncertainty_V", "dataOrigin", "timestamp"];
+  const headers = activeSession?.experimentId === "hall-effect"
+    ? ["trial", "magneticField_T", "hallVoltage_V", "uncertainty_V", "uncertaintyKind", "standardUncertainty_V", "dataOrigin", "timestamp"]
+    : ["trial", "variable", "value", "unit", "dataOrigin", "timestamp"];
   const quote = value => {
     const text = value === null || value === undefined ? "" : String(value);
     return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
   };
   const csv = [headers.join(","), ...rows.map(row => headers.map(key => quote(row[key])).join(","))].join("\n");
-  download("PSC-VL-Hall-Effect-visible-observations.csv", csv, "text/csv;charset=utf-8");
-  status("Visible observations exported as CSV. Original session records were not changed.", "success");
+  download(`PSC-VL-${activeSession.experimentId}-visible-observations.csv`, csv, "text/csv;charset=utf-8");
+  status("Visible measurements exported as CSV. Original session records were not changed.", "success");
 });
 
 try {
