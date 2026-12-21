@@ -69,3 +69,10 @@ test("rejects mismatched record count and invalid generation timestamp", () => {
   assert.throws(() => buildHallEffectReport(records, analysis, { generatedAt: "not-a-date" }), /valid date-time/);
 });
 
+
+test("rejects an analysis result that belongs to a different source dataset", () => {
+  const records = [record(-0.2, 1), record(0.2, 2)];
+  const analysis = analyseHallEffect(records);
+  const changedRecords = [record(-0.3, 1), record(0.3, 2)];
+  assert.throws(() => buildHallEffectReport(changedRecords, analysis), /does not match its source record/);
+});
