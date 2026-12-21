@@ -1,0 +1,168 @@
+/**
+ * Deterministic Hall Effect report builder.
+ * Consumes source records and the deterministic analysis result; performs no fitting.
+ */
+
+function requireText(value, label) {
+  if (typeof value !== "string" || !value.trim()) throw new TypeError(`${label} is required.`);
+  return value.trim();
+}
+
+function finiteOrNull(value) {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+function formatNumber(value, significantDigits = 6) {
+  if (value === null || value === undefined || !Number.isFinite(value)) return "Not available";
+  return Number(value).toExponential(Math.max(0, significantDigits - 1));
+}
+
+function markdownCell(value) {
+  return String(value).replaceAll("|", "\\|").replaceAll("\\n", " ");
+}
+
+function validateInputs(records, analysis) {
+  if (!Array.isArray(records) || records.length === 0) throw new TypeError("At least one source record is required.");
+  if (!analysis || analysis.experimentId !== "hall-effect") throw new TypeError("A Hall Effect analysis result is required.");
+  if (!["analysed", "limited"].includes(analysis.status)) throw new RangeError("Analysis status must be analysed or limited.");
+  if (analysis.observationCount !== records.length) throw new RangeError("Analysis observation count does not match source records.");
+  for (const [index, record] of records.entries()) {
+    if (!record || record.platform !== "PSC-VL" || record.experimentId !== "hall-effect") {
+      throw new TypeError(`Source record ${index + 1} is not a PSC-VL Hall Effect record.`);
+    }
+  }
+}
+
+function buildSections(records, analysis) {
+  const provenance = [...new Set(records.map(record => record.dataOrigin))];
+  const modelVersions = [...new Set(records.map(record => record.modelVersion).filter(Boolean))];
+  const observations = records.map((record, index) => {
+    const p = record.parameters ?? {};
+    const voltage = (record.measurements ?? []).find(item => item.variable === "hallVoltage");
+    return {
+      trial: voltage?.trial ?? index + 1,
+      magneticField_T: finiteOrNull(p.magneticField_T),
+      hallVoltage_V: finiteOrNull(voltage?.value),
+      voltageUncertainty_V: finiteOrNull(voltage?.uncertainty),
+      dataOrigin: record.dataOrigin,
+      timestamp: record.timestamp ?? null
+    };
+  });
+  const flags = Array.isArray(analysis.dataQualityFlags) ? analysis.dataQualityFlags : [];
+  const fit = analysis.fit ?? null;
+  const derived = analysis.derived ?? null;
+  return {
+    reportVersion: "hall-effect-report-1.0.0",
+    experimentId: "hall-effect",
+    status: analysis.status,
+    objective: "Determine the Hall-voltage response to magnetic field and estimate the Hall coefficient under the stated single-carrier model.",
+    model: {
+      name: "Single-carrier Drude Hall model",
+      equation: "V_H = R_H I B / t",
+      assumptions: analysis.assumptions ?? [],
+      modelVersions
+    },
+    provenance: { categories: provenance, observationCount: records.length },
+    observations,
+    regression: fit ? {
+      method: fit.method,
+      independentVariable: fit.independentVariable,
+      dependentVariable: fit.dependentVariable,
+      pointCount: fit.pointCount,
+      slope_V_per_T: finiteOrNull(fit.slope_V_per_T),
+      intercept_V: finiteOrNull(fit.intercept_V),
+      rSquared: finiteOrNull(fit.rSquared),
+      residualStandardError_V: finiteOrNull(fit.residualStandardError_V),
+      slopeStandardError_V_per_T: finiteOrNull(fit.slopeStandardError_V_per_T),
+      residuals_V: Array.isArray(fit.residuals_V) ? fit.residuals_V : []
+    } : null,
+    derived: derived ? {
+      hallCoefficient_m3_C: finiteOrNull(derived.hallCoefficient_m3_C),
+      theoreticalHallCoefficient_m3_C: finiteOrNull(derived.theoreticalHallCoefficient_m3_C),
+      carrierConcentrationFromFit_m3: finiteOrNull(derived.carrierConcentrationFromFit_m3),
+      signConsistentWithConfiguredCarrier: derived.signConsistentWithConfiguredCarrier ?? null
+    } : null,
+    dataQualityFlags: flags,
+    uncertaintyAndLimitations: [
+      "The regression is ordinary unweighted least squares; supplied point uncertainties are not used as weights.",
+      "Residual-based standard errors describe scatter about the fitted line and are not a complete measurement-uncertainty budget.",
+      "No measurement uncertainty is inferred when it was not supplied.",
+      "Carrier concentration inferred from the fitted Hall coefficient is conditional on a single dominant carrier and Hall factor equal to one.",
+      "Simulated observations are model-generated and must not be described as measurements from a physical laboratory."
+    ],
+    conclusion: analysis.status === "analysed"
+      ? "Within the stated single-carrier model and the recorded data conditions, the fitted Hall-voltage response and derived Hall coefficient are reported above. This result is a model-based analysis, not independent experimental validation."
+      : null
+  };
+}
+
+export function buildHallEffectReport(records, analysis, options = {}) {
+  validateInputs(records, analysis);
+  const report = buildSections(records, analysis);
+  report.generatedAt = options.generatedAt ?? new Date().toISOString();
+  if (typeof report.generatedAt !== "string" || !Number.isFinite(Date.parse(report.generatedAt))) {
+    throw new TypeError("generatedAt must be a valid date-time string.");
+  }
+  return report;
+}
+
+export function hallEffectReportToMarkdown(report) {
+  if (!report || report.reportVersion !== "hall-effect-report-1.0.0") {
+    throw new TypeError("A PSC-VL Hall Effect report object is required.");
+  }
+  const lines = [
+    "# PSC Virtual Laboratory — Hall Effect Analysis Report",
+    "",
+    `- **Report version:** ${report.reportVersion}`,
+    `- **Generated:** ${report.generatedAt}`,
+    `- **Analysis status:** ${report.status}`,
+    "",
+    "## Objective",
+    report.objective,
+    "",
+    "## Model and assumptions",
+    `Model: ${report.model.name}`,
+    "",
+    `\\[${report.model.equation}\\]`,
+    "",
+    ...report.model.assumptions.map(item => `- ${item}`),
+    "",
+    "## Data provenance",
+    `- Origins: ${report.provenance.categories.join(", ") || "Not available"}`,
+    `- Observations: ${report.provenance.observationCount}`,
+    `- Model versions: ${report.model.modelVersions.join(", ") || "Not available"}`,
+    "",
+    "## Observation table",
+    "| Trial | Magnetic field (T) | Hall voltage (V) | Supplied voltage uncertainty (V) | Origin |",
+    "|---:|---:|---:|---:|---|",
+    ...report.observations.map(row => `| ${markdownCell(row.trial)} | ${formatNumber(row.magneticField_T)} | ${formatNumber(row.hallVoltage_V)} | ${formatNumber(row.voltageUncertainty_V)} | ${markdownCell(row.dataOrigin)} |`),
+    "",
+    "## Regression and derived quantities"
+  ];
+  if (report.regression) {
+    lines.push(
+      `- Method: ${report.regression.method}`,
+      `- Slope: ${formatNumber(report.regression.slope_V_per_T)} V/T`,
+      `- Intercept: ${formatNumber(report.regression.intercept_V)} V`,
+      `- R²: ${formatNumber(report.regression.rSquared)} (fraction of observed voltage variance explained by this linear fit)`,
+      `- Residual standard error: ${formatNumber(report.regression.residualStandardError_V)} V`,
+      `- Slope standard error: ${formatNumber(report.regression.slopeStandardError_V_per_T)} V/T`,
+      `- Fitted Hall coefficient: ${formatNumber(report.derived?.hallCoefficient_m3_C)} m³/C`,
+      `- Model theoretical Hall coefficient: ${formatNumber(report.derived?.theoreticalHallCoefficient_m3_C)} m³/C`,
+      `- Carrier concentration inferred from fit: ${formatNumber(report.derived?.carrierConcentrationFromFit_m3)} m⁻³`,
+      `- Sign consistent with configured carrier: ${report.derived?.signConsistentWithConfiguredCarrier ?? "Not available"}`
+    );
+  } else {
+    lines.push("A regression was not produced because the analysis status is limited. No fitted or derived scientific conclusion is reported.");
+  }
+  lines.push("", "## Data-quality flags");
+  if (report.dataQualityFlags.length) {
+    for (const flag of report.dataQualityFlags) lines.push(`- **${flag.severity} — ${flag.code}:** ${flag.message}`);
+  } else {
+    lines.push("No data-quality flags were returned by the analysis engine.");
+  }
+  lines.push("", "## Uncertainty and limitations", ...report.uncertaintyAndLimitations.map(item => `- ${item}`), "");
+  lines.push("## Scientific conclusion", report.conclusion ?? "No scientific conclusion is issued because the analysis is limited. Resolve the reported data-quality conditions and repeat the analysis.", "");
+  lines.push("---", "Generated by the deterministic PSC-VL Hall Effect report builder. This report does not constitute independent physical-model certification.", "");
+  return lines.join("\n");
+}
