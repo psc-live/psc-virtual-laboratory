@@ -2,6 +2,8 @@
  * Presentation-only dataset utilities for the PSC-VL Hall Effect Research Data Studio.
  * This module does not calculate scientific fits or modify source records.
  */
+import { describeUncertainty, validateUncertaintyMetadata } from "../core/uncertainty.js";
+
 export function extractHallEffectObservations(records) {
   if (!Array.isArray(records)) throw new TypeError("Records must be an array.");
   return records.map((record, index) => {
@@ -22,12 +24,17 @@ export function extractHallEffectObservations(records) {
         (typeof uncertainty !== "number" || !Number.isFinite(uncertainty) || uncertainty < 0)) {
       throw new RangeError(`Record ${index + 1} has invalid measurement uncertainty.`);
     }
+    const metadata = validateUncertaintyMetadata(uncertainty, measurement.uncertaintyMetadata, "Hall-voltage observation");
+    const assessment = describeUncertainty(uncertainty, metadata);
     return {
       index,
       trial: measurement.trial ?? index + 1,
       magneticField_T: field,
       hallVoltage_V: measurement.value,
       uncertainty_V: uncertainty ?? null,
+      uncertaintyKind: assessment.kind ?? "not-supplied",
+      standardUncertainty_V: assessment.standardUncertainty ?? null,
+      uncertaintyAssessment: assessment,
       dataOrigin: record.dataOrigin,
       timestamp: record.timestamp ?? null,
       carrierType: record.parameters?.carrierType ?? null,
@@ -42,7 +49,7 @@ export function filterHallEffectObservations(rows, { query = "", origin = "all" 
   return rows.filter(row => {
     if (origin !== "all" && row.dataOrigin !== origin) return false;
     if (!needle) return true;
-    return [row.trial, row.magneticField_T, row.hallVoltage_V, row.uncertainty_V, row.dataOrigin, row.timestamp]
+    return [row.trial, row.magneticField_T, row.hallVoltage_V, row.uncertainty_V, row.uncertaintyKind, row.dataOrigin, row.timestamp]
       .some(value => value !== null && value !== undefined && String(value).toLowerCase().includes(needle));
   });
 }
@@ -62,12 +69,15 @@ export function sortHallEffectObservations(rows, key = "trial", direction = "asc
 
 export function summariseHallEffectDataset(rows) {
   const uncertainties = rows.filter(row => row.uncertainty_V !== null);
+  const standardisable = rows.filter(row => row.standardUncertainty_V !== null);
   const fields = rows.map(row => row.magneticField_T);
   const voltages = rows.map(row => row.hallVoltage_V);
   return {
     observationCount: rows.length,
     provenance: [...new Set(rows.map(row => row.dataOrigin))],
     uncertaintyCount: uncertainties.length,
+    standardisableUncertaintyCount: standardisable.length,
+    unclassifiedUncertaintyCount: rows.filter(row => row.uncertaintyKind === "unclassified").length,
     missingUncertaintyCount: rows.length - uncertainties.length,
     fieldRange_T: rows.length ? [Math.min(...fields), Math.max(...fields)] : null,
     voltageRange_V: rows.length ? [Math.min(...voltages), Math.max(...voltages)] : null
