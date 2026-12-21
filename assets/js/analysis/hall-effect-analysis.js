@@ -44,6 +44,8 @@ function extractPoint(record, index) {
   const concentration = finite(p.carrierConcentration_m3, `Record ${index + 1} carrierConcentration_m3`);
   if (!["n", "p"].includes(p.carrierType)) throw new RangeError(`Record ${index + 1} carrierType must be n or p.`);
   if (current < 0 || thickness <= 0 || concentration <= 0) throw new RangeError(`Record ${index + 1} contains non-physical parameters.`);
+  if (!["simulation", "manual", "imported"].includes(record.dataOrigin)) throw new RangeError(`Record ${index + 1} has missing or invalid data provenance.`);
+  if (typeof record.modelVersion !== "string" || !record.modelVersion.trim()) throw new TypeError(`Record ${index + 1} has no model version.`);
   const measurement = (record.measurements ?? []).find(item => item.variable === "hallVoltage");
   if (!measurement) throw new TypeError(`Record ${index + 1} has no Hall-voltage measurement.`);
   if (measurement.unit !== "V") throw new RangeError(`Record ${index + 1} Hall voltage must be expressed in V.`);
