@@ -3,11 +3,6 @@
  * Consumes source records and the deterministic analysis result; performs no fitting.
  */
 
-function requireText(value, label) {
-  if (typeof value !== "string" || !value.trim()) throw new TypeError(`${label} is required.`);
-  return value.trim();
-}
-
 function finiteOrNull(value) {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
@@ -61,8 +56,8 @@ function buildSections(records, analysis) {
     };
   });
   const flags = Array.isArray(analysis.dataQualityFlags) ? analysis.dataQualityFlags : [];
-  const fit = analysis.fit ?? null;
-  const derived = analysis.derived ?? null;
+  const fit = analysis.status === "analysed" ? analysis.fit ?? null : null;
+  const derived = analysis.status === "analysed" ? analysis.derived ?? null : null;
   return {
     reportVersion: "hall-effect-report-1.0.0",
     experimentId: "hall-effect",
