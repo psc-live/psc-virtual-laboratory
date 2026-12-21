@@ -158,6 +158,16 @@ export function analyseHallEffect(records) {
       theoreticalSlope_V_per_T: expectedSign * first.current / (ELEMENTARY_CHARGE_C * first.concentration * first.thickness),
       fitUncertainty
     };
+    if (weightedEligible) {
+      const rhScale = first.thickness / first.current;
+      const rhInterval = regression.slopeConfidenceInterval95_V_per_T.map(value => value * rhScale);
+      const concentrationInterval = rhInterval[0] * rhInterval[1] <= 0
+        ? null
+        : rhInterval.map(value => 1 / (ELEMENTARY_CHARGE_C * Math.abs(value))).sort((a, b) => a - b);
+      derived.hallCoefficientConfidenceInterval95_m3_C = rhInterval;
+      derived.carrierConcentrationConfidenceInterval95_m3 = concentrationInterval;
+      derived.carrierConcentrationIntervalUnbounded = concentrationInterval === null;
+    }
     if (points.length < 3) flags.push({ code: "INSUFFICIENT_POINTS_FOR_RESIDUAL_UNCERTAINTY", severity: "info", message: "At least three points are required for the residual-based standard error reported by this unweighted fit." });
     const uncertaintyCounts = {
       supplied: points.filter(point => point.uncertaintyAssessment.status !== "not-supplied").length,
