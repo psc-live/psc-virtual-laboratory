@@ -34,6 +34,9 @@ export function createExperimentRecord({
     if (typeof item.unit !== "string" || !item.unit.trim()) {
       throw new TypeError(`Measurement ${index} requires a unit.`);
     }
+    if (item.trial !== undefined && (!Number.isInteger(item.trial) || item.trial < 1)) {
+      throw new TypeError(`Measurement ${index} trial must be a positive integer.`);
+    }
     if (item.uncertainty !== undefined &&
         (typeof item.uncertainty !== "number" || !Number.isFinite(item.uncertainty) || item.uncertainty < 0)) {
       throw new TypeError(`Measurement ${index} uncertainty must be finite and non-negative.`);
