@@ -39,6 +39,17 @@ import {
 
 Create a session, add validated PSC-VL records, and export/import JSON. The functions are pure with respect to their inputs: they return detached session objects and do not mutate source records.
 
+## Browser-local persistence
+
+The `indexeddb-session-store.js` module provides an explicit browser-local persistence adapter:
+- Stores validated sessions in IndexedDB under a versioned database and object store.
+- Supports save, get, list (optionally filtered by experiment), delete and close.
+- Preserves the session object and its source records without scientific recalculation.
+- Does not send data to a server, create an account, or silently fall back to another storage mechanism.
+- Rejects use when IndexedDB is unavailable or the database upgrade is blocked.
+
+The browser regression suite checks persistence across a page reload, provenance preservation, experiment filtering and deletion.
+
 ## Current boundary
 
-This increment does not implement persistent storage, authentication, cloud sync, AI interpretation, or new physics calculations. It is the data-contract layer on which those capabilities can be built and tested. Browser-local persistence and the Research Workspace UI are subsequent increments.
+This increment does not implement authentication, cloud sync, AI interpretation, or new physics calculations. It establishes the session contract and local persistence layer; the Research Workspace interface and user-facing import/export workflow are subsequent increments.
