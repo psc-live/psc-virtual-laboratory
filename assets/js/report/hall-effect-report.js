@@ -45,7 +45,7 @@ function validateInputs(records, analysis) {
         point.carrierConcentration_m3 !== record.parameters?.carrierConcentration_m3 ||
         point.carrierType !== record.parameters?.carrierType ||
         point.modelVersion !== record.modelVersion ||
-        (point.trial ?? null) !== (measurement.trial ?? null)) {
+        (point.trial ?? null) !== (measurement.trial ?? null) || JSON.stringify(point.uncertaintyMetadata ?? null) !== JSON.stringify(measurement.uncertaintyMetadata ?? null) || (point.voltageUncertainty_V ?? null) !== (measurement.uncertainty ?? null)) {
       throw new RangeError(`Analysis point ${index + 1} does not match its source record.`);
     }
   }
@@ -66,6 +66,8 @@ function buildSections(records, analysis) {
       thickness_m: finiteOrNull(p.thickness_m),
       hallVoltage_V: finiteOrNull(voltage?.value),
       voltageUncertainty_V: finiteOrNull(voltage?.uncertainty),
+      uncertaintyMetadata: voltage?.uncertaintyMetadata ?? null,
+      uncertaintyAssessment: analysis.points[index]?.uncertaintyAssessment ?? null,
       dataOrigin: record.dataOrigin,
       timestamp: record.timestamp ?? null
     };
@@ -104,7 +106,8 @@ function buildSections(records, analysis) {
       theoreticalHallCoefficient_m3_C: finiteOrNull(derived.theoreticalHallCoefficient_m3_C),
       carrierConcentrationFromFit_m3: finiteOrNull(derived.carrierConcentrationFromFit_m3),
       signConsistentWithConfiguredCarrier: derived.signConsistentWithConfiguredCarrier ?? null,
-      fitUncertainty: derived.fitUncertainty ?? null
+      fitUncertainty: derived.fitUncertainty ?? null,
+      uncertaintyAssessment: derived.uncertaintyAssessment ?? null
     } : null,
     dataQualityFlags: flags,
     uncertaintyAndLimitations: [
@@ -112,6 +115,9 @@ function buildSections(records, analysis) {
       "The propagated Hall-coefficient and carrier-concentration standard uncertainties use only the OLS slope standard error, treating current and thickness as exact.",
       "These regression-derived uncertainties exclude instrument, geometry, calibration and systematic contributions; they are not a complete measurement-uncertainty budget.",
       "Leverage and internally studentised-residual flags are exploratory prompts for inspection; no observations are automatically removed or down-weighted.",
+      "Numeric uncertainty values without explicit metadata are preserved as unclassified and are not assumed to be standard uncertainties.",
+      "Expanded uncertainty is converted to standard uncertainty only when a positive coverage factor is explicitly supplied. Resolution and bound values are not converted without an explicit probability model.",
+      "Uncertainty metadata is classified for transparency only; the current regression remains unweighted OLS.",
       "No measurement uncertainty is inferred when it was not supplied.",
       "Carrier concentration inferred from the fitted Hall coefficient is conditional on a single dominant carrier and Hall factor equal to one.",
       "Simulated observations are model-generated and must not be described as measurements from a physical laboratory."
