@@ -132,3 +132,65 @@ test("exports a complete analysed report from multiple field observations", asyn
   expect(report.conclusion).toContain("not independent experimental validation");
   expect(report.provenance.categories).toEqual(["simulation"]);
 });
+
+
+test("Research Workspace sessions persist locally and remain isolated by experiment", async ({ page }) => {
+  const dbName = await page.evaluate(async () => {
+    const { createResearchSession, addRecordsToSession } = await import("/assets/js/research/research-session.js");
+    const { openResearchSessionStore } = await import("/assets/js/research/indexeddb-session-store.js");
+    const name = "psc-vl-workspace-test-" + crypto.randomUUID();
+    const session = createResearchSession({
+      sessionId: "hall-session-browser-test",
+      experimentId: "hall-effect",
+      title: "Browser persistence test",
+      objective: "Check local session storage."
+    });
+    const record = {
+      platform: "PSC-VL",
+      platformVersion: "2.0",
+      schemaVersion: "1.0.0",
+      experimentId: "hall-effect",
+      modelVersion: "single-carrier-drude-1.0",
+      timestamp: "2026-12-21T10:00:00.000Z",
+      dataOrigin: "simulation",
+      parameters: { carrierType: "n", carrierConcentration_m3: 1e21, current_A: 0.01, magneticField_T: 0.2, thickness_m: 0.001 },
+      measurements: [{ variable: "hallVoltage", value: -0.001, unit: "V", trial: 1 }],
+      analysis: {},
+      validation: { status: "model_state_captured", checks: [] }
+    };
+    const populated = addRecordsToSession(session, [record], "2026-12-21T10:01:00.000Z");
+    const store = openResearchSessionStore({ dbName: name });
+    await store.save(populated);
+    const saved = await store.get("hall-session-browser-test");
+    if (saved.records.length !== 1 || saved.records[0].dataOrigin !== "simulation") {
+      throw new Error("Saved session did not preserve its record.");
+    }
+    await store.close();
+    return name;
+  });
+
+  await page.reload();
+  const result = await page.evaluate(async (name) => {
+    const { openResearchSessionStore } = await import("/assets/js/research/indexeddb-session-store.js");
+    const store = openResearchSessionStore({ dbName: name });
+    const restored = await store.get("hall-session-browser-test");
+    const filtered = await store.list({ experimentId: "hall-effect" });
+    const unrelated = await store.list({ experimentId: "photoelectric-effect" });
+    await store.delete("hall-session-browser-test");
+    const afterDelete = await store.get("hall-session-browser-test");
+    await store.close();
+    return {
+      title: restored?.metadata.title,
+      origin: restored?.records[0]?.dataOrigin,
+      filteredCount: filtered.length,
+      unrelatedCount: unrelated.length,
+      afterDelete
+    };
+  }, dbName);
+
+  expect(result.title).toBe("Browser persistence test");
+  expect(result.origin).toBe("simulation");
+  expect(result.filteredCount).toBe(1);
+  expect(result.unrelatedCount).toBe(0);
+  expect(result.afterDelete).toBeNull();
+});
