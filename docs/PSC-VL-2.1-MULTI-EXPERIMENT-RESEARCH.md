@@ -26,3 +26,6 @@ The registry defines stable experiment IDs, display metadata, analysis identifie
 - Implement independent deterministic analysis/report modules.
 - Integrate experiment pages with explicit transfer actions.
 - Validate browser workflows, export/import, mobile layout and scientific reference cases before merge.
+
+## Browser integration coverage
+Playwright coverage now exercises record export from Franck–Hertz, Newton's Rings and Optical Fibre Attenuation, followed by Research Workspace import, record inspection, CSV export and the non-Hall analysis guard in desktop and mobile Chromium projects.
