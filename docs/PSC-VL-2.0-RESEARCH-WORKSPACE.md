@@ -50,6 +50,19 @@ The `indexeddb-session-store.js` module provides an explicit browser-local persi
 
 The browser regression suite checks persistence across a page reload, provenance preservation, experiment filtering and deletion.
 
+## Research Workspace interface
+
+The `research/` page provides the first working UI:
+- Create a Hall Effect research session with a title and objective.
+- Open locally saved sessions.
+- Import PSC-VL research-record JSON into the active session.
+- Restore a versioned Research Workspace session backup.
+- Export a portable session backup.
+- Run the deterministic Hall Effect analysis and export Markdown or JSON reports.
+- Display record count and provenance categories.
+
+Imports are rejected if their schema, experiment identity, units, values or provenance do not pass validation. Record import appends original records; it does not relabel simulated data as manual data.
+
 ## Current boundary
 
-This increment does not implement authentication, cloud sync, AI interpretation, or new physics calculations. It establishes the session contract and local persistence layer; the Research Workspace interface and user-facing import/export workflow are subsequent increments.
+This increment does not implement authentication, cloud sync, AI interpretation, or new physics calculations. The first interface supports the Hall Effect pilot only. Other experiments require validated adapters and analysis contracts before they can be added.
