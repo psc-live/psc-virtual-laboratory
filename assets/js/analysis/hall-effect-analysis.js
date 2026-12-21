@@ -136,7 +136,7 @@ export function analyseHallEffect(records) {
 
   const status = fit && !flags.some(flag => flag.severity === "error") ? "analysed" : "limited";
   return {
-    analysisVersion: "hall-effect-analysis-1.0.0",
+    analysisVersion: "hall-effect-analysis-1.1.0",
     experimentId: "hall-effect",
     status,
     provenance: [...new Set(points.map(point => point.dataOrigin))],
