@@ -96,18 +96,22 @@ function buildSections(records, analysis) {
       rSquared: finiteOrNull(fit.rSquared),
       residualStandardError_V: finiteOrNull(fit.residualStandardError_V),
       slopeStandardError_V_per_T: finiteOrNull(fit.slopeStandardError_V_per_T),
+      diagnostics: fit.diagnostics ?? null,
       residuals_V: Array.isArray(fit.residuals_V) ? fit.residuals_V : []
     } : null,
     derived: derived ? {
       hallCoefficient_m3_C: finiteOrNull(derived.hallCoefficient_m3_C),
       theoreticalHallCoefficient_m3_C: finiteOrNull(derived.theoreticalHallCoefficient_m3_C),
       carrierConcentrationFromFit_m3: finiteOrNull(derived.carrierConcentrationFromFit_m3),
-      signConsistentWithConfiguredCarrier: derived.signConsistentWithConfiguredCarrier ?? null
+      signConsistentWithConfiguredCarrier: derived.signConsistentWithConfiguredCarrier ?? null,
+      fitUncertainty: derived.fitUncertainty ?? null
     } : null,
     dataQualityFlags: flags,
     uncertaintyAndLimitations: [
       "The regression is ordinary unweighted least squares; supplied point uncertainties are not used as weights.",
-      "Residual-based standard errors describe scatter about the fitted line and are not a complete measurement-uncertainty budget.",
+      "The propagated Hall-coefficient and carrier-concentration standard uncertainties use only the OLS slope standard error, treating current and thickness as exact.",
+      "These regression-derived uncertainties exclude instrument, geometry, calibration and systematic contributions; they are not a complete measurement-uncertainty budget.",
+      "Leverage and internally studentised-residual flags are exploratory prompts for inspection; no observations are automatically removed or down-weighted.",
       "No measurement uncertainty is inferred when it was not supplied.",
       "Carrier concentration inferred from the fitted Hall coefficient is conditional on a single dominant carrier and Hall factor equal to one.",
       "Simulated observations are model-generated and must not be described as measurements from a physical laboratory."
@@ -169,6 +173,8 @@ export function hallEffectReportToMarkdown(report) {
       `- R²: ${formatNumber(report.regression.rSquared)} (fraction of observed voltage variance explained by this linear fit)`,
       `- Residual standard error: ${formatNumber(report.regression.residualStandardError_V)} V`,
       `- Slope standard error: ${formatNumber(report.regression.slopeStandardError_V_per_T)} V/T`,
+      `- Fitted Hall coefficient standard uncertainty (fit-derived only): ${formatNumber(report.derived?.fitUncertainty?.hallCoefficientStandardUncertainty_m3_C)} m³/C`,
+      `- Carrier concentration standard uncertainty (fit-derived only): ${formatNumber(report.derived?.fitUncertainty?.carrierConcentrationStandardUncertainty_m3)} m⁻³`,
       `- Fitted Hall coefficient: ${formatNumber(report.derived?.hallCoefficient_m3_C)} m³/C`,
       `- Model theoretical Hall coefficient: ${formatNumber(report.derived?.theoreticalHallCoefficient_m3_C)} m³/C`,
       `- Carrier concentration inferred from fit: ${formatNumber(report.derived?.carrierConcentrationFromFit_m3)} m⁻³`,
