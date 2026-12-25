@@ -34,7 +34,7 @@ function bisectDecreasing(fn, lo, hi, iterations = 90) {
 const PV_DEFAULTS = Object.freeze({
   iscRef: 5.2, vocRef: 21.6, irradianceRef: 1000, temperatureRefC: 25,
   alphaIsc: 0.0005, seriesResistance: 0.32, shuntResistance: 280,
-  idealityFactor: 1.25, seriesCells: 36, bandGapEv: 1.12, areaM2: 0.09
+  idealityFactor: 1.25, seriesCells: 36, bandGapEv: 1.12, areaM2: 0.09, referenceAreaM2: 0.09
 });
 
 /**
@@ -46,7 +46,7 @@ export function simulatePhotovoltaic(input = {}) {
   const G = positive(p.irradiance, "Irradiance", true);
   const tempC = finite(p.cellTemperatureC ?? p.temperatureC ?? 25, "Cell temperature");
   const area = positive(p.areaM2, "Active area");
-  const iscRef = positive(p.iscRef, "Reference short-circuit current");
+  const iscRef = positive(p.iscRef, "Reference short-circuit current") * area / positive(p.referenceAreaM2, "Reference active area");
   const vocRef = positive(p.vocRef, "Reference open-circuit voltage");
   const rs = positive(p.seriesResistance, "Series resistance", true);
   const rsh = positive(p.shuntResistance, "Shunt resistance");
