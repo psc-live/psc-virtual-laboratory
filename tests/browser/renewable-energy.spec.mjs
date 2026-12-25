@@ -16,6 +16,9 @@ for (const experiment of experiments) {
     page.on("pageerror", error => errors.push(error.message));
     await page.goto(`/experiments/${experiment.slug}/`);
     await expect(page.locator("h1")).toHaveText(experiment.title);
+    await expect(page.locator(".re-hero > p")).not.toContainText("r=>");
+    await expect(page.locator(".re-hero > p")).not.toContainText("Isc_A");
+    await expect(page.locator(".re-hero > p")).not.toBeEmpty();
     await expect(page.locator("#status")).toContainText("Simulation updated");
     await expect(page.locator("#metrics .re-metric").first()).toBeVisible();
     await expect(page.locator("#charts canvas")).toHaveCount(2);
