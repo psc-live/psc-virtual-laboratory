@@ -288,6 +288,6 @@ quizForm.addEventListener("submit",event=>{
   config.quiz.forEach((q,index)=>{const selected=quizForm.querySelector('input[name="q'+index+'"]:checked');if(selected&&Number(selected.value)===q[2])score++;});
   document.getElementById("quizFeedback").textContent="Score: "+score+" / "+config.quiz.length+". "+config.quiz.map((q,i)=>(i+1)+". "+q[3]).join(" ");
 });
-renderObservations();
 update();
+renderObservations();
 window.addEventListener("resize",()=>renderCharts());
