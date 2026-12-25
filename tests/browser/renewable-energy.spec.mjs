@@ -55,7 +55,7 @@ test("homepage exposes all nine laboratories and filters all four renewable expe
   await expect(page.locator("#experimentHeading")).toHaveText("Renewable Energy Systems Experiments");
   const renewableCards = page.locator('.experiment-card[data-domain="renewable-energy"]:visible');
   await expect(renewableCards).toHaveCount(4);
-  await expect(page.locator("#experimentGrid .experiment-card[data-domain=\"renewable-energy\"]')).toHaveCount(4);
+  await expect(page.locator('#experimentGrid .experiment-card[data-domain="renewable-energy"]')).toHaveCount(4);
   const columnCount = await page.locator("#experimentGrid").evaluate(element => getComputedStyle(element).gridTemplateColumns.split(" ").length);
   expect(columnCount).toBe(page.viewportSize().width <= 720 ? 1 : page.viewportSize().width <= 1050 ? 2 : 4);
   const filterButton = page.locator("#clearDomainFilter");
