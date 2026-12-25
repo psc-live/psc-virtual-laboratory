@@ -6,7 +6,7 @@ if (!root) throw new Error("Renewable energy experiment root is missing.");
 const experiments = {
   "solar-photovoltaic-cell": {
     code:"RESL-001", title:"Solar Photovoltaic Cell Characteristics", level:"Undergraduate · Postgraduate",
-    summary:"Investigate how irradiance and cell temperature shape a photovoltaic module's current–voltage and power–voltage characteristics. Locate the maximum-power point and calculate fill factor and conversion efficiency.",
+    description:"Investigate how irradiance and cell temperature shape a photovoltaic module's current–voltage and power–voltage characteristics. Locate the maximum-power point and calculate fill factor and conversion efficiency.",
     theory:"A photovoltaic cell converts incident radiant energy into electrical energy through the photovoltaic effect. The single-diode equivalent circuit represents the photocurrent source, diode recombination current, series resistance and shunt leakage resistance.",
     equation:"I = Iph − I₀[exp((V + I Rs)/(n Ns VT)) − 1] − (V + I Rs)/Rsh",
     note:"The displayed module parameters are illustrative reference values, not a commercial product datasheet. The single-diode model omits spectral mismatch, bypass-diode operation, cell-to-cell mismatch and dynamic effects.",
@@ -16,7 +16,7 @@ const experiments = {
       ["areaM2","Active module area",0.03,0.2,0.01,0.09,"m²"]
     ],
     run:p=>simulatePhotovoltaic({irradiance:p.irradiance,cellTemperatureC:p.cellTemperatureC,areaM2:p.areaM2}),
-    summary:r=>({Isc_A:r.isc,Voc_V:r.voc,Pmax_W:r.pmax,Vmp_V:r.vmp,Imp_A:r.imp,Fill_factor_percent:r.fillFactor*100,Efficiency_percent:r.efficiency}),
+    observationSummary:r=>({Isc_A:r.isc,Voc_V:r.voc,Pmax_W:r.pmax,Vmp_V:r.vmp,Imp_A:r.imp,Fill_factor_percent:r.fillFactor*100,Efficiency_percent:r.efficiency}),
     metrics:r=>[["Short-circuit current",r.isc,"A"],["Open-circuit voltage",r.voc,"V"],["Maximum power",r.pmax,"W"],["Fill factor",r.fillFactor*100,"%"],["Conversion efficiency",r.efficiency,"%"]],
     charts:r=>[
       {title:"I–V characteristic",xLabel:"Voltage (V)",yLabel:"Current (A)",xValues:r.curve.map(p=>p.voltage),series:[{name:"Current",color:"#078b98",values:r.curve.map(p=>p.current)}]},
@@ -32,7 +32,7 @@ const experiments = {
   },
   "wind-energy-conversion": {
     code:"RESL-002", title:"Wind Energy Conversion", level:"Undergraduate · Postgraduate",
-    summary:"Explore how wind speed, rotor size and tip-speed ratio determine the aerodynamic power available to a turbine and the electrical output after conversion losses.",
+    description:"Explore how wind speed, rotor size and tip-speed ratio determine the aerodynamic power available to a turbine and the electrical output after conversion losses.",
     theory:"A wind turbine extracts part of the kinetic energy flux through its rotor-swept area. The power coefficient Cp describes the fraction captured aerodynamically and cannot exceed the Betz limit. Drivetrain and generator efficiencies further reduce electrical output.",
     equation:"Pwind = ½ ρ A v³   ·   λ = ωR/v   ·   Pe = Cp Pwind ηdrive ηgen",
     note:"The Cp curve and operating limits are illustrative teaching models, not a certified power curve for a particular turbine. The Betz limit is enforced; cut-in, rated and cut-out controls are simplified.",
@@ -43,7 +43,7 @@ const experiments = {
       ["pitchDeg","Blade pitch angle",0,30,1,0,"°"]
     ],
     run:p=>simulateWindTurbine(p),
-    summary:r=>({Wind_available_W:r.availablePowerW,Aerodynamic_power_W:r.aerodynamicPowerW,Electrical_power_W:r.electricalPowerW,Power_coefficient:r.powerCoefficient,Tip_speed_ratio:r.tipSpeedRatio,Swept_area_m2:r.sweptAreaM2}),
+    observationSummary:r=>({Wind_available_W:r.availablePowerW,Aerodynamic_power_W:r.aerodynamicPowerW,Electrical_power_W:r.electricalPowerW,Power_coefficient:r.powerCoefficient,Tip_speed_ratio:r.tipSpeedRatio,Swept_area_m2:r.sweptAreaM2}),
     metrics:r=>[["Available wind power",r.availablePowerW,"W"],["Electrical output",r.electricalPowerW,"W"],["Power coefficient",r.powerCoefficient,"—"],["Tip-speed ratio",r.tipSpeedRatio,"—"],["Swept area",r.sweptAreaM2,"m²"]],
     charts:r=>{
       const speedValues=Array.from({length:26},(_,i)=>i);
@@ -65,7 +65,7 @@ const experiments = {
   },
   "solar-thermal-collector": {
     code:"RESL-003", title:"Solar Thermal Energy Collector", level:"Undergraduate · Postgraduate",
-    summary:"Model a steady-state solar thermal collector. Investigate useful heat gain, outlet-fluid temperature and thermal efficiency as irradiance, inlet temperature, flow rate and collector parameters change.",
+    description:"Model a steady-state solar thermal collector. Investigate useful heat gain, outlet-fluid temperature and thermal efficiency as irradiance, inlet temperature, flow rate and collector parameters change.",
     theory:"A solar thermal collector absorbs incident solar radiation and transfers part of the absorbed energy to a circulating fluid. Optical absorption contributes useful gain, while heat losses to the surroundings reduce the energy delivered to the fluid.",
     equation:"Qu = Ac FR [G(τα) − UL(Tin − Ta)]   ·   Tout = Tin + Qu/(ṁ cp)",
     note:"This is a steady-state Hottel–Whillier teaching model. Fluid properties are treated as constant; thermal storage, transient weather, piping losses and detailed collector geometry are not modelled. Zero flow produces no useful fluid heat transfer.",
@@ -77,7 +77,7 @@ const experiments = {
       ["massFlowKgS","Fluid mass-flow rate",0,0.08,0.002,0.02,"kg/s"]
     ],
     run:p=>simulateSolarThermalCollector(p),
-    summary:r=>({Useful_heat_W:r.usefulHeatW,Outlet_temperature_C:r.outletTemperatureC,Thermal_efficiency_percent:r.efficiency,Thermal_loss_W:r.thermalLossW}),
+    observationSummary:r=>({Useful_heat_W:r.usefulHeatW,Outlet_temperature_C:r.outletTemperatureC,Thermal_efficiency_percent:r.efficiency,Thermal_loss_W:r.thermalLossW}),
     metrics:r=>[["Useful heat gain",r.usefulHeatW,"W"],["Outlet temperature",r.outletTemperatureC,"°C"],["Thermal efficiency",r.efficiency,"%"],["Estimated thermal loss",r.thermalLossW,"W"]],
     charts:r=>{
       const irradiance=Array.from({length:12},(_,i)=>i*100);
@@ -99,7 +99,7 @@ const experiments = {
   },
   "hybrid-renewable-energy": {
     code:"RESL-004", title:"Hybrid Renewable Energy System", level:"Undergraduate · Postgraduate",
-    summary:"Investigate an educational 24-hour solar–wind microgrid model. Compare renewable generation with demand, observe battery state of charge and quantify curtailed and unserved energy.",
+    description:"Investigate an educational 24-hour solar–wind microgrid model. Compare renewable generation with demand, observe battery state of charge and quantify curtailed and unserved energy.",
     theory:"Hybrid systems combine complementary renewable sources and storage to improve the match between generation and demand. A simple dispatch controller supplies load from renewable generation first, stores surplus energy when possible and uses stored energy during deficits.",
     equation:"Pgen = PPV + Pwind   ·   SOC(t+1) = SOC(t) + ηc Pc Δt/E − Pd Δt/(ηd E)",
     note:"The simulation uses deterministic hourly profiles and a simplified one-hour energy dispatch. It is not a grid-connected power-flow solver or a certified microgrid controller. Battery degradation, grid import, backup generation and sub-hourly dynamics are excluded.",
@@ -111,7 +111,7 @@ const experiments = {
       ["maxChargeKW","Maximum battery charge power",0.5,5,0.25,2,"kW"]
     ],
     run:p=>simulateHybridSystem({...p,initialSoc:p.initialSoc/100}),
-    summary:r=>({PV_energy_kWh:r.totalPvKWh,Wind_energy_kWh:r.totalWindKWh,Renewable_energy_kWh:r.totalRenewableKWh,Load_energy_kWh:r.totalLoadKWh,Curtailed_energy_kWh:r.curtailedKWh,Unserved_energy_kWh:r.unservedKWh,Renewable_served_percent:r.renewableServedFraction*100,Final_SOC_percent:r.finalSocPercent}),
+    observationSummary:r=>({PV_energy_kWh:r.totalPvKWh,Wind_energy_kWh:r.totalWindKWh,Renewable_energy_kWh:r.totalRenewableKWh,Load_energy_kWh:r.totalLoadKWh,Curtailed_energy_kWh:r.curtailedKWh,Unserved_energy_kWh:r.unservedKWh,Renewable_served_percent:r.renewableServedFraction*100,Final_SOC_percent:r.finalSocPercent}),
     metrics:r=>[["PV energy",r.totalPvKWh,"kWh"],["Wind energy",r.totalWindKWh,"kWh"],["Load energy",r.totalLoadKWh,"kWh"],["Renewable served",r.renewableServedFraction*100,"%"],["Unserved energy",r.unservedKWh,"kWh"],["Final battery SOC",r.finalSocPercent,"%"]],
     charts:r=>[
       {title:"Hourly generation and load",xLabel:"Hour of day",yLabel:"Power (kW)",xValues:r.rows.map(x=>x.hour),series:[{name:"Renewable generation",color:"#078b98",values:r.rows.map(x=>x.generationKW)},{name:"Load",color:"#e99a19",values:r.rows.map(x=>x.loadKW)}]},
@@ -138,7 +138,7 @@ root.innerHTML=`
   <header class="re-hero">
     <div class="re-kicker">PSC VIRTUAL LABORATORY · RENEWABLE ENERGY SYSTEMS</div>
     <h1>${config.title}</h1>
-    <p>${config.summary}</p>
+    <p>${config.description}</p>
     <div class="re-meta"><span class="re-pill">${config.code}</span><span class="re-pill">${config.level}</span><span class="re-pill">Interactive scientific simulation</span></div>
   </header>
   <div class="re-layout">
@@ -246,7 +246,7 @@ function update(){
 }
 function renderObservations(){
   const head=document.getElementById("tableHead"),body=document.getElementById("tableBody");
-  const columns=["Trial","Recorded at",...config.controls.map(c=>c[1]),...Object.keys(config.summary(result))];
+  const columns=["Trial","Recorded at",...config.controls.map(c=>c[1]),...Object.keys(config.observationSummary(result))];
   head.innerHTML="<tr>"+columns.map(x=>"<th>"+x+"</th>").join("")+"</tr>";
   if(!observations.length){body.innerHTML='<tr><td class="re-empty" colspan="'+columns.length+'">No observations recorded yet.</td></tr>';}
   else body.innerHTML=observations.map(row=>"<tr>"+[row.trial,row.time,...config.controls.map(c=>row.parameters[c[0]]),...Object.values(row.results)].map(v=>"<td>"+(typeof v==="number"?fmt(v,4):String(v))+"</td>").join("")+"</tr>").join("");
@@ -261,12 +261,12 @@ document.getElementById("resetParameters").addEventListener("click",()=>{
   });update();
 });
 document.getElementById("recordObservation").addEventListener("click",()=>{
-  observations.push({trial:observations.length+1,time:new Date().toISOString(),parameters:{...params},results:config.summary(result)});
+  observations.push({trial:observations.length+1,time:new Date().toISOString(),parameters:{...params},results:config.observationSummary(result)});
   renderObservations();
 });
 document.getElementById("clearObservations").addEventListener("click",()=>{observations=[];renderObservations();});
 document.getElementById("exportCsv").addEventListener("click",()=>{
-  const headers=["trial","recorded_at",...config.controls.map(c=>c[0]),...Object.keys(config.summary(result))];
+  const headers=["trial","recorded_at",...config.controls.map(c=>c[0]),...Object.keys(config.observationSummary(result))];
   const rows=observations.map(row=>[row.trial,row.time,...config.controls.map(c=>row.parameters[c[0]]),...Object.values(row.results)]);
   const csv=[headers,...rows].map(row=>row.map(value=>'"'+String(value??"").replaceAll('"','""')+'"').join(",")).join("\r\n");
   const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
