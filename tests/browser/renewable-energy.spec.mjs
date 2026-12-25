@@ -55,10 +55,10 @@ test("homepage exposes all nine laboratories and filters all four renewable expe
   await expect(page.locator("#experimentHeading")).toHaveText("Renewable Energy Systems Experiments");
   const renewableCards = page.locator('.experiment-card[data-domain="renewable-energy"]:visible');
   await expect(renewableCards).toHaveCount(4);
-  await expect(renewableCards).toContainText("Solar Photovoltaic Cell Characteristics");
-  await expect(renewableCards).toContainText("Wind Energy Conversion");
-  await expect(renewableCards).toContainText("Solar Thermal Energy Collector");
-  await expect(renewableCards).toContainText("Hybrid Renewable Energy System");
+  await expect(renewableCards.nth(0)).toContainText("Solar Photovoltaic Cell Characteristics");
+  await expect(renewableCards.nth(1)).toContainText("Wind Energy Conversion");
+  await expect(renewableCards.nth(2)).toContainText("Solar Thermal Energy Collector");
+  await expect(renewableCards.nth(3)).toContainText("Hybrid Renewable Energy System");
 });
 
 test("homepage search can find the photovoltaic experiment", async ({ page }) => {
