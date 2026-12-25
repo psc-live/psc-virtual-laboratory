@@ -55,6 +55,13 @@ test("homepage exposes all nine laboratories and filters all four renewable expe
   await expect(page.locator("#experimentHeading")).toHaveText("Renewable Energy Systems Experiments");
   const renewableCards = page.locator('.experiment-card[data-domain="renewable-energy"]:visible');
   await expect(renewableCards).toHaveCount(4);
+  await expect(page.locator("#experimentGrid .experiment-card[data-domain=\"renewable-energy\"]')).toHaveCount(4);
+  const columnCount = await page.locator("#experimentGrid").evaluate(element => getComputedStyle(element).gridTemplateColumns.split(" ").length);
+  expect(columnCount).toBe(page.viewportSize().width <= 720 ? 1 : page.viewportSize().width <= 1050 ? 2 : 4);
+  const filterButton = page.locator("#clearDomainFilter");
+  await expect(filterButton).toBeVisible();
+  const filterColors = await filterButton.evaluate(element => ({ color: getComputedStyle(element).color, background: getComputedStyle(element).backgroundColor }));
+  expect(filterColors.color).not.toBe("rgb(255, 255, 255)");
   await expect(renewableCards.nth(0)).toContainText("Solar Photovoltaic Cell Characteristics");
   await expect(renewableCards.nth(1)).toContainText("Wind Energy Conversion");
   await expect(renewableCards.nth(2)).toContainText("Solar Thermal Energy Collector");
