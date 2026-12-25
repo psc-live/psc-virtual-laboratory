@@ -123,7 +123,7 @@ export function simulateSolarThermalCollector(input = {}) {
   const optical = clamp(finite(input.transmittanceAbsorptance ?? 0.78, "Optical product"), 0, 1);
   const ul = positive(input.lossCoefficientWm2K ?? 4, "Heat-loss coefficient", true);
   const rawGain = area * fr * (G * optical - ul * (tin - ambient));
-  const usefulHeatW = Math.max(0, rawGain);
+  const usefulHeatW = flow > 0 ? Math.max(0, rawGain) : 0;
   const outletTemperatureC = flow > 0 ? tin + usefulHeatW / (flow * cp) : tin;
   const efficiency = G > 0 ? usefulHeatW / (G * area) * 100 : 0;
   return { usefulHeatW, outletTemperatureC, efficiency, thermalLossW: Math.max(0, area * fr * ul * (tin - ambient)), assumptions: "Steady-state Hottel–Whillier collector model; useful gain is bounded at zero; fluid properties are treated as constant and transient thermal storage is excluded." };
@@ -146,7 +146,7 @@ export function simulateHybridSystem(input = {}) {
   const rows = [];
   for (let hour = 0; hour < 24; hour += 1) {
     const pv = simulatePhotovoltaic({ irradiance: positive(solar[hour], "Solar irradiance", true), areaM2: input.pvAreaM2 ?? 8 }).pmax / 1000;
-    const wt = simulateWindTurbine({ windSpeedMps: positive(wind[hour], "Wind speed", true), rotorRadiusM: input.rotorRadiusM ?? 1.8, ratedPowerW: input.windRatedPowerW ?? 2 }).electricalPowerW / 1000;
+    const wt = simulateWindTurbine({ windSpeedMps: positive(wind[hour], "Wind speed", true), rotorRadiusM: input.rotorRadiusM ?? 1.8, ratedPowerW: input.windRatedPowerW ?? 2000 }).electricalPowerW / 1000;
     const demand = positive(load[hour], "Load", true);
     const generation = pv + wt;
     const surplus = Math.max(0, generation - demand);
