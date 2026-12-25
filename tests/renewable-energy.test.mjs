@@ -17,10 +17,10 @@ test("PV model returns a bounded, physically ordered I-V and P-V curve", () => {
 test("PV output responds to irradiance and temperature and handles darkness", () => {
   const low = simulatePhotovoltaic({ irradiance: 400, cellTemperatureC: 25 });
   const high = simulatePhotovoltaic({ irradiance: 1000, cellTemperatureC: 25 });
-  const hot = simulatePhotovoltaic({ irradiance: 1000, cellTemperatureC: 55 });
+  const hot = simulatePhotovoltaic({ irradiance: 1000, cellTemperatureC: 55 });\n  const larger = simulatePhotovoltaic({ irradiance: 1000, cellTemperatureC: 25, areaM2: 0.18 });
   const dark = simulatePhotovoltaic({ irradiance: 0 });
   assert.ok(high.isc > low.isc);
-  assert.ok(high.pmax > low.pmax);
+  assert.ok(high.pmax > low.pmax);\n  assert.ok(larger.pmax > high.pmax * 1.9 && larger.pmax < high.pmax * 2.1);
   assert.ok(hot.voc < high.voc);
   assert.equal(dark.pmax, 0);
   assert.throws(() => simulatePhotovoltaic({ irradiance: -1 }), RangeError);
@@ -54,5 +54,5 @@ test("hybrid dispatch conserves hourly power disposition and respects battery bo
   assert.ok(result.renewableServedFraction >= 0 && result.renewableServedFraction <= 1);
   assert.ok(result.lossOfLoadEnergyFraction >= 0 && result.lossOfLoadEnergyFraction <= 1);
   assert.ok(result.totalRenewableKWh >= result.totalPvKWh);
-  assert.ok(result.totalRenewableKWh >= result.totalWindKWh);
+  assert.ok(result.totalRenewableKWh >= result.totalWindKWh);\n  for (const row of result.rows) {\n    const supplied = row.generationKW + row.dischargeKW + row.unservedKW;\n    const disposition = row.loadKW + row.chargeKW + row.curtailedKW;\n    assert.ok(Math.abs(supplied - disposition) < 1e-8);\n  }
 });
