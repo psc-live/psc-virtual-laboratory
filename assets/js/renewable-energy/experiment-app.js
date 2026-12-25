@@ -162,6 +162,18 @@ root.innerHTML=`
     <p class="re-note">${config.note}</p>
   </section>
   <section class="re-panel re-section">
+    <h2>Virtual apparatus and experimental procedure</h2>
+    <p class="re-muted"><strong>Virtual apparatus:</strong> A browser-based scientific model, calibrated parameter controls, numerical readouts, interactive plots and a digital observation record. The simulation does not connect to physical sensors.</p>
+    <ol class="re-muted" style="padding-left:20px;line-height:1.9">
+      <li>Read the scientific background, equation and stated model limitations.</li>
+      <li>Note the default operating conditions and initial simulation results.</li>
+      <li>Change one independent variable while keeping the other inputs fixed.</li>
+      <li>Run the simulation and compare the numerical outputs and graph shapes.</li>
+      <li>Repeat for additional parameter values, then record selected observations.</li>
+      <li>Export the observation table as CSV for further analysis.</li>
+    </ol>
+  </section>
+  <section class="re-panel re-section">
     <h2>Observation table</h2><p class="re-muted">Record the current simulation state to build a reproducible observation set.</p>
     <div class="re-actions"><button class="re-button" id="recordObservation" type="button">Record observation</button><button class="re-button secondary" id="exportCsv" type="button" disabled>Export CSV</button><button class="re-button secondary" id="clearObservations" type="button" disabled>Clear observations</button></div>
     <div class="re-table-wrap"><table class="re-table"><thead id="tableHead"></thead><tbody id="tableBody"><tr><td class="re-empty">No observations recorded yet.</td></tr></tbody></table></div>
