@@ -46,10 +46,11 @@ export function simulatePhotovoltaic(input = {}) {
   const G = positive(p.irradiance, "Irradiance", true);
   const tempC = finite(p.cellTemperatureC ?? p.temperatureC ?? 25, "Cell temperature");
   const area = positive(p.areaM2, "Active area");
-  const iscRef = positive(p.iscRef, "Reference short-circuit current") * area / positive(p.referenceAreaM2, "Reference active area");
+  const areaRatio = area / positive(p.referenceAreaM2, "Reference active area");
+  const iscRef = positive(p.iscRef, "Reference short-circuit current") * areaRatio;
   const vocRef = positive(p.vocRef, "Reference open-circuit voltage");
-  const rs = positive(p.seriesResistance, "Series resistance", true);
-  const rsh = positive(p.shuntResistance, "Shunt resistance");
+  const rs = positive(p.seriesResistance, "Series resistance", true) / areaRatio;
+  const rsh = positive(p.shuntResistance, "Shunt resistance") * areaRatio;
   const n = positive(p.idealityFactor, "Ideality factor");
   const ns = positive(p.seriesCells, "Series cell count");
   if (G === 0) return { isc: 0, voc: 0, pmax: 0, vmp: 0, imp: 0, fillFactor: 0, efficiency: 0, curve: [{ voltage: 0, current: 0, power: 0 }], assumptions: "Single-diode model; zero irradiance gives zero output." };
