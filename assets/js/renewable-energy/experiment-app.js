@@ -19,8 +19,8 @@ const experiments = {
     summary:r=>({Isc_A:r.isc,Voc_V:r.voc,Pmax_W:r.pmax,Vmp_V:r.vmp,Imp_A:r.imp,Fill_factor_percent:r.fillFactor*100,Efficiency_percent:r.efficiency}),
     metrics:r=>[["Short-circuit current",r.isc,"A"],["Open-circuit voltage",r.voc,"V"],["Maximum power",r.pmax,"W"],["Fill factor",r.fillFactor*100,"%"],["Conversion efficiency",r.efficiency,"%"]],
     charts:r=>[
-      {title:"I–V characteristic",xLabel:"Voltage (V)",yLabel:"Current (A)",series:[{name:"Current",color:"#078b98",values:r.curve.map(p=>p.current)}]},
-      {title:"P–V characteristic",xLabel:"Voltage (V)",yLabel:"Power (W)",series:[{name:"Power",color:"#e99a19",values:r.curve.map(p=>p.power)}]}
+      {title:"I–V characteristic",xLabel:"Voltage (V)",yLabel:"Current (A)",xValues:r.curve.map(p=>p.voltage),series:[{name:"Current",color:"#078b98",values:r.curve.map(p=>p.current)}]},
+      {title:"P–V characteristic",xLabel:"Voltage (V)",yLabel:"Power (W)",xValues:r.curve.map(p=>p.voltage),series:[{name:"Power",color:"#e99a19",values:r.curve.map(p=>p.power)}]}
     ],
     quiz:[
       ["What does short-circuit current represent?",["Current when terminal voltage is zero","Voltage when current is zero","Power at the maximum-power point"],0,"At short circuit, terminal voltage is zero and the current is Isc."],
@@ -51,8 +51,8 @@ const experiments = {
       const lambdaValues=Array.from({length:27},(_,i)=>1+i*0.5);
       const cp=lambdaValues.map(lambda=>simulateWindTurbine({windSpeedMps:8,rotorRadiusM:2,tipSpeedRatio:lambda}).powerCoefficient);
       return [
-        {title:"Electrical output versus wind speed",xLabel:"Wind speed (m/s)",yLabel:"Power (W)",series:[{name:"Electrical output",color:"#078b98",values:power}]},
-        {title:"Power coefficient versus tip-speed ratio",xLabel:"Tip-speed ratio",yLabel:"Cp",series:[{name:"Power coefficient",color:"#e99a19",values:cp}]}
+        {title:"Electrical output versus wind speed",xLabel:"Wind speed (m/s)",yLabel:"Power (W)",xValues:speedValues,series:[{name:"Electrical output",color:"#078b98",values:power}]},
+        {title:"Power coefficient versus tip-speed ratio",xLabel:"Tip-speed ratio",yLabel:"Cp",xValues:lambdaValues,series:[{name:"Power coefficient",color:"#e99a19",values:cp}]}
       ];
     },
     quiz:[
@@ -85,8 +85,8 @@ const experiments = {
       const flows=Array.from({length:17},(_,i)=>i*0.005);
       const outlet=flows.map(m=>simulateSolarThermalCollector({irradiance:800,massFlowKgS:m}).outletTemperatureC);
       return [
-        {title:"Useful heat gain versus irradiance",xLabel:"Irradiance (W/m²)",yLabel:"Useful heat (W)",series:[{name:"Useful heat",color:"#078b98",values:gain}]},
-        {title:"Outlet temperature versus flow rate",xLabel:"Mass flow (kg/s)",yLabel:"Outlet temperature (°C)",series:[{name:"Outlet temperature",color:"#e99a19",values:outlet}]}
+        {title:"Useful heat gain versus irradiance",xLabel:"Irradiance (W/m²)",yLabel:"Useful heat (W)",xValues:irradiance,series:[{name:"Useful heat",color:"#078b98",values:gain}]},
+        {title:"Outlet temperature versus flow rate",xLabel:"Mass flow (kg/s)",yLabel:"Outlet temperature (°C)",xValues:flows,series:[{name:"Outlet temperature",color:"#e99a19",values:outlet}]}
       ];
     },
     quiz:[
@@ -114,8 +114,8 @@ const experiments = {
     summary:r=>({PV_energy_kWh:r.totalPvKWh,Wind_energy_kWh:r.totalWindKWh,Renewable_energy_kWh:r.totalRenewableKWh,Load_energy_kWh:r.totalLoadKWh,Curtailed_energy_kWh:r.curtailedKWh,Unserved_energy_kWh:r.unservedKWh,Renewable_served_percent:r.renewableServedFraction*100,Final_SOC_percent:r.finalSocPercent}),
     metrics:r=>[["PV energy",r.totalPvKWh,"kWh"],["Wind energy",r.totalWindKWh,"kWh"],["Load energy",r.totalLoadKWh,"kWh"],["Renewable served",r.renewableServedFraction*100,"%"],["Unserved energy",r.unservedKWh,"kWh"],["Final battery SOC",r.finalSocPercent,"%"]],
     charts:r=>[
-      {title:"Hourly generation and load",xLabel:"Hour of day",yLabel:"Power (kW)",series:[{name:"Renewable generation",color:"#078b98",values:r.rows.map(x=>x.generationKW)},{name:"Load",color:"#e99a19",values:r.rows.map(x=>x.loadKW)}]},
-      {title:"Battery state of charge",xLabel:"Hour of day",yLabel:"SOC (%)",series:[{name:"Battery SOC",color:"#078b98",values:r.rows.map(x=>x.stateOfCharge)}]}
+      {title:"Hourly generation and load",xLabel:"Hour of day",yLabel:"Power (kW)",xValues:r.rows.map(x=>x.hour),series:[{name:"Renewable generation",color:"#078b98",values:r.rows.map(x=>x.generationKW)},{name:"Load",color:"#e99a19",values:r.rows.map(x=>x.loadKW)}]},
+      {title:"Battery state of charge",xLabel:"Hour of day",yLabel:"SOC (%)",xValues:r.rows.map(x=>x.hour),series:[{name:"Battery SOC",color:"#078b98",values:r.rows.map(x=>x.stateOfCharge)}]}
     ],
     quiz:[
       ["What is the main purpose of combining solar and wind generation?",["To diversify renewable supply","To eliminate all energy losses","To make demand constant"],0,"Complementary sources can improve the temporal match between generation and demand."],
@@ -195,15 +195,19 @@ function drawChart(canvas,chart){
   const left=48,right=14,top=18,bottom=42,plotW=width-left-right,plotH=height-top-bottom;
   const all=chart.series.flatMap(s=>s.values).filter(Number.isFinite);
   const max=Math.max(1,...all)*1.08,min=Math.min(0,...all);
+  const xValues=chart.xValues??chart.series[0].values.map((_,i)=>i);
+  const xMin=Math.min(...xValues),xMax=Math.max(...xValues);
   ctx.font="10px Inter, Arial";ctx.fillStyle="#63788a";ctx.strokeStyle="#e5edf2";ctx.lineWidth=1;
   for(let i=0;i<=4;i++){const y=top+plotH*i/4;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(width-right,y);ctx.stroke();ctx.fillText(fmt(max-(max-min)*i/4,1),5,y+3);}
   ctx.strokeStyle="#8ca0ae";ctx.beginPath();ctx.moveTo(left,top);ctx.lineTo(left,top+plotH);ctx.lineTo(width-right,top+plotH);ctx.stroke();
   chart.series.forEach(series=>{
     ctx.strokeStyle=series.color;ctx.lineWidth=2.2;ctx.beginPath();
-    series.values.forEach((value,index)=>{const x=left+plotW*index/Math.max(1,series.values.length-1);const y=top+plotH-(value-min)/(max-min||1)*plotH;if(index===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});
+    series.values.forEach((value,index)=>{const x=left+plotW*((xValues[index]-xMin)/(xMax-xMin||1));const y=top+plotH-(value-min)/(max-min||1)*plotH;if(index===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});
     ctx.stroke();
   });
-  ctx.fillStyle="#52697a";ctx.textAlign="center";ctx.fillText(chart.xLabel,left+plotW/2,height-8);
+  ctx.fillStyle="#63788a";ctx.textAlign="center";ctx.font="9px Inter, Arial";
+  for(let i=0;i<=4;i++){const value=xMin+(xMax-xMin)*i/4;ctx.fillText(fmt(value,xMax-xMin<10?1:0),left+plotW*i/4,height-25);}
+  ctx.font="10px Inter, Arial";ctx.fillText(chart.xLabel,left+plotW/2,height-8);
   ctx.save();ctx.translate(12,top+plotH/2);ctx.rotate(-Math.PI/2);ctx.fillText(chart.yLabel,0,0);ctx.restore();
   let legendX=left;chart.series.forEach(series=>{ctx.fillStyle=series.color;ctx.fillRect(legendX,4,9,9);ctx.fillStyle="#52697a";ctx.textAlign="left";ctx.fillText(series.name,legendX+13,12);legendX+=Math.min(140,series.name.length*6+30);});
 }
