@@ -108,6 +108,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .lab-card p{font-size:12px;line-height:1.7;color:#687d8e;margin:0 0 17px;max-width:270px}
 .card-link{margin-top:auto;color:#008e9e;font-size:11px;font-weight:700}
 .experiments-section{background:#eaf1f6}
+.experiments-section .section-head .btn-outline{background:#fff;color:var(--navy);border:1px solid #b8cbd8;box-shadow:0 2px 8px rgba(11,22,40,.05)}
+.experiments-section .section-head .btn-outline:hover{background:#f2fbfc;border-color:var(--cyan);color:#075d69}
 .experiment-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}
 .experiment-card{background:#fff;border:1px solid #dce6ed;border-radius:10px;overflow:hidden;transition:transform .22s,box-shadow .22s}
 .experiment-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
@@ -161,7 +163,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   .hero{min-height:0}.hero-inner{width:88%;display:block;padding:68px 0 78px}.hero h1{font-size:clamp(42px,10vw,59px)}.hero-copy{font-size:15px}.hero-visual{min-height:250px;margin-top:18px}.science-orbit{max-width:340px}.visual-caption{right:2%;bottom:0}
   .search-wrap{margin-top:-28px}.search-box{padding:7px 8px 7px 12px;gap:7px}.search-box input{font-size:12px}.search-box button{padding:12px 13px;font-size:11px}
   .section{padding:65px 0}.section-inner{width:88%}.section-head{display:block}.section-link{display:inline-block;margin-top:17px}
-  .lab-grid,.experiment-grid{grid-template-columns:1fr 1fr;gap:12px}.lab-card{padding:18px 15px;min-height:214px}.lab-card h3{font-size:14px}.lab-card p{font-size:11px}.lab-visual{width:47px;height:47px;margin-bottom:15px}
+  .lab-grid{grid-template-columns:1fr 1fr;gap:12px}.experiment-grid{grid-template-columns:1fr;gap:14px}.lab-card{padding:18px 15px;min-height:214px}.lab-card h3{font-size:14px}.lab-card p{font-size:11px}.lab-visual{width:47px;height:47px;margin-bottom:15px}
   .experiment-body{padding:15px}.experiment-card h3{font-size:14px}.experiment-card p{font-size:11px}.experiment-art{height:98px}
   .pathway-grid{grid-template-columns:1fr 1fr;gap:11px}.pathway{padding:20px 16px;min-height:145px}.pathway h3{font-size:14px}
   .about-panel{grid-template-columns:1fr;padding:25px;gap:25px}.about-panel h2{font-size:26px}.principles{gap:9px}
@@ -385,7 +387,6 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
           <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M12 12v63h99"/><path d="M16 18C35 25 39 48 56 57S87 69 108 71"/><path d="M16 18C38 18 49 52 65 61S94 70 108 71" opacity=".35" stroke-dasharray="3 4"/><path d="M12 30h99M12 50h99" opacity=".18" stroke-dasharray="2 5"/></svg></div>
           <div class="experiment-body"><div class="experiment-domain">RADIATION PHYSICS · RADIOACTIVITY</div><h3>Radioactive Decay</h3><p>Explore decay constant, half-life and exponential decay.</p><a class="open-experiment" href="experiments/radioactive-decay/">Open simulation ↗</a></div>
         </article>
-      </div>
 
         <article class="experiment-card" data-domain="renewable-energy" data-search="solar photovoltaic cell I V P V characteristics irradiance temperature short circuit current open circuit voltage maximum power fill factor efficiency">
           <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M20 24h64l12 42H8z"/><path d="M24 24l-5 42M42 24l-2 42M60 24l1 42M78 24l6 42M15 45h78M12 57h82" stroke="#00c2d1"/><path d="M96 14v10m-5-5h10" stroke="#e99a19"/></svg></div>
@@ -403,6 +404,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
           <div class="experiment-art"><svg viewBox="0 0 120 90" aria-hidden="true"><circle cx="22" cy="20" r="9"/><path d="M22 5v5m0 20v5M7 20h5m20 0h5M60 10v35m-8-8 8 8 8-8M88 18h19v48H88zM92 31h11M92 43h11M92 55h11M16 65h42M49 58l9 7-9 7" stroke="#00c2d1"/><path d="M22 40v17h36" stroke="#e99a19"/></svg></div>
           <div class="experiment-body"><div class="experiment-domain">RENEWABLE ENERGY · HYBRID SYSTEMS</div><h3>Hybrid Renewable Energy System</h3><p>Balance solar and wind generation, battery storage and hourly electricity demand.</p><a class="open-experiment" href="experiments/hybrid-renewable-energy/">Open simulation ↗</a></div>
         </article>
+      </div>
       <p class="no-results" id="noResults" role="status">No matching experiments found. Try another scientific term.</p>
     </div>
   </section>
