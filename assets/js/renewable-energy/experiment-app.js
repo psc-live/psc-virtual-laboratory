@@ -46,13 +46,14 @@ const experiments = {
     observationSummary:r=>({Wind_available_W:r.availablePowerW,Aerodynamic_power_W:r.aerodynamicPowerW,Electrical_power_W:r.electricalPowerW,Power_coefficient:r.powerCoefficient,Tip_speed_ratio:r.tipSpeedRatio,Swept_area_m2:r.sweptAreaM2}),
     metrics:r=>[["Available wind power",r.availablePowerW,"W"],["Electrical output",r.electricalPowerW,"W"],["Power coefficient",r.powerCoefficient,"—"],["Tip-speed ratio",r.tipSpeedRatio,"—"],["Swept area",r.sweptAreaM2,"m²"]],
     charts:r=>{
-      const speedValues=Array.from({length:26},(_,i)=>i);
-      const power=speedValues.map(v=>simulateWindTurbine({windSpeedMps:v,rotorRadiusM:2,tipSpeedRatio:7.5}).electricalPowerW);
+      // Plot the current experimental settings, not a separate hard-coded reference turbine.
+      const speedValues=Array.from({length:51},(_,i)=>i*0.5);
+      const power=speedValues.map(v=>simulateWindTurbine({windSpeedMps:v,rotorRadiusM:params.rotorRadiusM,tipSpeedRatio:params.tipSpeedRatio,pitchDeg:params.pitchDeg}).electricalPowerW);
       const lambdaValues=Array.from({length:27},(_,i)=>1+i*0.5);
-      const cp=lambdaValues.map(lambda=>simulateWindTurbine({windSpeedMps:8,rotorRadiusM:2,tipSpeedRatio:lambda}).powerCoefficient);
+      const cp=lambdaValues.map(lambda=>simulateWindTurbine({windSpeedMps:params.windSpeedMps,rotorRadiusM:params.rotorRadiusM,tipSpeedRatio:lambda,pitchDeg:params.pitchDeg}).powerCoefficient);
       return [
-        {title:"Electrical output versus wind speed",xLabel:"Wind speed (m/s)",yLabel:"Power (W)",xValues:speedValues,series:[{name:"Electrical output",color:"#078b98",values:power}]},
-        {title:"Power coefficient versus tip-speed ratio",xLabel:"Tip-speed ratio",yLabel:"Cp",xValues:lambdaValues,series:[{name:"Power coefficient",color:"#e99a19",values:cp}]}
+        {title:"Electrical output versus wind speed",xLabel:"Wind speed (m/s)",yLabel:"Power (W)",xValues:speedValues,yMax:5400,series:[{name:"Electrical output",color:"#078b98",values:power}]},
+        {title:"Power coefficient versus tip-speed ratio",xLabel:"Tip-speed ratio",yLabel:"Cp",xValues:lambdaValues,yMax:0.62,series:[{name:"Power coefficient",color:"#e99a19",values:cp}]}
       ];
     },
     quiz:[
@@ -206,7 +207,7 @@ function drawChart(canvas,chart){
   const ctx=canvas.getContext("2d");ctx.scale(dpr,dpr);ctx.clearRect(0,0,width,height);
   const left=48,right=14,top=18,bottom=42,plotW=width-left-right,plotH=height-top-bottom;
   const all=chart.series.flatMap(s=>s.values).filter(Number.isFinite);
-  const max=Math.max(1,...all)*1.08,min=Math.min(0,...all);
+  const max=chart.yMax??Math.max(1,...all)*1.08,min=Math.min(0,...all);
   const xValues=chart.xValues??chart.series[0].values.map((_,i)=>i);
   const xMin=Math.min(...xValues),xMax=Math.max(...xValues);
   ctx.font="10px Inter, Arial";ctx.fillStyle="#63788a";ctx.strokeStyle="#e5edf2";ctx.lineWidth=1;

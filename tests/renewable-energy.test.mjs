@@ -42,6 +42,30 @@ test("wind model enforces Betz limit and operating cut-outs", () => {
   assert.equal(storm.electricalPowerW, 0);
 });
 
+test("wind model obeys parameter scaling, Cp shape, losses and rated-power limits", () => {
+  const base = simulateWindTurbine({ windSpeedMps: 9, rotorRadiusM: 1.9, tipSpeedRatio: 9.5, pitchDeg: 0 });
+  const faster = simulateWindTurbine({ windSpeedMps: 18, rotorRadiusM: 1.9, tipSpeedRatio: 9.5, pitchDeg: 0 });
+  const larger = simulateWindTurbine({ windSpeedMps: 9, rotorRadiusM: 3.8, tipSpeedRatio: 9.5, pitchDeg: 0 });
+  const optimum = simulateWindTurbine({ windSpeedMps: 9, tipSpeedRatio: 7.5, pitchDeg: 0 });
+  const offOptimum = simulateWindTurbine({ windSpeedMps: 9, tipSpeedRatio: 13.5, pitchDeg: 0 });
+  const pitched = simulateWindTurbine({ windSpeedMps: 9, rotorRadiusM: 1.9, tipSpeedRatio: 9.5, pitchDeg: 20 });
+  assert.ok(Math.abs(faster.availablePowerW / base.availablePowerW - 8) < 1e-10, "available wind power must scale with v cubed");
+  assert.ok(Math.abs(larger.availablePowerW / base.availablePowerW - 4) < 1e-10, "available wind power must scale with rotor area");
+  assert.ok(optimum.powerCoefficient > offOptimum.powerCoefficient, "Cp should peak near the optimum tip-speed ratio");
+  assert.ok(pitched.powerCoefficient < base.powerCoefficient, "positive blade pitch should reduce Cp in this teaching model");
+  assert.ok(Math.abs(base.electricalPowerW / base.aerodynamicPowerW - 0.94 * 0.92) < 1e-12, "drivetrain and generator efficiencies must be applied");
+  for (let speed = 0; speed <= 30; speed += 0.5) {
+    for (let lambda = 1; lambda <= 14; lambda += 1) {
+      const result = simulateWindTurbine({ windSpeedMps: speed, tipSpeedRatio: lambda, rotorRadiusM: 2.5, pitchDeg: 10 });
+      assert.ok(result.powerCoefficient <= 16 / 27 + 1e-12, "Cp must not exceed the Betz limit");
+      assert.ok(result.electricalPowerW <= 5000 + 1e-9, "electrical output must respect rated power");
+      assert.ok(result.electricalPowerW >= 0);
+    }
+  }
+  assert.equal(simulateWindTurbine({ windSpeedMps: 2.5 }).electricalPowerW, 0);
+  assert.equal(simulateWindTurbine({ windSpeedMps: 25 }).electricalPowerW, 0);
+});
+
 test("solar thermal model obeys zero-input and energy-transfer limits", () => {
   const sunny = simulateSolarThermalCollector({ irradiance: 800, massFlowKgS: 0.02 });
   const dark = simulateSolarThermalCollector({ irradiance: 0 });
