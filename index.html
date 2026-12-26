@@ -304,7 +304,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   <section class="section experiments-section" id="experiments">
     <div class="section-inner">
       <div class="section-head">
-        <div><div class="section-kicker">Learn by doing</div><h2 id="experimentHeading">Featured Experiments</h2><p id="experimentDescription">Explore advanced interactive experiments across modern physics, materials science, optics and photonics. Investigate physical phenomena, analyse measurements and develop scientific understanding through simulation.</p></div><button class="btn btn-outline" id="clearDomainFilter" type="button" hidden>Show all experiments</button>
+        <div><div class="section-kicker">Learn by doing</div><h2 id="experimentHeading">Featured Experiments</h2><p id="experimentDescription">Explore advanced interactive experiments across modern physics, materials science, optics and photonics. Investigate physical phenomena, analyse measurements and develop scientific understanding through simulation.</p></div>
       </div>
       <div class="experiment-grid" id="experimentGrid">
         <article class="experiment-card" data-domain="materials-physics" data-featured="true" data-search="hall effect materials physics hall voltage hall coefficient carrier concentration electrons holes magnetic field semiconductor">
@@ -514,7 +514,6 @@ const noResults = document.getElementById("noResults");
 let activeDomain = "";
 const experimentHeading = document.getElementById("experimentHeading");
 const experimentDescription = document.getElementById("experimentDescription");
-const clearDomainFilter = document.getElementById("clearDomainFilter");
 const domainLabels = {
   "classical-mechanics": "Classical Physics",
   "electricity-magnetism": "Electricity & Magnetism",
@@ -548,7 +547,6 @@ function renderExperiments() {
   experimentDescription.textContent = activeDomain
     ? "Experiments currently available in " + domainLabels[activeDomain] + ". New experiments will be added as the laboratory collection expands."
     : "Explore advanced interactive experiments across modern physics, materials science, optics and photonics. Investigate physical phenomena, analyse measurements and develop scientific understanding through simulation.";
-  clearDomainFilter.hidden = !activeDomain;
   noResults.textContent = activeDomain
     ? "No experiments are available in this domain yet. The collection will expand as new simulations are developed."
     : "No matching experiments found. Try another scientific term.";
@@ -565,11 +563,6 @@ labCards.forEach(card => card.addEventListener("click", event => {
   renderExperiments();
   document.getElementById("experiments").scrollIntoView({behavior:"smooth",block:"start"});
 }));
-clearDomainFilter.addEventListener("click", () => {
-  activeDomain = "";
-  searchInput.value = "";
-  renderExperiments();
-});
 searchForm.addEventListener("submit", event => {
   event.preventDefault();
   renderExperiments();
