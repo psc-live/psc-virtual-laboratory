@@ -50,7 +50,7 @@ export function simulatePhotovoltaic(input = {}) {
   const iscRef = positive(p.iscRef, "Reference short-circuit current") * areaRatio;
   const vocRef = positive(p.vocRef, "Reference open-circuit voltage");
   const rs = positive(p.seriesResistance, "Series resistance", true) / areaRatio;
-  const rsh = positive(p.shuntResistance, "Shunt resistance") * areaRatio;
+  const rsh = positive(p.shuntResistance, "Shunt resistance") / areaRatio;
   const n = positive(p.idealityFactor, "Ideality factor");
   const ns = positive(p.seriesCells, "Series cell count");
   if (G === 0) return { isc: 0, voc: 0, pmax: 0, vmp: 0, imp: 0, fillFactor: 0, efficiency: 0, curve: [{ voltage: 0, current: 0, power: 0 }], assumptions: "Single-diode model; zero irradiance gives zero output." };
@@ -86,7 +86,7 @@ export function simulatePhotovoltaic(input = {}) {
     fillFactor: voc * isc > 0 ? peak.power / (voc * isc) : 0,
     efficiency: G * area > 0 ? peak.power / (G * area) * 100 : 0,
     curve,
-    assumptions: "Illustrative single-diode model; Isc/Voc reference a 0.65 m² module at reference conditions and current/resistance scale with active area; temperature scaling uses a simplified band-gap relation; bypass diodes, spectral effects and mismatch are excluded."
+    assumptions: "Illustrative single-diode model; Isc/Voc reference a 0.65 m² module at reference conditions and current scales with active area while series and shunt resistances scale inversely with active area; temperature scaling uses a simplified band-gap relation; bypass diodes, spectral effects and mismatch are excluded."
   };
 }
 
