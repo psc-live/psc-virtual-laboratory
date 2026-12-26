@@ -36,7 +36,7 @@ header{background:var(--navy);color:#fff;padding:14px max(4%,calc((100% - 1380px
 <div class="panel-head"><strong>Stellar parameters</strong><span>INTERACTIVE MODEL</span></div>
 <div class="control"><label for="starSelect">Reference star</label><select id="starSelect"></select></div>
 <div class="control"><label for="temp">Effective temperature <output id="tempOut">5772 K</output></label><input id="temp" type="range" min="2500" max="40000" step="10" value="5772"><div class="limits"><span>2,500 K</span><span>40,000 K</span></div></div>
-<div class="control"><label for="radius">Radius <output id="radiusOut">1.00 R☉</output></label><input id="radius" type="range" min=".008" max="1000" step="any" value="1"><div class="limits"><span>0.008 R☉</span><span>1000 R☉</span></div></div>
+<div class="control"><label for="radius">Radius <output id="radiusOut">1.00 R☉</output></label><input id="radius" type="range" min="0.001" max="1000" step="0.001" value="1"><div class="limits"><span>0.008 R☉</span><span>1000 R☉</span></div></div>
 <p class="hint">Choose a reference star or select “Custom star” to explore how temperature and radius determine luminosity. Custom values are hypothetical, not observed stars.</p>
 <div class="btnrow"><button class="btn primary" id="reset">Reset selected star</button><button class="btn secondary" id="plotCustom">Plot on H–R diagram</button></div>
 </aside>
